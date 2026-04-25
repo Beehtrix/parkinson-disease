@@ -7,7 +7,7 @@ from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotor
 def main() -> None:
     env = ParkinsonsMotorEnvironment()
 
-    for task_id in ["beta_suppression", "tremor_correction", "full_episode"]:
+    for task_id in ["easy", "medium", "hard"]:
         obs = env.reset(task_id=task_id, seed=11)
         n_steps = obs.metadata["episode_steps"]
         print(
