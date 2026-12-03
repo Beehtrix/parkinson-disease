@@ -24,7 +24,7 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 
 # MotorAssistEnv
 
-> **OpenEnv Hackathon India 2026** · Theme #3.1 - World Modeling / Professional Tasks
+> An OpenEnv reinforcement-learning environment for adaptive, closed-loop Deep Brain Stimulation in Parkinson's disease.
 
 [![HF Space](https://img.shields.io/badge/HuggingFace-Space-blue)](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) [![Model](https://img.shields.io/badge/HuggingFace-Model-orange)](https://huggingface.co/virustechhacks/dbs-grpo-qwen3-4b) [![WandB](https://img.shields.io/badge/WandB-Training_Logs-yellow)](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) [![YouTube](https://img.shields.io/badge/YouTube-Demo-red)](https://youtu.be/ocF6SzPHexE) [![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green)](https://github.com/meta-pytorch/OpenEnv) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -343,6 +343,10 @@ An RL-trained LLM that passes this benchmark is a serious candidate for the clos
 
 ---
 
+## Acknowledgements
+
+MotorAssistEnv started as a submission to the OpenEnv Hackathon India 2026 (Theme 3.1, World Modeling / Professional Tasks). Its biophysical calibration builds on the Parkinson's motor network model of Fleming et al. (2023); see [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md).
+
 ---
 
-*MIT License · OpenEnv Hackathon India 2026*
+*MIT License*
