@@ -56,3 +56,31 @@ jobs:
         run: uv sync --locked --extra dev
       - name: Run tests
         run: uv run pytest
+
+  docker:
+    name: Docker image (Hugging Face Space)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Build image (same context as the Space)
+        run: docker build -t motorassistenv:ci parkinsons_Motor
+      - name: Start container and wait for /health
+        run: |
+          docker run -d --name motorassistenv -p 8000:8000 motorassistenv:ci
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo; echo "healthy after ${attempt} attempt(s)"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs motorassistenv
+          exit 1
+      - name: Reset an episode over HTTP
+        run: |
+          curl -fsS -X POST http://localhost:8000/reset \
+            -H 'Content-Type: application/json' \
+            -d '{"task_id": "easy", "seed": 0}' | head -c 400
