@@ -52,7 +52,7 @@ for _stream_name in ("stdout", "stderr"):
 from openai import OpenAI
 
 # path setup
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -63,7 +63,7 @@ from parkinsons_Motor.tasks import get_task  # noqa: E402
 # ── env config ────────────────────────────────────────────────────────────────
 
 def _load_dotenv(path: str = ".env") -> None:
-    env_path = Path(__file__).resolve().parent / path
+    env_path = REPO_ROOT / path
     if not env_path.exists():
         return
     for raw in env_path.read_text(encoding="utf-8").splitlines():

@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
 
-REPO_ROOT   = Path(__file__).resolve().parent
+REPO_ROOT   = Path(__file__).resolve().parents[1]
 SUMMARY_JSON = REPO_ROOT / "outputs" / "benchmark" / "summary.json"
 PLOTS_DIR   = REPO_ROOT / "plots" / "benchmark"
 PLOTS_DIR.mkdir(parents=True, exist_ok=True)

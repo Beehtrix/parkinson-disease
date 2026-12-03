@@ -123,7 +123,7 @@ fig.legend(handles=patches, loc="lower center", ncol=4,
 
 plt.tight_layout(rect=[0, 0.06, 1, 1])
 
-out_path = Path(__file__).parent / "plots" / "trained_vs_baseline.png"
+out_path = Path(__file__).resolve().parents[1] / "plots" / "trained_vs_baseline.png"
 out_path.parent.mkdir(parents=True, exist_ok=True)
 plt.savefig(out_path, dpi=150, bbox_inches="tight")
 print(f"Saved: {out_path}")
