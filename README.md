@@ -28,7 +28,7 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 
 [![HF Space](https://img.shields.io/badge/HuggingFace-Space-blue)](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) [![Model](https://img.shields.io/badge/HuggingFace-Model-orange)](https://huggingface.co/virustechhacks/dbs-grpo-qwen3-4b) [![WandB](https://img.shields.io/badge/WandB-Training_Logs-yellow)](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) [![YouTube](https://img.shields.io/badge/YouTube-Demo-red)](https://youtu.be/ocF6SzPHexE) [![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green)](https://github.com/meta-pytorch/OpenEnv) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[The Problem](#the-problem) · [What This Is](#what-this-is) · [How It Works](#how-it-works) · [Tasks](#tasks) · [Training](#training) · [Results](#results) · [Quick Start](#quick-start) · [Docs](#docs)
+[Intended use](#intended-use-and-medical-disclaimer) · [The Problem](#the-problem) · [What This Is](#what-this-is) · [How It Works](#how-it-works) · [Tasks](#tasks) · [Training](#training) · [Results](#results) · [Quick Start](#quick-start) · [Docs](#docs)
 
 ---
 
@@ -46,6 +46,14 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 | 📊 Full results & training narrative | [Results.md](./Results.md) |
 | 🔬 Reward design + exploit-block audit | [REWARD_DESIGN.md](./REWARD_DESIGN.md) |
 
+## Intended use and medical disclaimer
+
+MotorAssistEnv is a **research simulator** for developing and benchmarking control policies. It is **not a medical device** and has not been clinically validated.
+
+- Do not use its outputs, or any policy trained in it, to program, adjust or advise on real DBS devices or patient care.
+- Its patient dynamics are a simplified model calibrated to one published simulation (Fleming et al., 2023), not to patient data. Good scores here do not imply safety or efficacy in people.
+- Clinical parameter ranges and terminology are included for realism and do not constitute clinical guidance.
+
 ## The Problem
 
 Parkinson's disease disrupts the brain signals responsible for movement, leading to tremors, stiffness, and slowed motor control. Deep Brain Stimulation can reduce these symptoms - but tuning stimulation parameters today is still a difficult, manual trial-and-error process.
@@ -56,7 +64,7 @@ A neurologist sets amplitude, frequency, and pulse width once, and the device ru
 
 Adaptive DBS - where the device reads biomarkers and adjusts stimulation in real time - is where the field is heading. Clinical trials have already shown it reduces side effects and improves motor outcomes. What's missing is the *policy*: a controller intelligent enough to do the adapting continuously, not just on the day of the clinic visit.
 
-Nobody had tried training a language model to be that controller. Until now.
+To our knowledge, training a language model to be that controller had not been tried before.
 
 ---
 
@@ -323,9 +331,7 @@ More than 10 million people live with Parkinson's disease worldwide. More than 5
 
 Adaptive DBS is proven in clinical trials to reduce side effects and improve outcomes. The policy that makes it work - the intelligence that decides how much to stimulate, when, and in response to what - does not yet exist outside of research labs. Training it on real patients is dangerous and slow. MotorAssistEnv is the simulation-first benchmark that makes it trainable at scale: peer-reviewed biophysics, 10-task curriculum, 9-component clinical grader, empirically falsifiable difficulty ladder.
 
-An RL-trained LLM that passes this benchmark is a serious candidate for the closed-loop policy in next-generation DBS firmware. The simulation is grounded. The grader is deterministic. The training is reproducible. The path from this benchmark to real hardware is shorter than it has ever been.
-
-**Nobody had built this benchmark before. This was the right place for RL to enter the picture - and we built it.**
+MotorAssistEnv gives such policies a safe, seed-deterministic place to be developed and compared before any question of clinical use arises. The simulation is calibrated to a published biophysical model and the grader is deterministic. Moving from a simulated benchmark to real patients would require validation far beyond what this project provides; see [Intended use](#intended-use-and-medical-disclaimer).
 
 ---
 
