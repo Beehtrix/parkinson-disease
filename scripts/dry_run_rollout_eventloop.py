@@ -223,13 +223,11 @@ def _test_training_package_imports() -> None:
     is enough to catch typos, wrong types, broken paths, etc.
     """
     from parkinsons_Motor.training import (
+        CLINICAL_TARGETS,
         DBSTrajectory,
         DBSTrajectoryDataset,
         EvaluationSuite,
         MetricResult,
-    )
-    from parkinsons_Motor.training import (
-        CLINICAL_TARGETS,
         compare_to_literature,
     )
 

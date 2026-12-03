@@ -11,7 +11,6 @@ except ImportError:
 
 from .base_grader import compute_component_details, finalize_details, weighted_overall
 
-
 MEDIUM_WEIGHTS = {
     "force_score": 0.16,
     "beta_score": 0.06,

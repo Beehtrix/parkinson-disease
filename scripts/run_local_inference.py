@@ -59,7 +59,6 @@ if str(REPO_ROOT) not in sys.path:
 from parkinsons_Motor import ParkinsonsMotorAction, ParkinsonsMotorEnv  # noqa: E402
 from parkinsons_Motor.tasks import get_task  # noqa: E402
 
-
 # ── env config ────────────────────────────────────────────────────────────────
 
 def _load_dotenv(path: str = ".env") -> None:

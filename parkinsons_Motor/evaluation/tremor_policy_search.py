@@ -9,7 +9,6 @@ from pathlib import Path
 from parkinsons_Motor.core.models import ParkinsonsMotorAction
 from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = REPO_ROOT / "outputs" / "search"
 JSON_PATH = OUTPUT_DIR / "tremor_policy_search.json"

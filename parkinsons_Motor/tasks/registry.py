@@ -18,7 +18,6 @@ from .scenarios import (
 )
 from .surgical_followup import TASK_SURGICAL_FOLLOWUP
 
-
 TASK_REGISTRY: Dict[str, DBSTask] = {
     # Public tasks + legacy aliases.
     "easy": TASK_EASY,

@@ -76,8 +76,8 @@ async def _run_one_episode(
     max_steps: Optional[int],
     episode_id: str,
 ) -> DBSTrajectory:
-    from parkinsons_Motor.train import _obs_to_dict, ParkinsonsMotorEnv
     from parkinsons_Motor.client.parkinsons_motor_environment import ParkinsonsMotorAction
+    from parkinsons_Motor.train import ParkinsonsMotorEnv, _obs_to_dict
 
     traj = DBSTrajectory(
         episode_id=episode_id,

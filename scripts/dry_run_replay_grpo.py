@@ -251,7 +251,7 @@ def _test_package_reexport() -> None:
 
     # Legacy back-compat: train.make_rollout_func should still import (we
     # haven't deleted it; the notebook just stops using it).
-    from parkinsons_Motor.train import make_rollout_func, make_episode_logger
+    from parkinsons_Motor.train import make_episode_logger, make_rollout_func
     assert callable(make_rollout_func) and callable(make_episode_logger)
     _ok("legacy train.make_rollout_func / make_episode_logger still importable")
 

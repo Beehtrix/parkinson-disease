@@ -11,7 +11,6 @@ except ImportError:
 
 from .base_grader import compute_component_details, finalize_details, weighted_overall
 
-
 EASY_WEIGHTS = {
     "beta_score": 0.30,
     "tremor_score": 0.18,

@@ -15,7 +15,6 @@ from .hard_grader import grade_hard
 from .medium_grader import grade_medium
 from .scenario_graders import grade_scenario
 
-
 GRADER_REGISTRY = {
     # Public.
     "easy": grade_easy,

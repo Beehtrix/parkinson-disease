@@ -31,12 +31,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 try:
-    from parkinsons_Motor.server.parkinsons_Motor_environment import (
-        ParkinsonsMotorEnvironment,
-    )
     from parkinsons_Motor.core.models import (
         ParkinsonsMotorAction,
         ParkinsonsMotorObservation,
+    )
+    from parkinsons_Motor.server.parkinsons_Motor_environment import (
+        ParkinsonsMotorEnvironment,
     )
 except ImportError as e:
     print(f"[ERROR] Could not import environment: {e}")

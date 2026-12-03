@@ -18,7 +18,6 @@ from openai import OpenAI
 from parkinsons_Motor.core.models import ParkinsonsMotorAction
 from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
 
-
 TASK_LIMITS = {
     # Public tier - keep demo runs short enough to feel snappy.
     "easy": 36,

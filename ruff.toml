@@ -9,10 +9,13 @@ extend-exclude = [
 
 [lint]
 # pycodestyle errors, pyflakes and bugbear. More rule families are enabled in follow-ups.
-select = ["E4", "E7", "E9", "F", "B"]
+select = ["E4", "E7", "E9", "F", "B", "I"]
 ignore = [
     "B905",  # zip(strict=...) would change behaviour; enable once call sites are reviewed
 ]
+
+[lint.isort]
+known-first-party = ["parkinsons_Motor"]
 
 [lint.per-file-ignores]
 "parkinsons_Motor/__init__.py" = ["F401"]  # public re-exports

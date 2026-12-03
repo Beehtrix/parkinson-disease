@@ -3,7 +3,6 @@
 from parkinsons_Motor.core.models import ParkinsonsMotorAction
 from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
 
-
 SCENARIO_TASKS = [
     "exercise_bout",
     "medication_interaction",

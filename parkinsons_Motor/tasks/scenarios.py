@@ -19,7 +19,6 @@ from .easy import TASK_EASY
 from .hard import TASK_HARD
 from .medium import TASK_MEDIUM
 
-
 # Legacy aliases.
 TASK_BETA_SUPPRESSION = TASK_EASY
 TASK_TREMOR_CORRECTION = TASK_MEDIUM

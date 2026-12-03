@@ -34,10 +34,9 @@ import logging
 from pathlib import Path
 
 from fastapi import Request
-from pydantic import BaseModel, Field
-from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 try:
     from openenv.core.env_server.http_server import create_app

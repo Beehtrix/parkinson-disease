@@ -894,20 +894,19 @@ def make_rollout_func(
 # We import at the bottom of the module (after every primitive these
 # functions need is defined) so circular-import risk is avoided.
 
-from .training.plots import (  # noqa: E402 - deliberate late import, see above
-    plot_training_dashboard,
-    plot_training_loss,
-    plot_baseline_vs_trained,
-    compare_trajectories,
-    save_training_plots,
-)
 from .training.llm_eval import (  # noqa: E402 - deliberate late import, see above
     eval_with_adapter_disabled,
     evaluate_model_on_task,
     evaluate_model_suite,
     sanity_check_rollout,
 )
-
+from .training.plots import (  # noqa: E402 - deliberate late import, see above
+    compare_trajectories,
+    plot_baseline_vs_trained,
+    plot_training_dashboard,
+    plot_training_loss,
+    save_training_plots,
+)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 9. Public API

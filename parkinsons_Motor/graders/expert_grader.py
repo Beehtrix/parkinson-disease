@@ -11,7 +11,6 @@ except ImportError:
 
 from .base_grader import compute_component_details, finalize_details, weighted_overall
 
-
 EXPERT_WEIGHT_MAP: Dict[str, Dict[str, float]] = {
     "fragile_patient": {
         "force_score": 0.18,

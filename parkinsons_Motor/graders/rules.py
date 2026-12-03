@@ -8,7 +8,7 @@ microlesion-window amplitude cap, brute-force during a dyskinesia spike).
 
 from __future__ import annotations
 
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 try:
     from ..tasks import DBSTask
@@ -19,13 +19,13 @@ try:
         mean_constraint_violation,
     )
 except ImportError:
-    from tasks import DBSTask
     from graders.components import (
         clamp,
         mean,
         mean_amplitude,
         mean_constraint_violation,
     )
+    from tasks import DBSTask
 
 
 def _trailing_mean(values: List[float], frac: float) -> float:

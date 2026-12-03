@@ -10,7 +10,6 @@ from typing import Callable, Dict, Iterable, List
 from parkinsons_Motor.core.models import ParkinsonsMotorAction
 from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
 
-
 TASKS = ["easy", "medium", "hard"]
 EXTENDED_TASKS = [
     "fragile_patient",

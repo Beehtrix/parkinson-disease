@@ -50,7 +50,6 @@ if str(REPO_ROOT) not in sys.path:
 from parkinsons_Motor import ParkinsonsMotorAction, ParkinsonsMotorEnv
 from parkinsons_Motor.tasks import get_task
 
-
 # ── .env loader ───────────────────────────────────────────────────────────────
 
 def _load_dotenv() -> None:
