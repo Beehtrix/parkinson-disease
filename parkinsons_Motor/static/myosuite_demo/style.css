@@ -136,6 +136,24 @@ a:hover {
   bottom: 0px;
 }
 
+.asset-credit {
+  position: fixed;
+  left: 96px; /* clear of the "? Tour" button */
+  bottom: 14px;
+  z-index: 110;
+  max-width: calc(100vw - 96px - 400px); /* clear of the OpenEnv dock */
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.asset-credit a {
+  color: inherit;
+}
+
 .info .shadow {
   background-color: rgba(0, 0, 0, 0.5);
   display: inline-block;
