@@ -39,6 +39,28 @@ _HERE = Path(__file__).resolve().parent
 _PARK_SEN = _HERE / "fleming-model-based-brain"
 _RESULTS = _PARK_SEN / "Model_Results"
 
+_LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/"
+
+
+class CalibrationDataError(RuntimeError):
+    """Raised when the Fleming calibration data is present but unusable."""
+
+
+def _raise_if_lfs_pointer(path: Path) -> None:
+    """Fail clearly if ``path`` is a Git LFS pointer instead of the real data.
+
+    Cloning without Git LFS leaves ~130-byte pointer files in place of the CSVs.
+    Without this check the environment later fails with an unrelated IndexError.
+    """
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        first_line = handle.readline()
+    if first_line.startswith(_LFS_POINTER_PREFIX):
+        raise CalibrationDataError(
+            f"{path} is a Git LFS pointer file, not calibration data. "
+            "Install Git LFS (https://git-lfs.com) and run `git lfs pull` "
+            "in the repository to download the Fleming model outputs."
+        )
+
 
 # ── data containers ───────────────────────────────────────────────────────────
 
@@ -122,6 +144,7 @@ def _csv(name: str) -> np.ndarray | None:
     if not p.exists():
         print(f"[calibrator] File not found: {p}", flush=True)
         return None
+    _raise_if_lfs_pointer(p)
     try:
         print(f"[calibrator] Loading {p.name} ({p.stat().st_size / 1e6:.2f} MB)...", flush=True)
         with open(p) as f:
