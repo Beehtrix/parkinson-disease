@@ -1,0 +1,21 @@
+# Keeps GitHub Actions (pinned to SHAs) and Python dependencies (uv.lock) up to date.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [ci, chore]
+
+  - package-ecosystem: uv
+    directory: /parkinsons_Motor
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+    labels: [chore]
