@@ -301,6 +301,20 @@ def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> No
 # ── task runner ───────────────────────────────────────────────────────────────
 
 
+def _episode_score(grader_score: float | None, rewards: list[float]) -> float:
+    """Score for one episode.
+
+    Uses the grader's score whenever the grader ran, including a genuine 0.0.
+    Only if the episode ended without being graded (e.g. truncated by the step
+    cap) does it fall back to the mean step reward, clipped to [0, 1].
+    """
+    if grader_score is not None and grader_score >= 0:
+        return grader_score
+    if rewards:
+        return min(max(sum(rewards) / len(rewards), 0.0), 1.0)
+    return 0.0
+
+
 async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tuple[float, bool]:
     max_steps = _MAX_STEPS[task_id]
     threshold = _THRESHOLDS[task_id]
@@ -312,6 +326,7 @@ async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tup
     score = 0.0
     success = False
     final_error: str | None = None
+    final_grader_score: float | None = None
 
     try:
         result = await env.reset(task_id=task_id)
@@ -370,11 +385,10 @@ async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tup
             if done:
                 grader_score = obs_dict.get("grader_score", -1.0)
                 if grader_score >= 0:
-                    score = grader_score
+                    final_grader_score = grader_score
                 break
 
-        if score <= 0 and rewards:
-            score = min(max(sum(rewards) / len(rewards), 0.0), 1.0)
+        score = _episode_score(final_grader_score, rewards)
 
         success = (final_error is None) and (score >= threshold)
 
