@@ -9,9 +9,7 @@ from openenv.core.env_server.types import State
 from .models import ParkinsonsMotorAction, ParkinsonsMotorObservation
 
 
-class ParkinsonsMotorEnv(
-    EnvClient[ParkinsonsMotorAction, ParkinsonsMotorObservation, State]
-):
+class ParkinsonsMotorEnv(EnvClient[ParkinsonsMotorAction, ParkinsonsMotorObservation, State]):
     """
     Client for the Parkinson's Motor (DBS) Environment.
 
@@ -39,10 +37,10 @@ class ParkinsonsMotorEnv(
     def _step_payload(self, action: ParkinsonsMotorAction) -> dict[str, Any]:
         """Convert ParkinsonsMotorAction to JSON payload for the step message."""
         return {
-            "motor_command":   action.motor_command,
-            "dbs_amplitude":   action.dbs_amplitude,
+            "motor_command": action.motor_command,
+            "dbs_amplitude": action.dbs_amplitude,
             "dbs_pulse_width": action.dbs_pulse_width,
-            "task_id":         action.task_id,
+            "task_id": action.task_id,
         }
 
     def _parse_result(self, payload: dict[str, Any]) -> StepResult[ParkinsonsMotorObservation]:

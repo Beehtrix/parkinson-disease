@@ -89,9 +89,9 @@ logger = logging.getLogger("parkinsons_Motor.training.replay_grpo")
 # ---------------------------------------------------------------------------
 
 DEFAULT_REPLAY_REWARD_WEIGHTS: dict[str, float] = {
-    "env":           1.0,   # raw env step reward (already shaped)
-    "format":        0.2,   # bonus for emitting parseable JSON
-    "invalid":       0.5,   # penalty when JSON parse fails (subtracted)
+    "env": 1.0,  # raw env step reward (already shaped)
+    "format": 0.2,  # bonus for emitting parseable JSON
+    "invalid": 0.5,  # penalty when JSON parse fails (subtracted)
 }
 """Default mix between the env-supplied step reward, a format bonus, and the
 invalid-action penalty.
@@ -115,6 +115,7 @@ _REWARD_MAX_RAW: float = (
 # 1. Picklable env factory
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class LocalEnvFactory:
     """No-arg callable that builds a fresh :class:`ParkinsonsMotorEnvironment`.
@@ -126,8 +127,8 @@ class LocalEnvFactory:
     Example::
 
         env_factory = LocalEnvFactory(base_seed=7)
-        env = env_factory()           # fresh ParkinsonsMotorEnvironment
-        obs = env.reset(task_id='easy', seed=42)
+        env = env_factory()  # fresh ParkinsonsMotorEnvironment
+        obs = env.reset(task_id="easy", seed=42)
     """
 
     base_seed: int = 7
@@ -139,6 +140,7 @@ class LocalEnvFactory:
 # ---------------------------------------------------------------------------
 # 2. Dataset collection - heuristic rollouts → (prompt, history, task, seed)
 # ---------------------------------------------------------------------------
+
 
 def _serialise_actions(actions: Sequence[ParkinsonsMotorAction]) -> str:
     """JSON-serialise a list of actions so it survives the HF Datasets schema.
@@ -256,7 +258,7 @@ def collect_prompt_dataset(
                     obs=obs,
                     task_id=task_id,
                     history=(),  # transcript-style history is too noisy here;
-                                 # the JSON history_actions captures the same info
+                    # the JSON history_actions captures the same info
                 )
                 prompt = apply_chat_template(
                     tokenizer,
@@ -267,12 +269,12 @@ def collect_prompt_dataset(
                 next_action = heuristic_action(obs, task_id=task_id, last_amp=last_amp)
                 rows.append(
                     {
-                        "prompt":           prompt,
-                        "task_id":          task_id,
-                        "seed":             ep_seed,
-                        "step_idx":         step_idx,
-                        "history_actions":  _serialise_actions(history),
-                        "ref_amplitude":    float(next_action.dbs_amplitude),
+                        "prompt": prompt,
+                        "task_id": task_id,
+                        "seed": ep_seed,
+                        "step_idx": step_idx,
+                        "history_actions": _serialise_actions(history),
+                        "ref_amplitude": float(next_action.dbs_amplitude),
                     }
                 )
                 history.append(next_action)
@@ -283,7 +285,10 @@ def collect_prompt_dataset(
 
     logger.info(
         "collect_prompt_dataset: %d rows from %d tasks × %d episodes (max %d steps)",
-        len(rows), len(tasks), episodes_per_task, max_steps_per_episode,
+        len(rows),
+        len(tasks),
+        episodes_per_task,
+        max_steps_per_episode,
     )
     return rows
 
@@ -291,6 +296,7 @@ def collect_prompt_dataset(
 # ---------------------------------------------------------------------------
 # 3. Reward function factory - replay env, score LLM action, return scalar
 # ---------------------------------------------------------------------------
+
 
 def _completion_text(completion: Any) -> str:
     """Extract the assistant-turn text from a TRL completion.
@@ -317,10 +323,11 @@ def _completion_text(completion: Any) -> str:
 @dataclass
 class _ReplayStats:
     """Cheap counters surfaced in the reward function's logger output."""
-    total_calls:    int = 0
-    total_invalid:  int = 0
+
+    total_calls: int = 0
+    total_invalid: int = 0
     total_envfails: int = 0
-    last_rewards:   list[float] = field(default_factory=list)
+    last_rewards: list[float] = field(default_factory=list)
 
 
 def make_replay_reward_fn(
@@ -392,7 +399,10 @@ def make_replay_reward_fn(
         except Exception as exc:  # pragma: no cover - defensive
             logger.warning(
                 "replay reward: env failed task=%s seed=%s history_len=%d err=%r",
-                task_id, seed, len(history), exc,
+                task_id,
+                seed,
+                len(history),
+                exc,
             )
             # Env crashed → return a constant negative so this row doesn't
             # dominate the group; flag for stats.
@@ -412,12 +422,12 @@ def make_replay_reward_fn(
 
     def reward_fn(
         completions: Sequence[Any],
-        prompts: Sequence[Any] | None = None,           # noqa: ARG001 - TRL passes this
-        completion_ids: Sequence[Any] | None = None,    # noqa: ARG001
+        prompts: Sequence[Any] | None = None,  # noqa: ARG001 - TRL passes this
+        completion_ids: Sequence[Any] | None = None,  # noqa: ARG001
         task_id: Sequence[str] | None = None,
         seed: Sequence[int] | None = None,
         history_actions: Sequence[str] | None = None,
-        step_idx: Sequence[int] | None = None,          # noqa: ARG001
+        step_idx: Sequence[int] | None = None,  # noqa: ARG001
         **_extra: Any,
     ) -> list[float]:
         n = len(completions)
@@ -458,20 +468,25 @@ def make_replay_reward_fn(
 
         if stats.total_calls % max(1, log_every) == 0:
             mean_r = sum(rewards) / max(1, len(rewards))
-            std_r = (
-                (sum((r - mean_r) ** 2 for r in rewards) / max(1, len(rewards))) ** 0.5
-            )
+            std_r = (sum((r - mean_r) ** 2 for r in rewards) / max(1, len(rewards))) ** 0.5
             logger.info(
                 "replay reward call=%d  group_size=%d  invalid=%d  env_fail=%d  "
                 "mean=%+.3f  std=%.3f  cum_invalid=%d/%d  cum_env_fail=%d",
-                stats.total_calls, n, n_invalid, n_envfail, mean_r, std_r,
-                stats.total_invalid, stats.total_calls * n, stats.total_envfails,
+                stats.total_calls,
+                n,
+                n_invalid,
+                n_envfail,
+                mean_r,
+                std_r,
+                stats.total_invalid,
+                stats.total_calls * n,
+                stats.total_envfails,
             )
         return rewards
 
     reward_fn.__name__ = "replay_env_reward"
-    reward_fn.weights = dict(w)        # type: ignore[attr-defined]
-    reward_fn.stats = stats            # type: ignore[attr-defined]
+    reward_fn.weights = dict(w)  # type: ignore[attr-defined]
+    reward_fn.stats = stats  # type: ignore[attr-defined]
     return reward_fn
 
 

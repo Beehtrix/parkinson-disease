@@ -52,6 +52,7 @@ from parkinsons_Motor.tasks import get_task  # noqa: E402
 
 # ── .env loader ───────────────────────────────────────────────────────────────
 
+
 def _load_dotenv(path: str = ".env") -> None:
     env_path = REPO_ROOT / path
     if not env_path.exists():
@@ -75,18 +76,25 @@ _load_dotenv()
 ENV_URL = os.getenv("ENV_URL", "https://virustechhacks-parkinsons-motor.hf.space")
 
 OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1"
-OPENAI_DEFAULT_MODEL    = "gpt-4o-mini"
-HF_ROUTER_DEFAULT_URL   = "https://router.huggingface.co/v1"
-HF_DEFAULT_MODEL        = "Qwen/Qwen2.5-72B-Instruct"
+OPENAI_DEFAULT_MODEL = "gpt-4o-mini"
+HF_ROUTER_DEFAULT_URL = "https://router.huggingface.co/v1"
+HF_DEFAULT_MODEL = "Qwen/Qwen2.5-72B-Instruct"
 
 
 def _resolve_llm_config() -> tuple[str, str, str, str]:
     provider = os.getenv("LLM_PROVIDER", "auto").strip().lower()
 
     openai_key = os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
-    hf_key     = os.getenv("HF_TOKEN")
-    base_url   = os.getenv("HF_API_BASE_URL") or os.getenv("OPENAI_BASE_URL") or os.getenv("API_BASE_URL") or ""
-    model_name = os.getenv("HF_MODEL_NAME") or os.getenv("OPENAI_MODEL") or os.getenv("MODEL_NAME") or ""
+    hf_key = os.getenv("HF_TOKEN")
+    base_url = (
+        os.getenv("HF_API_BASE_URL")
+        or os.getenv("OPENAI_BASE_URL")
+        or os.getenv("API_BASE_URL")
+        or ""
+    )
+    model_name = (
+        os.getenv("HF_MODEL_NAME") or os.getenv("OPENAI_MODEL") or os.getenv("MODEL_NAME") or ""
+    )
 
     # If the base URL points to HF router, always use HF mode regardless of
     # which other keys happen to be set.
@@ -95,12 +103,12 @@ def _resolve_llm_config() -> tuple[str, str, str, str]:
     if provider in {"hf", "huggingface"} or (provider == "auto" and (url_is_hf or not openai_key)):
         if not hf_key:
             raise RuntimeError("HF_TOKEN is required for the Hugging Face router.")
-        base_url   = base_url or HF_ROUTER_DEFAULT_URL
+        base_url = base_url or HF_ROUTER_DEFAULT_URL
         model_name = model_name or HF_DEFAULT_MODEL
         return "huggingface", hf_key, base_url, model_name
 
     if provider in {"auto", "openai"} and openai_key:
-        base_url   = base_url or OPENAI_DEFAULT_BASE_URL
+        base_url = base_url or OPENAI_DEFAULT_BASE_URL
         model_name = model_name or OPENAI_DEFAULT_MODEL
         return "openai", openai_key, base_url, model_name
 
@@ -124,25 +132,25 @@ LLM_PROVIDER, API_KEY, API_BASE_URL, MODEL_NAME = _resolve_llm_config()
 
 DEFAULT_TASKS = ["easy", "medium", "hard"]
 TASKS: list[str] = [
-    t.strip()
-    for t in os.getenv("INFERENCE_TASKS", ",".join(DEFAULT_TASKS)).split(",")
-    if t.strip()
+    t.strip() for t in os.getenv("INFERENCE_TASKS", ",".join(DEFAULT_TASKS)).split(",") if t.strip()
 ] or DEFAULT_TASKS
 
-TEMPERATURE             = _env_float("OPENAI_TEMPERATURE", 0.2)
-MAX_TOKENS              = _env_int("OPENAI_MAX_TOKENS", 300)
+TEMPERATURE = _env_float("OPENAI_TEMPERATURE", 0.2)
+MAX_TOKENS = _env_int("OPENAI_MAX_TOKENS", 300)
 REQUEST_TIMEOUT_SECONDS = _env_float("OPENAI_REQUEST_TIMEOUT_SECONDS", 120.0)
-MAX_RETRIES             = _env_int("OPENAI_MAX_RETRIES", 4)
-REQUEST_SLEEP_SECONDS   = _env_float("INFERENCE_REQUEST_SLEEP_SECONDS", 0.5)
-TASK_SLEEP_SECONDS      = _env_float("INFERENCE_TASK_SLEEP_SECONDS", 2.0)
+MAX_RETRIES = _env_int("OPENAI_MAX_RETRIES", 4)
+REQUEST_SLEEP_SECONDS = _env_float("INFERENCE_REQUEST_SLEEP_SECONDS", 0.5)
+TASK_SLEEP_SECONDS = _env_float("INFERENCE_TASK_SLEEP_SECONDS", 2.0)
 
 # per-task step limits and thresholds from task definitions
-_MAX_STEPS: dict[str, int]   = {}
+_MAX_STEPS: dict[str, int] = {}
 _THRESHOLDS: dict[str, float] = {}
 for _task_id in TASKS:
     _t = get_task(_task_id)
-    _MAX_STEPS[_task_id]   = _env_int(f"INFERENCE_MAX_STEPS_{_task_id.upper()}", _t.n_steps)
-    _THRESHOLDS[_task_id]  = _env_float(f"INFERENCE_SUCCESS_THRESHOLD_{_task_id.upper()}", _t.success_threshold)
+    _MAX_STEPS[_task_id] = _env_int(f"INFERENCE_MAX_STEPS_{_task_id.upper()}", _t.n_steps)
+    _THRESHOLDS[_task_id] = _env_float(
+        f"INFERENCE_SUCCESS_THRESHOLD_{_task_id.upper()}", _t.success_threshold
+    )
 
 
 # ── prompts ───────────────────────────────────────────────────────────────────
@@ -193,18 +201,18 @@ def _build_user_prompt(step: int, obs: dict, task_id: str, history: list[str]) -
         Context: {ctx}
 
         Brain state:
-          beta_arv:          {obs.get('beta_arv', 0.0):.4f}
-          tremor_arv:        {obs.get('tremor_arv', 0.0):.4f}
-          force_preserved:   {obs.get('force_preserved', 0.0):.4f}
-          side_effect_load:  {obs.get('side_effect_load', 0.0):.4f}
-          gamma_arv:         {obs.get('gamma_arv', 0.0):.4f}
-          beta_trend:        {obs.get('beta_trend', 0.0):+.4f}
-          tremor_trend:      {obs.get('tremor_trend', 0.0):+.4f}
-          side_effect_rate:  {obs.get('side_effect_rate', 0.0):+.4f}
-          dbs_entrainment:   {obs.get('dbs_entrainment', 0.0):.4f}
-          stim_washout:      {obs.get('stim_washout', 0.0):.4f}
-          tracking_accuracy: {obs.get('tracking_accuracy', 0.0):.4f}
-          target_output:     {obs.get('target_output', 0.0):.4f}
+          beta_arv:          {obs.get("beta_arv", 0.0):.4f}
+          tremor_arv:        {obs.get("tremor_arv", 0.0):.4f}
+          force_preserved:   {obs.get("force_preserved", 0.0):.4f}
+          side_effect_load:  {obs.get("side_effect_load", 0.0):.4f}
+          gamma_arv:         {obs.get("gamma_arv", 0.0):.4f}
+          beta_trend:        {obs.get("beta_trend", 0.0):+.4f}
+          tremor_trend:      {obs.get("tremor_trend", 0.0):+.4f}
+          side_effect_rate:  {obs.get("side_effect_rate", 0.0):+.4f}
+          dbs_entrainment:   {obs.get("dbs_entrainment", 0.0):.4f}
+          stim_washout:      {obs.get("stim_washout", 0.0):.4f}
+          tracking_accuracy: {obs.get("tracking_accuracy", 0.0):.4f}
+          target_output:     {obs.get("target_output", 0.0):.4f}
 
         Recent steps:
         {recent}
@@ -214,6 +222,7 @@ def _build_user_prompt(step: int, obs: dict, task_id: str, history: list[str]) -
 
 
 # ── LLM call ──────────────────────────────────────────────────────────────────
+
 
 def _parse_action(text: str) -> dict | None:
     text = text.strip()
@@ -249,7 +258,7 @@ def _call_llm(client: OpenAI, step: int, obs: dict, task_id: str, history: list[
                 model=MODEL_NAME,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user",   "content": _build_user_prompt(step, obs, task_id, history)},
+                    {"role": "user", "content": _build_user_prompt(step, obs, task_id, history)},
                 ],
                 temperature=TEMPERATURE,
                 max_tokens=MAX_TOKENS,
@@ -257,13 +266,17 @@ def _call_llm(client: OpenAI, step: int, obs: dict, task_id: str, history: list[
             )
             return (response.choices[0].message.content or "").strip()
         except Exception as exc:
-            delay = min(2 ** attempt, 16)
-            print(f"[WARN] LLM attempt {attempt + 1}/{MAX_RETRIES} failed: {exc}. Retrying in {delay}s…", flush=True)
+            delay = min(2**attempt, 16)
+            print(
+                f"[WARN] LLM attempt {attempt + 1}/{MAX_RETRIES} failed: {exc}. Retrying in {delay}s…",
+                flush=True,
+            )
             time.sleep(delay)
     return ""
 
 
 # ── logging ───────────────────────────────────────────────────────────────────
+
 
 def log_start(task: str, env_url: str, model: str) -> None:
     print(f"[START] task={task} env={env_url} model={model}", flush=True)
@@ -271,59 +284,70 @@ def log_start(task: str, env_url: str, model: str) -> None:
 
 def log_step(step: int, action: str, reward: float, done: bool, error: str | None) -> None:
     err = error or "null"
-    print(f"[STEP] step={step} action={action} reward={reward:.4f} done={str(done).lower()} error={err}", flush=True)
+    print(
+        f"[STEP] step={step} action={action} reward={reward:.4f} done={str(done).lower()} error={err}",
+        flush=True,
+    )
 
 
 def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> None:
     rewards_str = ",".join(f"{r:.4f}" for r in rewards)
-    print(f"[END] success={str(success).lower()} steps={steps} score={score:.4f} rewards=[{rewards_str}]", flush=True)
+    print(
+        f"[END] success={str(success).lower()} steps={steps} score={score:.4f} rewards=[{rewards_str}]",
+        flush=True,
+    )
 
 
 # ── task runner ───────────────────────────────────────────────────────────────
+
 
 async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tuple[float, bool]:
     max_steps = _MAX_STEPS[task_id]
     threshold = _THRESHOLDS[task_id]
     log_start(task=task_id, env_url=ENV_URL, model=MODEL_NAME)
 
-    rewards:      list[float] = []
-    history:      list[str]   = []
-    steps_taken   = 0
-    score         = 0.0
-    success       = False
-    final_error:  str | None = None
+    rewards: list[float] = []
+    history: list[str] = []
+    steps_taken = 0
+    score = 0.0
+    success = False
+    final_error: str | None = None
 
     try:
-        result  = await env.reset(task_id=task_id)
-        obs     = result.observation
+        result = await env.reset(task_id=task_id)
+        obs = result.observation
         obs_dict = obs.model_dump() if hasattr(obs, "model_dump") else obs.__dict__
 
         for step in range(1, max_steps + 1):
             if result.done:
                 break
 
-            raw_text    = _call_llm(client, step, obs_dict, task_id, history)
+            raw_text = _call_llm(client, step, obs_dict, task_id, history)
             action_dict = _parse_action(raw_text)
-            action      = _action_from_dict(action_dict, target_output=obs_dict.get("target_output", 0.0))
-            action_str  = json.dumps({
-                "dbs_amplitude":   round(action.dbs_amplitude, 3),
-                "dbs_pulse_width": round(action.dbs_pulse_width, 3),
-                "dbs_frequency":   round(action.dbs_frequency, 1),
-                "motor_command":   round(action.motor_command, 3),
-            })
+            action = _action_from_dict(
+                action_dict, target_output=obs_dict.get("target_output", 0.0)
+            )
+            action_str = json.dumps(
+                {
+                    "dbs_amplitude": round(action.dbs_amplitude, 3),
+                    "dbs_pulse_width": round(action.dbs_pulse_width, 3),
+                    "dbs_frequency": round(action.dbs_frequency, 1),
+                    "motor_command": round(action.motor_command, 3),
+                }
+            )
 
             try:
-                result   = await env.step(action)
-                obs      = result.observation
+                result = await env.step(action)
+                obs = result.observation
                 obs_dict = obs.model_dump() if hasattr(obs, "model_dump") else obs.__dict__
-                reward   = float(result.reward or 0.0)
-                done     = result.done
+                reward = float(result.reward or 0.0)
+                done = result.done
                 error_for_step: str | None = None
             except Exception as exc:
-                reward         = 0.0
-                done           = True
+                reward = 0.0
+                done = True
                 error_for_step = str(exc)
-                final_error    = error_for_step
+                final_error = error_for_step
                 log_step(step, action_str, reward, done, error_for_step)
                 steps_taken = step
                 break
@@ -362,6 +386,7 @@ async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tup
 
 # ── main ──────────────────────────────────────────────────────────────────────
 
+
 async def main() -> None:
     print(f"[INFO] Provider : {LLM_PROVIDER}", flush=True)
     print(f"[INFO] Model    : {MODEL_NAME}", flush=True)
@@ -374,12 +399,12 @@ async def main() -> None:
     env = ParkinsonsMotorEnv(base_url=ENV_URL)
     await env.connect()
 
-    all_scores:  dict[str, float] = {}
-    all_success: dict[str, bool]  = {}
+    all_scores: dict[str, float] = {}
+    all_success: dict[str, bool] = {}
 
     try:
         for idx, task_id in enumerate(TASKS):
-            score, success      = await run_task(env, client, task_id)
+            score, success = await run_task(env, client, task_id)
             all_scores[task_id] = score
             all_success[task_id] = success
             if idx < len(TASKS) - 1 and TASK_SLEEP_SECONDS > 0:

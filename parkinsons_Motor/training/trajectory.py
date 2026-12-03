@@ -32,11 +32,11 @@ class DBSTrajectoryStep:
     """One simulator step: action emitted by the agent + the env's response."""
 
     step_index: int
-    action: dict[str, Any]              # dbs_amplitude / dbs_pulse_width / dbs_frequency / motor_command
-    observation: dict[str, Any]         # full ParkinsonsMotorObservation.model_dump()
-    reward: float                       # env step reward
+    action: dict[str, Any]  # dbs_amplitude / dbs_pulse_width / dbs_frequency / motor_command
+    observation: dict[str, Any]  # full ParkinsonsMotorObservation.model_dump()
+    reward: float  # env step reward
     done: bool
-    parsed: bool = True                 # did parse_action succeed for this turn
+    parsed: bool = True  # did parse_action succeed for this turn
     completion_text: str | None = None  # raw LLM completion (optional, for debug)
 
 
@@ -51,16 +51,16 @@ class DBSTrajectory:
     inspection.
     """
 
-    episode_id: str                                # uuid or composite "task-seed-policy"
-    task_id: str                                   # e.g. "easy" / "medium" / "hard"
+    episode_id: str  # uuid or composite "task-seed-policy"
+    task_id: str  # e.g. "easy" / "medium" / "hard"
     seed: int | None = None
-    policy: str = "llm"                            # "llm" | "heuristic" | "constant" | ...
+    policy: str = "llm"  # "llm" | "heuristic" | "constant" | ...
     steps: list[DBSTrajectoryStep] = field(default_factory=list)
-    total_reward: float = 0.0                      # sum of step rewards
-    grader_score: float = 0.0                      # final deterministic grader score in [0, 1]
+    total_reward: float = 0.0  # sum of step rewards
+    grader_score: float = 0.0  # final deterministic grader score in [0, 1]
     grader_components: dict[str, float] = field(default_factory=dict)
-    success: bool = False                          # grader_score >= task threshold
-    invalid_count: int = 0                         # turns with unparseable LLM output
+    success: bool = False  # grader_score >= task threshold
+    invalid_count: int = 0  # turns with unparseable LLM output
     env_error: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
@@ -77,15 +77,17 @@ class DBSTrajectory:
         completion_text: str | None = None,
     ) -> None:
         """Append one step. Updates ``total_reward`` and finalises grader state on done."""
-        self.steps.append(DBSTrajectoryStep(
-            step_index=len(self.steps),
-            action=dict(action),
-            observation=dict(observation),
-            reward=float(reward),
-            done=bool(done),
-            parsed=bool(parsed),
-            completion_text=completion_text,
-        ))
+        self.steps.append(
+            DBSTrajectoryStep(
+                step_index=len(self.steps),
+                action=dict(action),
+                observation=dict(observation),
+                reward=float(reward),
+                done=bool(done),
+                parsed=bool(parsed),
+                completion_text=completion_text,
+            )
+        )
         self.total_reward += float(reward)
         if not parsed:
             self.invalid_count += 1
@@ -162,15 +164,17 @@ class DBSTrajectory:
             metadata=d.get("metadata", {}) or {},
         )
         for s in d.get("steps", []):
-            traj.steps.append(DBSTrajectoryStep(
-                step_index=s["step_index"],
-                action=s["action"],
-                observation=s["observation"],
-                reward=s["reward"],
-                done=s["done"],
-                parsed=s.get("parsed", True),
-                completion_text=s.get("completion_text"),
-            ))
+            traj.steps.append(
+                DBSTrajectoryStep(
+                    step_index=s["step_index"],
+                    action=s["action"],
+                    observation=s["observation"],
+                    reward=s["reward"],
+                    done=s["done"],
+                    parsed=s.get("parsed", True),
+                    completion_text=s.get("completion_text"),
+                )
+            )
         return traj
 
     # ── physiology helpers (used by eval / clinical-benchmark) ───────────
@@ -239,15 +243,15 @@ class DBSTrajectoryDataset:
         lengths = [t.n_steps for t in self.trajectories]
         success = [t.success for t in self.trajectories]
         return {
-            "n":                  len(self.trajectories),
-            "success_rate":       sum(success) / len(self.trajectories),
-            "mean_total_reward":  sum(rewards) / len(rewards),
-            "mean_grader_score":  sum(graders) / len(graders),
-            "mean_episode_len":   sum(lengths) / len(lengths),
-            "max_grader_score":   max(graders),
-            "min_grader_score":   min(graders),
-            "tasks":              sorted({t.task_id for t in self.trajectories}),
-            "policies":           sorted({t.policy for t in self.trajectories}),
+            "n": len(self.trajectories),
+            "success_rate": sum(success) / len(self.trajectories),
+            "mean_total_reward": sum(rewards) / len(rewards),
+            "mean_grader_score": sum(graders) / len(graders),
+            "mean_episode_len": sum(lengths) / len(lengths),
+            "max_grader_score": max(graders),
+            "min_grader_score": min(graders),
+            "tasks": sorted({t.task_id for t in self.trajectories}),
+            "policies": sorted({t.policy for t in self.trajectories}),
         }
 
 

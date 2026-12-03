@@ -56,13 +56,13 @@ class EventEffects:
     fields default to a no-op so deterministic tasks pay no cost.
     """
 
-    side_effect_burden_mult: float = 1.0   # >1 accelerates side-effect accumulation
-    tremor_drive_add: float = 0.0           # additive perturbation to tremor target
-    beta_drive_add: float = 0.0             # additive perturbation to beta target
-    entrainment_mult: float = 1.0           # <1 reduces effective entrainment
-    delivered_amp_mult: float = 1.0         # <1 reduces delivered current (impedance)
+    side_effect_burden_mult: float = 1.0  # >1 accelerates side-effect accumulation
+    tremor_drive_add: float = 0.0  # additive perturbation to tremor target
+    beta_drive_add: float = 0.0  # additive perturbation to beta target
+    entrainment_mult: float = 1.0  # <1 reduces effective entrainment
+    delivered_amp_mult: float = 1.0  # <1 reduces delivered current (impedance)
     target_output_override: float | None = None  # forces motor target this step
-    target_force_floor: float = 0.0         # raise force-preserved expectation
+    target_force_floor: float = 0.0  # raise force-preserved expectation
     active_event_ids: tuple[str, ...] = field(default_factory=tuple)
 
 
@@ -76,9 +76,9 @@ class EventConfig:
     """Probabilistic spec for a single event type within a profile."""
 
     event_type: str
-    probability: float                  # per-episode probability of triggering at all
-    earliest_step_frac: float           # earliest fire window as fraction of n_steps
-    latest_step_frac: float             # latest fire window as fraction of n_steps
+    probability: float  # per-episode probability of triggering at all
+    earliest_step_frac: float  # earliest fire window as fraction of n_steps
+    latest_step_frac: float  # latest fire window as fraction of n_steps
     duration_steps_range: tuple[int, int]
     intensity_range: tuple[float, float]
     max_occurrences: int = 1
@@ -275,14 +275,10 @@ class EventScheduler:
                     )
                 )
                 if cfg.event_type == EVENT_TACHYPHYLAXIS:
-                    self._tachyphylaxis_intensity = max(
-                        self._tachyphylaxis_intensity, intensity
-                    )
+                    self._tachyphylaxis_intensity = max(self._tachyphylaxis_intensity, intensity)
                 occurrences += 1
 
-    def _sample_window(
-        self, cfg: EventConfig
-    ) -> tuple[int | None, int | None]:
+    def _sample_window(self, cfg: EventConfig) -> tuple[int | None, int | None]:
         earliest = max(0, int(cfg.earliest_step_frac * self._n_steps))
         latest = min(self._n_steps - 1, int(cfg.latest_step_frac * self._n_steps))
         if latest <= earliest:

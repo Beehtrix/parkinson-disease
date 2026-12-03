@@ -35,7 +35,7 @@ class MetricResult:
 
     name: str
     value: float
-    unit: str = ""              # e.g. "mA", "%", "ratio"
+    unit: str = ""  # e.g. "mA", "%", "ratio"
     details: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -48,6 +48,7 @@ class MetricResult:
 
 
 # ─── Pure helpers (no numpy dependency so this works in any colab cell) ───
+
 
 def _mean(xs: Sequence[float]) -> float:
     xs = list(xs)
@@ -95,13 +96,13 @@ class EvaluationSuite:
         invalids = [t.invalid_count for t in trajectories]
 
         return [
-            MetricResult("mean_return",          _mean(rewards)),
-            MetricResult("median_return",        _median(rewards)),
-            MetricResult("std_return",           _std(rewards)),
-            MetricResult("mean_grader_score",    _mean(graders), unit="ratio"),
-            MetricResult("std_grader_score",     _std(graders),  unit="ratio"),
-            MetricResult("mean_episode_length",  _mean(lengths)),
-            MetricResult("success_rate",         _mean(successes), unit="ratio"),
+            MetricResult("mean_return", _mean(rewards)),
+            MetricResult("median_return", _median(rewards)),
+            MetricResult("std_return", _std(rewards)),
+            MetricResult("mean_grader_score", _mean(graders), unit="ratio"),
+            MetricResult("std_grader_score", _std(graders), unit="ratio"),
+            MetricResult("mean_episode_length", _mean(lengths)),
+            MetricResult("success_rate", _mean(successes), unit="ratio"),
             MetricResult("mean_invalid_actions", _mean(invalids)),
         ]
 
@@ -161,6 +162,7 @@ class EvaluationSuite:
         :mod:`clinical_benchmark` module isn't on the path.
         """
         from .clinical_benchmark import compare_to_literature
+
         return compare_to_literature(dataset, baseline=baseline)
 
     # ── 4. simulator fidelity (stub for future sim-to-real) ─────────────
@@ -174,12 +176,14 @@ class EvaluationSuite:
             return [MetricResult("fidelity", 0.0, details={"note": "no real data"})]
         sim = [t.grader_score for t in simulated.trajectories]
         rea = [t.grader_score for t in real.trajectories]
-        return [MetricResult(
-            "grader_distribution_gap",
-            abs(_mean(sim) - _mean(rea)),
-            unit="ratio",
-            details={"sim_mean": _mean(sim), "real_mean": _mean(rea)},
-        )]
+        return [
+            MetricResult(
+                "grader_distribution_gap",
+                abs(_mean(sim) - _mean(rea)),
+                unit="ratio",
+                details={"sim_mean": _mean(sim), "real_mean": _mean(rea)},
+            )
+        ]
 
     # ── 5. all-in-one report ────────────────────────────────────────────
 
@@ -193,17 +197,20 @@ class EvaluationSuite:
     ) -> dict[str, list[MetricResult]]:
         """Run every metric family and return them grouped - the README dump."""
         report: dict[str, list[MetricResult]] = {
-            "online":    cls.online_metrics(list(dataset)),
+            "online": cls.online_metrics(list(dataset)),
             "benchmark": cls.benchmark_metrics(dataset),
         }
         if include_clinical:
             try:
                 report["clinical"] = cls.clinical_metrics(dataset, baseline=baseline)
             except Exception as exc:
-                report["clinical"] = [MetricResult(
-                    "clinical_unavailable", 0.0,
-                    details={"error": repr(exc)},
-                )]
+                report["clinical"] = [
+                    MetricResult(
+                        "clinical_unavailable",
+                        0.0,
+                        details={"error": repr(exc)},
+                    )
+                ]
         return report
 
     # ── internal helpers ────────────────────────────────────────────────
@@ -236,9 +243,7 @@ class EvaluationSuite:
         return _mean(ratios)
 
     @staticmethod
-    def _side_effect_compliance(
-        ds: DBSTrajectoryDataset, threshold: float = 0.45
-    ) -> float:
+    def _side_effect_compliance(ds: DBSTrajectoryDataset, threshold: float = 0.45) -> float:
         """Fraction of steps whose side_effect_load stays below ``threshold``."""
         below = 0
         total = 0

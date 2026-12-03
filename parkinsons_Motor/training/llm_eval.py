@@ -38,6 +38,7 @@ logger = logging.getLogger("parkinsons_Motor.training.llm_eval")
 # 1. Tiny parsing / warm-up helpers used by the eval functions below
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def _amp_from_history(line: str) -> float | None:
     """Recover the DBS amplitude from a ``Trajectory.history`` line.
 
@@ -85,6 +86,7 @@ def _warm_up_generation(
 # 2. eval_with_adapter_disabled  - base-model evaluation on the same seeds
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def eval_with_adapter_disabled(
     model: Any,
     tokenizer: Any,
@@ -104,15 +106,14 @@ def eval_with_adapter_disabled(
     disable_ctx = getattr(model, "disable_adapter", None)
     if callable(disable_ctx):
         with disable_ctx():
-            return evaluate_model_suite(
-                model, tokenizer, env_url, tasks, seeds, **kwargs
-            )
+            return evaluate_model_suite(model, tokenizer, env_url, tasks, seeds, **kwargs)
     return evaluate_model_suite(model, tokenizer, env_url, tasks, seeds, **kwargs)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 3. sanity_check_rollout - pre-flight check before training
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def sanity_check_rollout(
     model: Any,
@@ -173,16 +174,23 @@ def sanity_check_rollout(
     print("\n[trace] generating one completion offline (no env call) to inspect raw text ...")
     try:
         _trace_obs = {
-            "beta_arv": 0.55, "tremor_arv": 0.45, "side_effect_load": 0.10,
-            "gamma_arv": 0.30, "beta_trend": 0.02, "tremor_trend": 0.01,
-            "target_output": 0.0, "side_effect_rate": 0.0,
+            "beta_arv": 0.55,
+            "tremor_arv": 0.45,
+            "side_effect_load": 0.10,
+            "gamma_arv": 0.30,
+            "beta_trend": 0.02,
+            "tremor_trend": 0.01,
+            "target_output": 0.0,
+            "side_effect_rate": 0.0,
         }
         _trace_user = build_user_prompt(1, _trace_obs, task_id, [])
         _trace_prompt = apply_chat_template(
             tokenizer, SYSTEM_PROMPT, _trace_user, enable_thinking=enable_thinking
         )
         _trace_text, _trace_p, _trace_c = llm_generate(
-            model, tokenizer, _trace_prompt,
+            model,
+            tokenizer,
+            _trace_prompt,
             max_new_tokens=max_new_tokens,
             temperature=temperature,
             max_prompt_length=max_prompt_length,
@@ -193,10 +201,16 @@ def sanity_check_rollout(
         _has_think_open = "<think>" in _trace_text
         _has_think_close = "</think>" in _trace_text
         _has_json_brace = "{" in _trace_text and "}" in _trace_text
-        _preview = _trace_text if len(_trace_text) <= 800 else (_trace_text[:600] + " ... [truncated] ... " + _trace_text[-200:])
+        _preview = (
+            _trace_text
+            if len(_trace_text) <= 800
+            else (_trace_text[:600] + " ... [truncated] ... " + _trace_text[-200:])
+        )
 
-        print(f"  completion tokens       : {_completion_token_count} / {max_new_tokens}  "
-              f"({'HIT CAP' if _hit_cap else 'ok'})")
+        print(
+            f"  completion tokens       : {_completion_token_count} / {max_new_tokens}  "
+            f"({'HIT CAP' if _hit_cap else 'ok'})"
+        )
         print(f"  has <think> ... </think>: open={_has_think_open}  close={_has_think_close}")
         print(f"  has any JSON-like {{...}}: {_has_json_brace}")
         print(f"  parse_action result     : {_trace_parsed}")
@@ -208,23 +222,32 @@ def sanity_check_rollout(
         if _trace_parsed is None:
             print("\n  [diagnosis] parse failed. Most likely cause:")
             if _hit_cap and _has_think_open and not _has_think_close:
-                print("    * The thinking block did NOT finish before max_new_tokens. "
-                      "Bump MAX_COMPLETION_LENGTH (try 1024 or 1536) or "
-                      "set enable_thinking=False in apply_chat_template.")
+                print(
+                    "    * The thinking block did NOT finish before max_new_tokens. "
+                    "Bump MAX_COMPLETION_LENGTH (try 1024 or 1536) or "
+                    "set enable_thinking=False in apply_chat_template."
+                )
             elif _has_json_brace and not _trace_parsed:
-                print("    * Model wrote JSON-like text but the regex/json.loads rejected it. "
-                      "Check for code fences, smart quotes, trailing commas, or comments.")
+                print(
+                    "    * Model wrote JSON-like text but the regex/json.loads rejected it. "
+                    "Check for code fences, smart quotes, trailing commas, or comments."
+                )
             elif not _has_json_brace:
-                print("    * Model emitted prose with no JSON object at all. "
-                      "Check the chat template / SYSTEM_PROMPT - the model isn't following the format.")
+                print(
+                    "    * Model emitted prose with no JSON object at all. "
+                    "Check the chat template / SYSTEM_PROMPT - the model isn't following the format."
+                )
             else:
                 print("    * Unclear - inspect the preview above.")
     except Exception as exc:
         print(f"  [trace] generation crashed: {exc!r}  - falling through to env rollout anyway")
 
     traj = rollout_episode(
-        model, tokenizer, env_url,
-        task_id=task_id, seed=seed,
+        model,
+        tokenizer,
+        env_url,
+        task_id=task_id,
+        seed=seed,
         max_turns=max_turns,
         temperature=temperature,
         max_new_tokens=max_new_tokens,
@@ -234,12 +257,18 @@ def sanity_check_rollout(
     )
 
     if retry_on_env_error and traj.env_error and len(traj.rewards) == 0:
-        print(f"\n[retry] first attempt failed with env_error={traj.env_error!r}; retrying once ...")
+        print(
+            f"\n[retry] first attempt failed with env_error={traj.env_error!r}; retrying once ..."
+        )
         import time as _time
+
         _time.sleep(3.0)
         traj = rollout_episode(
-            model, tokenizer, env_url,
-            task_id=task_id, seed=seed,
+            model,
+            tokenizer,
+            env_url,
+            task_id=task_id,
+            seed=seed,
             max_turns=max_turns,
             temperature=temperature,
             max_new_tokens=max_new_tokens,
@@ -248,13 +277,15 @@ def sanity_check_rollout(
             enable_thinking=enable_thinking,
         )
 
-    n_steps        = len(traj.rewards)
-    n_invalid      = traj.invalid_count
-    parseable_pct  = (sum(traj.parsed) / max(1, len(traj.parsed))) * 100
+    n_steps = len(traj.rewards)
+    n_invalid = traj.invalid_count
+    parseable_pct = (sum(traj.parsed) / max(1, len(traj.parsed))) * 100
     rewards_nonzero = sum(1 for r in traj.rewards if abs(r) > 1e-9)
 
     print(f"  steps run               : {n_steps} / {max_turns}")
-    print(f"  parseable JSON          : {sum(traj.parsed)} / {len(traj.parsed)}  ({parseable_pct:.0f}%)")
+    print(
+        f"  parseable JSON          : {sum(traj.parsed)} / {len(traj.parsed)}  ({parseable_pct:.0f}%)"
+    )
     print(f"  invalid_count           : {n_invalid}")
     print(f"  steps with non-0 reward : {rewards_nonzero} / {n_steps}")
     print(f"  dense reward (mean)     : {traj.dense_reward_mean:+.4f}")
@@ -287,23 +318,26 @@ def sanity_check_rollout(
         if raise_on_failure:
             raise RuntimeError(msg)
     else:
-        print("\nSANITY CHECK PASSED - LLM produces parseable JSON, env returns rewards, no errors.")
+        print(
+            "\nSANITY CHECK PASSED - LLM produces parseable JSON, env returns rewards, no errors."
+        )
 
     return {
-        "n_steps":         n_steps,
-        "parseable_pct":   parseable_pct,
-        "invalid_count":   n_invalid,
+        "n_steps": n_steps,
+        "parseable_pct": parseable_pct,
+        "invalid_count": n_invalid,
         "rewards_nonzero": rewards_nonzero,
-        "grader_score":    traj.grader_score,
-        "env_error":       traj.env_error,
-        "history":         list(traj.history),
-        "failures":        failures,
+        "grader_score": traj.grader_score,
+        "env_error": traj.env_error,
+        "history": list(traj.history),
+        "failures": failures,
     }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. evaluate_model_on_task / evaluate_model_suite
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def evaluate_model_on_task(
     model: Any,
@@ -334,8 +368,11 @@ def evaluate_model_on_task(
     raw: list[dict[str, Any]] = []
     for s in seeds:
         traj = rollout_episode(
-            model, tokenizer, env_url,
-            task_id=task_id, seed=int(s),
+            model,
+            tokenizer,
+            env_url,
+            task_id=task_id,
+            seed=int(s),
             max_turns=max_turns,
             temperature=temperature,
             max_new_tokens=max_new_tokens,
@@ -348,16 +385,16 @@ def evaluate_model_on_task(
         mean_amps.append(sum(amps) / len(amps) if amps else 0.0)
         raw.append(traj.to_dict())
     return {
-        "task_id":      task_id,
-        "n_seeds":      len(seeds),
-        "mean_score":   statistics.mean(scores) if scores else 0.0,
-        "std_score":    statistics.pstdev(scores) if len(scores) > 1 else 0.0,
-        "min_score":    min(scores) if scores else 0.0,
-        "max_score":    max(scores) if scores else 0.0,
-        "pass_rate":    (successes / len(seeds)) if seeds else 0.0,
-        "successes":    successes,
-        "mean_amp_ma":  statistics.mean(mean_amps) if mean_amps else 0.0,
-        "rollouts":     raw,
+        "task_id": task_id,
+        "n_seeds": len(seeds),
+        "mean_score": statistics.mean(scores) if scores else 0.0,
+        "std_score": statistics.pstdev(scores) if len(scores) > 1 else 0.0,
+        "min_score": min(scores) if scores else 0.0,
+        "max_score": max(scores) if scores else 0.0,
+        "pass_rate": (successes / len(seeds)) if seeds else 0.0,
+        "successes": successes,
+        "mean_amp_ma": statistics.mean(mean_amps) if mean_amps else 0.0,
+        "rollouts": raw,
     }
 
 
@@ -379,7 +416,11 @@ def evaluate_model_suite(
     out: list[dict[str, Any]] = []
     for task_id in tasks:
         result = evaluate_model_on_task(
-            model, tokenizer, env_url, task_id, seeds,
+            model,
+            tokenizer,
+            env_url,
+            task_id,
+            seeds,
             max_turns=max_turns_per_task.get(task_id, 30),
             temperature=temperature,
             max_new_tokens=max_new_tokens,
@@ -389,8 +430,12 @@ def evaluate_model_suite(
         out.append(result)
         logger.info(
             "EVAL %-10s n=%d  mean=%.3f +/- %.3f  pass=%.0f%%  amp=%.2f mA",
-            task_id, result["n_seeds"], result["mean_score"], result["std_score"],
-            result["pass_rate"] * 100, result["mean_amp_ma"],
+            task_id,
+            result["n_seeds"],
+            result["mean_score"],
+            result["std_score"],
+            result["pass_rate"] * 100,
+            result["mean_amp_ma"],
         )
     return out
 

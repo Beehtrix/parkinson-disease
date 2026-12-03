@@ -14,6 +14,7 @@ Run from repo root:
 
   python scripts/dry_run_rollout_eventloop.py
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -150,7 +151,7 @@ def _test_parse_action_last_json() -> None:
     import parkinsons_Motor.train as train
 
     text = (
-        "<think>{\"dbs_amplitude\": 9.0}</think>\n"
+        '<think>{"dbs_amplitude": 9.0}</think>\n'
         '{"dbs_amplitude": 1.2, "dbs_pulse_width": 0.13, "dbs_frequency": 130}'
     )
     d = train.parse_action(text)
@@ -194,6 +195,7 @@ def _test_apply_chat_template_thinking_off() -> None:
 
     class _TokSupports:
         seen: dict = {}
+
         def apply_chat_template(self, msgs, tokenize=True, add_generation_prompt=False, **kw):
             _TokSupports.seen = dict(kw)
             return "TEMPL:" + str(msgs)
@@ -264,8 +266,11 @@ def _test_training_package_imports() -> None:
 
     bench = EvaluationSuite.benchmark_metrics(ds)
     bench_names = {m.name for m in bench}
-    assert {"final_beta_suppression", "clinical_amplitude_window",
-            "format_validity_rate"} <= bench_names, bench_names
+    assert {
+        "final_beta_suppression",
+        "clinical_amplitude_window",
+        "format_validity_rate",
+    } <= bench_names, bench_names
 
     clin = compare_to_literature(ds)
     clin_names = {m.name for m in clin}
@@ -273,8 +278,10 @@ def _test_training_package_imports() -> None:
     assert all(isinstance(m, MetricResult) for m in clin)
     assert any(t.unit == "mA" for t in CLINICAL_TARGETS)
 
-    print(f"OK: parkinsons_Motor.training imports + 1-traj round-trip "
-          f"(online={len(online)}, bench={len(bench)}, clinical={len(clin)})")
+    print(
+        f"OK: parkinsons_Motor.training imports + 1-traj round-trip "
+        f"(online={len(online)}, bench={len(bench)}, clinical={len(clin)})"
+    )
 
 
 def _test_train_reexports_plots_and_eval() -> None:

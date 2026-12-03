@@ -118,106 +118,149 @@ class ParkinsonsMotorObservation(Observation):
 
     # Primary neural signals
     beta_arv: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="STN beta-band oscillation amplitude (0=suppressed/healthy, 1=peak Parkinson's). Primary DBS target.",
     )
     tremor_arv: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Tremor envelope (0=no tremor, 1=maximal). Grows from baseline and is suppressed by DBS entrainment.",
     )
     semg_arv: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Surface EMG envelope. Reflects combined beta and tremor state.",
     )
     force_amplitude: float = Field(
-        default=0.0, ge=0.0,
+        default=0.0,
+        ge=0.0,
         description="Raw muscle force in mN. Healthy baseline ≈ 59,752 mN.",
     )
     force_preserved: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Fraction of healthy force preserved (0=total loss, 1=fully healthy). Primary graded outcome.",
     )
 
     # Derived summaries (computed from primary signals - not independent)
     disease_severity: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Composite disease index = 0.55*tremor_arv + 0.45*beta_arv. Convenience aggregate.",
     )
     beta_suppression: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="DBS suppression fraction = 1 - beta_arv. Convenience inverse of beta_arv.",
     )
     beta_trend: float = Field(
-        default=0.0, ge=-1.0, le=1.0,
+        default=0.0,
+        ge=-1.0,
+        le=1.0,
         description="5-step delta of beta_arv. Negative = improving (beta falling). Use to anticipate trajectory.",
     )
     tremor_trend: float = Field(
-        default=0.0, ge=-1.0, le=1.0,
+        default=0.0,
+        ge=-1.0,
+        le=1.0,
         description="5-step delta of tremor_arv. Negative = improving. Use to decide when to modulate amplitude.",
     )
     side_effect_rate: float = Field(
-        default=0.0, ge=-1.0, le=1.0,
+        default=0.0,
+        ge=-1.0,
+        le=1.0,
         description="5-step delta of side_effect_load. Positive = load growing (reduce amplitude). Negative = recovering.",
     )
 
     # Motor tracking
     target_output: float = Field(
-        default=0.0, ge=-1.0, le=1.0,
+        default=0.0,
+        ge=-1.0,
+        le=1.0,
         description="Task-defined motor target. Set motor_command to this value every step.",
     )
     effective_motor_output: float = Field(
-        default=0.0, ge=-1.0, le=1.0,
+        default=0.0,
+        ge=-1.0,
+        le=1.0,
         description="Actual motor output after Parkinsonian distortion. Approaches target_output as DBS improves.",
     )
     task_error: float = Field(
-        default=0.0, ge=0.0, le=2.0,
+        default=0.0,
+        ge=0.0,
+        le=2.0,
         description="|target_output - effective_motor_output|. Minimize by setting motor_command=target_output and tuning DBS.",
     )
     tracking_accuracy: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="1 - task_error/2. Normalized tracking quality in [0,1]. Higher is better.",
     )
 
     # DBS device state
     dbs_amplitude_ma: float = Field(
-        default=0.0, ge=0.0,
+        default=0.0,
+        ge=0.0,
         description="DBS amplitude delivered last step in mA (after task clipping).",
     )
     dbs_pulse_width_ms: float = Field(
-        default=0.06, ge=0.06, le=0.20,
+        default=0.06,
+        ge=0.06,
+        le=0.20,
         description="DBS pulse width delivered last step in ms.",
     )
     dbs_entrainment: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Fraction of cortical axons entrained (0=no effect, 1=full entrainment). One-step lag from action.",
     )
     recent_dbs_avg_ma: float = Field(
-        default=0.0, ge=0.0,
+        default=0.0,
+        ge=0.0,
         description="5-step rolling mean of delivered amplitude. Use to track accumulated stimulation burden.",
     )
     recent_dbs_avg_pw_ms: float = Field(
-        default=0.06, ge=0.06, le=0.20,
+        default=0.06,
+        ge=0.06,
+        le=0.20,
         description="5-step rolling mean of delivered pulse width.",
     )
     side_effect_load: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description=(
             "Cumulative DBS side-effect proxy. Must stay below task max_side_effect_load or safety score collapses. "
             "Decreases slowly during low-amplitude periods (recovery_rate ≈ 0.07/step)."
         ),
     )
     action_smoothness_cost: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Normalized cost for abrupt amplitude/pulse-width changes. Smooth adjustments score better.",
     )
     dbs_constraint_violation: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description="Fraction by which action exceeded task amplitude or pulse-width cap. Avoid - incurs hard penalty.",
     )
 
     # Extended physiological signals (real closed-loop DBS devices observe these)
     gamma_arv: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description=(
             "High-gamma band (60–90 Hz) LFP power, normalized. Elevated gamma indicates "
             "over-stimulation - the brain's response to excessive DBS drive. "
@@ -226,7 +269,9 @@ class ParkinsonsMotorObservation(Observation):
         ),
     )
     medication_phase: float = Field(
-        default=0.5, ge=0.0, le=1.0,
+        default=0.5,
+        ge=0.0,
+        le=1.0,
         description=(
             "Normalized L-DOPA medication cycle phase [0, 1]. Parkinson's patients on oral "
             "levodopa experience 4–6 hour on/off cycles (Nutt & Holford 1996). "
@@ -236,7 +281,9 @@ class ParkinsonsMotorObservation(Observation):
         ),
     )
     battery_drain_rate: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description=(
             "Normalized instantaneous DBS battery consumption rate [0, 1]. "
             "Proportional to amplitude × pulse_width × frequency (charge per second delivered). "
@@ -246,7 +293,9 @@ class ParkinsonsMotorObservation(Observation):
         ),
     )
     stim_washout: float = Field(
-        default=0.0, ge=0.0, le=1.0,
+        default=0.0,
+        ge=0.0,
+        le=1.0,
         description=(
             "DBS wash-in/wash-out state [0, 1]. Reflects how much stimulation effect has "
             "accumulated in the neural circuit. Ramps up over 3–5 steps when DBS is on, "
@@ -256,10 +305,16 @@ class ParkinsonsMotorObservation(Observation):
     )
 
     # Timing and task info
-    sim_time_s: float = Field(default=0.0, ge=0.0, description="Simulation time in seconds (10.02s–12.00s range).")
+    sim_time_s: float = Field(
+        default=0.0, ge=0.0, description="Simulation time in seconds (10.02s–12.00s range)."
+    )
     task_id: str = Field(default="hard", description="Active task identifier.")
-    grader_score: float = Field(default=-1.0, description="Final deterministic score in [0,1]. -1.0 until episode end.")
-    episode_success: bool = Field(default=False, description="True if grader_score >= task success_threshold.")
+    grader_score: float = Field(
+        default=-1.0, description="Final deterministic score in [0,1]. -1.0 until episode end."
+    )
+    episode_success: bool = Field(
+        default=False, description="True if grader_score >= task success_threshold."
+    )
 
     # Diagnostic surfaces (the OpenEnv envelope strips obs.metadata, so anything
     # we want clients to see at evaluation time has to be a typed field here).

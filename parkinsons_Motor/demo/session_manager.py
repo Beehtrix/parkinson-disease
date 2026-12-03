@@ -37,4 +37,3 @@ class DemoSessionManager:
 
     def remove(self, session_id: str) -> None:
         self.sessions.pop(session_id, None)
-

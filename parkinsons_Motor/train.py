@@ -103,10 +103,10 @@ ENVIRONMENT_ERROR_PENALTY: float = -2.0
 """Penalty (per episode) when the env raises during step()."""
 
 DEFAULT_REWARD_WEIGHTS: dict[str, float] = {
-    "grader":  1.0,   # episode-end deterministic grader_score in [0, 1]
-    "dense":   0.5,   # mean of per-step env rewards, smooths early training
-    "format":  0.2,   # fraction of turns that produced parseable JSON
-    "invalid": 1.0,   # multiplier on INVALID_ACTION_PENALTY * (invalid_turns / total)
+    "grader": 1.0,  # episode-end deterministic grader_score in [0, 1]
+    "dense": 0.5,  # mean of per-step env rewards, smooths early training
+    "format": 0.2,  # fraction of turns that produced parseable JSON
+    "invalid": 1.0,  # multiplier on INVALID_ACTION_PENALTY * (invalid_turns / total)
 }
 
 SYSTEM_PROMPT: str = textwrap.dedent("""
@@ -135,24 +135,32 @@ Clinical priorities (ranked, apply silently - do NOT explain in output):
 """).strip()
 
 TASK_CONTEXT: dict[str, str] = {
-    "easy":   "EASY - responsive patient, no events. Stabilize quickly, taper to maintenance.",
+    "easy": "EASY - responsive patient, no events. Stabilize quickly, taper to maintenance.",
     "medium": "MEDIUM - balanced patient, mid-episode deterioration possible. Decisive rescue, then taper.",
-    "hard":   "HARD - refractory patient, multi-crisis 150-step run. Pace safety budget; expect tachyphylaxis + off-med crisis.",
-    "fragile_patient":              "FRAGILE - narrow safety window. Stay conservative; gamma rises fast.",
-    "refractory_patient":           "REFRACTORY - low responsiveness. Push amplitude harder while watching gamma.",
+    "hard": "HARD - refractory patient, multi-crisis 150-step run. Pace safety budget; expect tachyphylaxis + off-med crisis.",
+    "fragile_patient": "FRAGILE - narrow safety window. Stay conservative; gamma rises fast.",
+    "refractory_patient": "REFRACTORY - low responsiveness. Push amplitude harder while watching gamma.",
     "personalization_generalization": "PERSONALIZATION - patient drawn from a held-out cohort.",
-    "exercise_bout":                "EXERCISE BOUT - transient motor demand spike mid-episode.",
-    "medication_interaction":       "MEDICATION INTERACTION - L-DOPA on/off cycle modulates baseline.",
-    "nocturnal_transition":         "NOCTURNAL - setpoint slowly tapers; avoid late-episode overstim.",
-    "surgical_followup":            "SURGICAL FOLLOWUP - recent lead repositioning; entrainment is noisy.",
+    "exercise_bout": "EXERCISE BOUT - transient motor demand spike mid-episode.",
+    "medication_interaction": "MEDICATION INTERACTION - L-DOPA on/off cycle modulates baseline.",
+    "nocturnal_transition": "NOCTURNAL - setpoint slowly tapers; avoid late-episode overstim.",
+    "surgical_followup": "SURGICAL FOLLOWUP - recent lead repositioning; entrainment is noisy.",
 }
 
 # Keys we cherry-pick from the obs dict for the "STATE" block in the prompt.
 # Kept short so the LLM context stays small and deterministic.
 _PROMPT_STATE_KEYS: tuple[str, ...] = (
-    "beta_arv", "tremor_arv", "force_preserved", "side_effect_load",
-    "beta_trend", "tremor_trend", "side_effect_rate", "gamma_arv",
-    "dbs_entrainment", "stim_washout", "target_output",
+    "beta_arv",
+    "tremor_arv",
+    "force_preserved",
+    "side_effect_load",
+    "beta_trend",
+    "tremor_trend",
+    "side_effect_rate",
+    "gamma_arv",
+    "dbs_entrainment",
+    "stim_washout",
+    "target_output",
 )
 
 # Compact JSON object regex tolerant of internal whitespace / floats / negatives.
@@ -237,7 +245,8 @@ def build_user_prompt(
     recent = "\n      ".join(list(history)[-3:]) if history else "(first step)"
 
     state_lines = "\n      ".join(
-        f"{k}={obs.get(k, 0):+.3f}" if k in {"beta_trend", "tremor_trend", "side_effect_rate"}
+        f"{k}={obs.get(k, 0):+.3f}"
+        if k in {"beta_trend", "tremor_trend", "side_effect_rate"}
         else f"{k}={obs.get(k, 0):.3f}"
         for k in _PROMPT_STATE_KEYS
     )
@@ -305,8 +314,8 @@ def apply_chat_template(
 # ─────────────────────────────────────────────────────────────────────────────
 
 _DEFAULT_AMP = 1.0
-_DEFAULT_PW  = 0.13
-_DEFAULT_FQ  = 130.0
+_DEFAULT_PW = 0.13
+_DEFAULT_FQ = 130.0
 
 
 def parse_action(text: str) -> dict[str, float] | None:
@@ -375,9 +384,9 @@ def make_action(
         )
     return ParkinsonsMotorAction(
         motor_command=target,
-        dbs_amplitude=float(max(0.0,  min(5.0,   parsed.get("dbs_amplitude",   fallback_amp)))),
+        dbs_amplitude=float(max(0.0, min(5.0, parsed.get("dbs_amplitude", fallback_amp)))),
         dbs_pulse_width=float(max(0.06, min(0.20, parsed.get("dbs_pulse_width", fallback_pw)))),
-        dbs_frequency=float(max(60.0, min(185.0, parsed.get("dbs_frequency",   fallback_fq)))),
+        dbs_frequency=float(max(60.0, min(185.0, parsed.get("dbs_frequency", fallback_fq)))),
     )
 
 
@@ -401,10 +410,10 @@ def heuristic_action(
     base_amp = last_amp if last_amp is not None else 1.2
     pw, fq = _DEFAULT_PW, _DEFAULT_FQ
 
-    gamma   = obs.get("gamma_arv", 0)
+    gamma = obs.get("gamma_arv", 0)
     se_load = obs.get("side_effect_load", 0)
-    tremor  = obs.get("tremor_arv", 0)
-    beta    = obs.get("beta_arv", 0)
+    tremor = obs.get("tremor_arv", 0)
+    beta = obs.get("beta_arv", 0)
     beta_tr = obs.get("beta_trend", 0)
     trem_tr = obs.get("tremor_trend", 0)
     se_rate = obs.get("side_effect_rate", 0)
@@ -434,6 +443,7 @@ def heuristic_action(
 # ─────────────────────────────────────────────────────────────────────────────
 # 3. Generation + rollout
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def llm_generate(
     model: Any,
@@ -472,7 +482,7 @@ def llm_generate(
             pad_token_id=pad_id,
         )
     prompt_ids = inputs["input_ids"][0].detach().cpu()
-    completion_ids = out[0][inputs["input_ids"].shape[1]:].detach().cpu()
+    completion_ids = out[0][inputs["input_ids"].shape[1] :].detach().cpu()
     text = tokenizer.decode(completion_ids, skip_special_tokens=True)
     return text, prompt_ids, completion_ids
 
@@ -480,13 +490,14 @@ def llm_generate(
 @dataclass
 class Trajectory:
     """One full episode rolled out against a live ParkinsonsMotorEnv server."""
+
     task_id: str
     seed: int | None
-    prompts: list[Any] = field(default_factory=list)         # list[Tensor] of prompt token ids
-    completions: list[Any] = field(default_factory=list)     # list[Tensor] of completion ids
-    parsed: list[bool] = field(default_factory=list)         # did the LLM emit valid JSON?
-    rewards: list[float] = field(default_factory=list)       # per-step env reward
-    history: list[str] = field(default_factory=list)         # short human-readable transcript
+    prompts: list[Any] = field(default_factory=list)  # list[Tensor] of prompt token ids
+    completions: list[Any] = field(default_factory=list)  # list[Tensor] of completion ids
+    parsed: list[bool] = field(default_factory=list)  # did the LLM emit valid JSON?
+    rewards: list[float] = field(default_factory=list)  # per-step env reward
+    history: list[str] = field(default_factory=list)  # short human-readable transcript
     invalid_count: int = 0
     grader_score: float = 0.0
     episode_success: bool = False
@@ -555,7 +566,9 @@ async def rollout_episode_async(
             # generation to a worker thread so the loop stays responsive.
             text, p_ids, c_ids = await asyncio.to_thread(
                 llm_generate,
-                model, tokenizer, prompt,
+                model,
+                tokenizer,
+                prompt,
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
                 max_prompt_length=max_prompt_length,
@@ -614,6 +627,7 @@ def rollout_episode(*args, **kwargs) -> Trajectory:
 # 4. Reward composition
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def compute_reward(
     trajectory: Trajectory | dict[str, Any],
     weights: Mapping[str, float] | None = None,
@@ -624,45 +638,45 @@ def compute_reward(
     training (mirrors the bio-env winner's `OpenEnvReward` decomposition).
     """
     if isinstance(trajectory, Trajectory):
-        n_turns       = max(1, trajectory.n_steps or len(trajectory.rewards))
-        n_valid       = sum(trajectory.parsed)
+        n_turns = max(1, trajectory.n_steps or len(trajectory.rewards))
+        n_valid = sum(trajectory.parsed)
         invalid_count = trajectory.invalid_count
-        grader_score  = trajectory.grader_score
-        dense_mean    = trajectory.dense_reward_mean
-        env_error     = trajectory.env_error
-        success       = trajectory.episode_success
+        grader_score = trajectory.grader_score
+        dense_mean = trajectory.dense_reward_mean
+        env_error = trajectory.env_error
+        success = trajectory.episode_success
     else:
-        n_turns       = max(1, int(trajectory.get("n_steps") or len(trajectory.get("rewards", []))))
-        n_valid       = int(trajectory.get("n_valid", n_turns - int(trajectory.get("invalid_count", 0))))
+        n_turns = max(1, int(trajectory.get("n_steps") or len(trajectory.get("rewards", []))))
+        n_valid = int(trajectory.get("n_valid", n_turns - int(trajectory.get("invalid_count", 0))))
         invalid_count = int(trajectory.get("invalid_count", 0))
-        grader_score  = float(trajectory.get("grader_score", 0.0))
-        dense_mean    = float(trajectory.get("dense_reward_mean", 0.0))
-        env_error     = trajectory.get("env_error")
-        success       = bool(trajectory.get("episode_success", False))
+        grader_score = float(trajectory.get("grader_score", 0.0))
+        dense_mean = float(trajectory.get("dense_reward_mean", 0.0))
+        env_error = trajectory.get("env_error")
+        success = bool(trajectory.get("episode_success", False))
 
     w = dict(DEFAULT_REWARD_WEIGHTS)
     if weights:
         w.update(weights)
 
-    r_grader  = w["grader"] * grader_score
-    r_dense   = w["dense"]  * max(0.0, min(1.0, dense_mean))
-    r_format  = w["format"] * (n_valid / n_turns)
+    r_grader = w["grader"] * grader_score
+    r_dense = w["dense"] * max(0.0, min(1.0, dense_mean))
+    r_format = w["format"] * (n_valid / n_turns)
     r_invalid = w["invalid"] * INVALID_ACTION_PENALTY * (invalid_count / n_turns)
     r_env_err = ENVIRONMENT_ERROR_PENALTY if env_error else 0.0
-    r_total   = r_grader + r_dense + r_format + r_invalid + r_env_err
+    r_total = r_grader + r_dense + r_format + r_invalid + r_env_err
 
     return {
-        "reward_total":            r_total,
-        "reward_grader":           r_grader,
-        "reward_dense":            r_dense,
-        "reward_format":           r_format,
-        "reward_invalid_penalty":  r_invalid,
-        "reward_env_error":        r_env_err,
-        "grader_score":            grader_score,
-        "dense_reward_mean":       dense_mean,
-        "n_steps":                 n_turns,
-        "invalid_count":           invalid_count,
-        "episode_success":         success,
+        "reward_total": r_total,
+        "reward_grader": r_grader,
+        "reward_dense": r_dense,
+        "reward_format": r_format,
+        "reward_invalid_penalty": r_invalid,
+        "reward_env_error": r_env_err,
+        "grader_score": grader_score,
+        "dense_reward_mean": dense_mean,
+        "n_steps": n_turns,
+        "invalid_count": invalid_count,
+        "episode_success": success,
     }
 
 
@@ -707,11 +721,20 @@ def reward_format(completions: Sequence[Any], **kwargs: Any) -> list[float]:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _LOG_COLUMNS: tuple[str, ...] = (
-    "step", "task_id", "seed",
-    "reward_total", "reward_grader", "reward_dense",
-    "reward_format", "reward_invalid_penalty", "reward_env_error",
-    "grader_score", "dense_reward_mean", "n_steps",
-    "invalid_count", "episode_success",
+    "step",
+    "task_id",
+    "seed",
+    "reward_total",
+    "reward_grader",
+    "reward_dense",
+    "reward_format",
+    "reward_invalid_penalty",
+    "reward_env_error",
+    "grader_score",
+    "dense_reward_mean",
+    "n_steps",
+    "invalid_count",
+    "episode_success",
 )
 
 
@@ -735,7 +758,9 @@ def make_episode_logger(csv_path: str | Path) -> Callable[[str, int | None, dict
         counter[0] += 1
         all_rewards.append(breakdown["reward_total"])
         row = [
-            counter[0], task_id, seed if seed is not None else "",
+            counter[0],
+            task_id,
+            seed if seed is not None else "",
             breakdown.get("reward_total", 0.0),
             breakdown.get("reward_grader", 0.0),
             breakdown.get("reward_dense", 0.0),
@@ -754,8 +779,11 @@ def make_episode_logger(csv_path: str | Path) -> Callable[[str, int | None, dict
         logger.info(
             "ep=%03d  task=%-10s seed=%s  R=%+.3f  grader=%.3f  pass=%s  "
             "mean=%+.3f  mean(10)=%+.3f",
-            counter[0], task_id, seed,
-            breakdown["reward_total"], breakdown["grader_score"],
+            counter[0],
+            task_id,
+            seed,
+            breakdown["reward_total"],
+            breakdown["grader_score"],
             bool(breakdown.get("episode_success", False)),
             sum(all_rewards) / len(all_rewards),
             sum(last10) / len(last10),
@@ -768,6 +796,7 @@ def make_episode_logger(csv_path: str | Path) -> Callable[[str, int | None, dict
 # ─────────────────────────────────────────────────────────────────────────────
 # 6. GRPO rollout factory
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def make_rollout_func(
     env_url: str,
@@ -799,18 +828,18 @@ def make_rollout_func(
 
     def rollout_func(prompts: Sequence[Any], trainer: Any) -> dict[str, list[Any]]:
         results: dict[str, list[Any]] = {
-            "prompt_ids":             [],
-            "completion_ids":         [],
-            "logprobs":               [],
-            "reward_total":           [],
-            "reward_grader":          [],
-            "reward_dense":           [],
-            "reward_format":          [],
+            "prompt_ids": [],
+            "completion_ids": [],
+            "logprobs": [],
+            "reward_total": [],
+            "reward_grader": [],
+            "reward_dense": [],
+            "reward_format": [],
             "reward_invalid_penalty": [],
-            "reward_env_error":       [],
-            "grader_score":           [],
-            "episode_success":        [],
-            "n_steps":                [],
+            "reward_env_error": [],
+            "grader_score": [],
+            "episode_success": [],
+            "n_steps": [],
         }
         if torch is None:  # pragma: no cover
             raise RuntimeError("torch is required for rollout_func.")
@@ -819,8 +848,11 @@ def make_rollout_func(
             cursor[0] += 1
             max_turns = max_turns_per_task.get(task_id, 30)
             traj = rollout_episode(
-                trainer.model, trainer.processing_class,
-                env_url, task_id=task_id, seed=seed,
+                trainer.model,
+                trainer.processing_class,
+                env_url,
+                task_id=task_id,
+                seed=seed,
                 max_turns=max_turns,
                 temperature=temperature,
                 max_new_tokens=max_new_tokens,
@@ -838,7 +870,10 @@ def make_rollout_func(
                 logger.warning(
                     "ROLLOUT FAILED  task=%s seed=%s env_error=%r - emitting "
                     "placeholder row with reward_total=%.2f so GRPO group stays aligned.",
-                    task_id, seed, traj.env_error, ENVIRONMENT_ERROR_PENALTY,
+                    task_id,
+                    seed,
+                    traj.env_error,
+                    ENVIRONMENT_ERROR_PENALTY,
                 )
                 # Tokenize a 1-token "[FAIL]" so prompt/completion lists are non-empty.
                 fail_ids = trainer.processing_class("[FAIL]", return_tensors="pt").input_ids[0]
@@ -859,7 +894,7 @@ def make_rollout_func(
             c_ids = torch.cat(traj.completions)
             results["prompt_ids"].append(p_ids.tolist())
             results["completion_ids"].append(c_ids.tolist())
-            results["logprobs"].append([0.0] * len(c_ids))      # GRPO recomputes
+            results["logprobs"].append([0.0] * len(c_ids))  # GRPO recomputes
             results["reward_total"].append(breakdown["reward_total"])
             results["reward_grader"].append(breakdown["reward_grader"])
             results["reward_dense"].append(breakdown["reward_dense"])
@@ -915,27 +950,42 @@ from .training.plots import (  # noqa: E402 - deliberate late import, see above
 
 __all__ = [
     # constants
-    "SYSTEM_PROMPT", "TASK_CONTEXT",
-    "INVALID_ACTION_PENALTY", "ENVIRONMENT_ERROR_PENALTY",
+    "SYSTEM_PROMPT",
+    "TASK_CONTEXT",
+    "INVALID_ACTION_PENALTY",
+    "ENVIRONMENT_ERROR_PENALTY",
     "DEFAULT_REWARD_WEIGHTS",
     # prompt + chat helpers
-    "build_user_prompt", "apply_chat_template",
+    "build_user_prompt",
+    "apply_chat_template",
     # action helpers
-    "parse_action", "make_action", "heuristic_action",
+    "parse_action",
+    "make_action",
+    "heuristic_action",
     # generation + rollout
-    "llm_generate", "rollout_episode", "rollout_episode_async",
+    "llm_generate",
+    "rollout_episode",
+    "rollout_episode_async",
     "Trajectory",
     # reward
-    "compute_reward", "MotorAssistReward",
-    "reward_total", "reward_grader", "reward_dense", "reward_format",
+    "compute_reward",
+    "MotorAssistReward",
+    "reward_total",
+    "reward_grader",
+    "reward_dense",
+    "reward_format",
     # GRPO glue
-    "make_rollout_func", "make_episode_logger",
+    "make_rollout_func",
+    "make_episode_logger",
     # plots
-    "plot_training_dashboard", "plot_training_loss",
-    "plot_baseline_vs_trained", "compare_trajectories",
+    "plot_training_dashboard",
+    "plot_training_loss",
+    "plot_baseline_vs_trained",
+    "compare_trajectories",
     "save_training_plots",
     # eval
-    "evaluate_model_on_task", "evaluate_model_suite",
+    "evaluate_model_on_task",
+    "evaluate_model_suite",
     "eval_with_adapter_disabled",
     "sanity_check_rollout",
 ]

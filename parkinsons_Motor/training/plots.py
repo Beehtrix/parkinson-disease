@@ -34,13 +34,16 @@ from typing import Any
 # ``success_threshold`` values published in TASKS.md and are used as guide
 # lines on the dashboards.
 _TASK_THRESHOLDS: dict[str, float] = {
-    "easy": 0.55, "medium": 0.52, "hard": 0.42,
+    "easy": 0.55,
+    "medium": 0.52,
+    "hard": 0.42,
 }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Training-time dashboards (read from the per-episode CSV log)
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def plot_training_dashboard(
     csv_path: str | Path,
@@ -70,8 +73,12 @@ def plot_training_dashboard(
     axes = axes.ravel()
 
     axes[0].plot(df["step"], df["reward_total"], marker="o", linewidth=1, label="total")
-    axes[0].plot(df["step"], df["reward_total"].rolling(5, min_periods=1).mean(),
-                 label="5-ep mean", color="black")
+    axes[0].plot(
+        df["step"],
+        df["reward_total"].rolling(5, min_periods=1).mean(),
+        label="5-ep mean",
+        color="black",
+    )
     axes[0].set(title="Total reward", xlabel="episode", ylabel="reward")
     axes[0].legend()
     axes[0].grid(alpha=0.3)
@@ -90,18 +97,23 @@ def plot_training_dashboard(
     for i, task_id in enumerate(train_tasks):
         sub = df[df["task_id"] == task_id]
         if len(sub):
-            axes[2].plot(sub["step"], sub["grader_score"].rolling(3, min_periods=1).mean(),
-                         label=task_id, color=palette[i % len(palette)],
-                         marker="o", linewidth=1.4)
+            axes[2].plot(
+                sub["step"],
+                sub["grader_score"].rolling(3, min_periods=1).mean(),
+                label=task_id,
+                color=palette[i % len(palette)],
+                marker="o",
+                linewidth=1.4,
+            )
     axes[2].set(title="Grader by task (3-ep rolling)", xlabel="episode", ylabel="grader score")
     axes[2].set_ylim(-0.05, 1.05)
     axes[2].legend(fontsize=8)
     axes[2].grid(alpha=0.3)
 
     bar_x = df["step"]
-    axes[3].bar(bar_x, df["reward_grader"],          label="grader",  alpha=0.85)
-    axes[3].bar(bar_x, df["reward_dense"],           label="dense",   alpha=0.55)
-    axes[3].bar(bar_x, df["reward_format"],          label="format",  alpha=0.45)
+    axes[3].bar(bar_x, df["reward_grader"], label="grader", alpha=0.85)
+    axes[3].bar(bar_x, df["reward_dense"], label="dense", alpha=0.55)
+    axes[3].bar(bar_x, df["reward_format"], label="format", alpha=0.45)
     axes[3].bar(bar_x, df["reward_invalid_penalty"], label="invalid penalty", alpha=0.45)
     axes[3].set(title="Reward decomposition per episode", xlabel="episode", ylabel="component")
     axes[3].legend(fontsize=8)
@@ -158,10 +170,10 @@ def plot_training_loss(
     for ax, (key, color, title_) in zip(
         axes,
         [
-            ("loss",        "tab:blue",   "Policy loss"),
-            ("reward",      "tab:green",  "Mean reward (per logging step)"),
-            ("kl",          "tab:purple", "KL divergence to reference"),
-            ("grad_norm",   "tab:orange", "Gradient norm"),
+            ("loss", "tab:blue", "Policy loss"),
+            ("reward", "tab:green", "Mean reward (per logging step)"),
+            ("kl", "tab:purple", "KL divergence to reference"),
+            ("grad_norm", "tab:orange", "Gradient norm"),
         ],
     ):
         xs, ys = _series(key)
@@ -170,8 +182,15 @@ def plot_training_loss(
             ax.set(title=title_, xlabel="training step", ylabel=key)
             ax.grid(alpha=0.3)
         else:
-            ax.text(0.5, 0.5, f"no '{key}' values in log_history",
-                    ha="center", va="center", color="grey", transform=ax.transAxes)
+            ax.text(
+                0.5,
+                0.5,
+                f"no '{key}' values in log_history",
+                ha="center",
+                va="center",
+                color="grey",
+                transform=ax.transAxes,
+            )
             ax.set(title=title_)
             ax.set_axis_off()
 
@@ -185,6 +204,7 @@ def plot_training_loss(
 # ─────────────────────────────────────────────────────────────────────────────
 # 2. Eval-time comparison plots (base vs trained)
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def plot_baseline_vs_trained(
     baseline_results: Sequence[Mapping[str, Any]],
@@ -212,7 +232,7 @@ def plot_baseline_vs_trained(
     png_path.parent.mkdir(parents=True, exist_ok=True)
     thresholds = dict(thresholds or _TASK_THRESHOLDS)
 
-    base_by_task    = {r["task_id"]: r for r in baseline_results}
+    base_by_task = {r["task_id"]: r for r in baseline_results}
     trained_by_task = {r["task_id"]: r for r in trained_results}
     tasks = [t for t in (list(base_by_task.keys()) + list(trained_by_task.keys()))]
     seen: list[str] = []
@@ -221,22 +241,38 @@ def plot_baseline_vs_trained(
             seen.append(t)
     tasks = seen
 
-    base_means    = [float(base_by_task.get(t, {}).get("mean_score", 0.0)) for t in tasks]
-    base_stds     = [float(base_by_task.get(t, {}).get("std_score", 0.0))  for t in tasks]
+    base_means = [float(base_by_task.get(t, {}).get("mean_score", 0.0)) for t in tasks]
+    base_stds = [float(base_by_task.get(t, {}).get("std_score", 0.0)) for t in tasks]
     trained_means = [float(trained_by_task.get(t, {}).get("mean_score", 0.0)) for t in tasks]
-    trained_stds  = [float(trained_by_task.get(t, {}).get("std_score", 0.0))  for t in tasks]
-    base_pass     = [float(base_by_task.get(t, {}).get("pass_rate", 0.0)) for t in tasks]
-    trained_pass  = [float(trained_by_task.get(t, {}).get("pass_rate", 0.0)) for t in tasks]
+    trained_stds = [float(trained_by_task.get(t, {}).get("std_score", 0.0)) for t in tasks]
+    base_pass = [float(base_by_task.get(t, {}).get("pass_rate", 0.0)) for t in tasks]
+    trained_pass = [float(trained_by_task.get(t, {}).get("pass_rate", 0.0)) for t in tasks]
 
     x = np.arange(len(tasks))
     w = 0.36
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2))
 
-    ax1.bar(x - w / 2, base_means,    w, yerr=base_stds,    capsize=4,
-            label="base",    color="tab:gray", alpha=0.85)
-    ax1.bar(x + w / 2, trained_means, w, yerr=trained_stds, capsize=4,
-            label="trained", color="tab:green", alpha=0.85)
+    ax1.bar(
+        x - w / 2,
+        base_means,
+        w,
+        yerr=base_stds,
+        capsize=4,
+        label="base",
+        color="tab:gray",
+        alpha=0.85,
+    )
+    ax1.bar(
+        x + w / 2,
+        trained_means,
+        w,
+        yerr=trained_stds,
+        capsize=4,
+        label="trained",
+        color="tab:green",
+        alpha=0.85,
+    )
     for i, t in enumerate(tasks):
         thr = thresholds.get(t)
         if thr is not None:
@@ -247,23 +283,36 @@ def plot_baseline_vs_trained(
         ax1.annotate(
             f"{delta:+.2f}",
             xy=(i + w / 2, max(b, tr) + 0.04),
-            ha="center", fontsize=9,
-            color="tab:green" if delta > 0 else "tab:red", weight="bold",
+            ha="center",
+            fontsize=9,
+            color="tab:green" if delta > 0 else "tab:red",
+            weight="bold",
         )
-    ax1.set(xlabel="task", ylabel="grader score (deterministic, [0,1])",
-            title="Mean grader score ± std (5 seeds per bar)")
+    ax1.set(
+        xlabel="task",
+        ylabel="grader score (deterministic, [0,1])",
+        title="Mean grader score ± std (5 seeds per bar)",
+    )
     ax1.set_xticks(x)
     ax1.set_xticklabels(tasks)
     ax1.set_ylim(-0.05, 1.1)
     ax1.legend(loc="upper right")
     ax1.grid(alpha=0.3, axis="y")
 
-    ax2.bar(x - w / 2, [p * 100 for p in base_pass],    w,
-            label="base",    color="tab:gray",  alpha=0.85)
-    ax2.bar(x + w / 2, [p * 100 for p in trained_pass], w,
-            label="trained", color="tab:green", alpha=0.85)
-    ax2.set(xlabel="task", ylabel="pass rate (%)",
-            title="Pass rate by task (success_threshold from TASKS.md)")
+    ax2.bar(x - w / 2, [p * 100 for p in base_pass], w, label="base", color="tab:gray", alpha=0.85)
+    ax2.bar(
+        x + w / 2,
+        [p * 100 for p in trained_pass],
+        w,
+        label="trained",
+        color="tab:green",
+        alpha=0.85,
+    )
+    ax2.set(
+        xlabel="task",
+        ylabel="pass rate (%)",
+        title="Pass rate by task (success_threshold from TASKS.md)",
+    )
     ax2.set_xticks(x)
     ax2.set_xticklabels(tasks)
     ax2.set_ylim(0, 105)
@@ -313,18 +362,23 @@ def compare_trajectories(
         if is_traj:
             history = traj.history
             task_id = traj.task_id
-            seed    = traj.seed
-            grader  = traj.grader_score
+            seed = traj.seed
+            grader = traj.grader_score
             success = traj.episode_success
         else:
             history = list(traj.get("history") or [])
             task_id = str(traj.get("task_id", ""))
-            seed    = traj.get("seed")
-            grader  = float(traj.get("grader_score", 0.0))
+            seed = traj.get("seed")
+            grader = float(traj.get("grader_score", 0.0))
             success = bool(traj.get("episode_success", False))
 
         out: dict[str, Any] = {
-            "step": [], "amp": [], "beta": [], "tremor": [], "se": [], "reward": [],
+            "step": [],
+            "amp": [],
+            "beta": [],
+            "tremor": [],
+            "se": [],
+            "reward": [],
         }
         for line in history:
             try:
@@ -343,29 +397,39 @@ def compare_trajectories(
             except (TypeError, ValueError):
                 continue
         out["task_id"] = task_id
-        out["seed"]    = seed
-        out["grader"]  = grader
+        out["seed"] = seed
+        out["grader"] = grader
         out["success"] = success
         return out
 
     base = _parse(base_traj)
-    tr   = _parse(trained_traj)
+    tr = _parse(trained_traj)
 
     fig, axes = plt.subplots(2, 2, figsize=(13, 8))
     axes = axes.ravel()
 
     for ax, key, ylabel, ylim in [
-        (axes[0], "amp",    "DBS amplitude (mA)",      None),
-        (axes[1], "beta",   "β-band ARV [0,1]",        (0, 1)),
-        (axes[2], "tremor", "tremor ARV [0,1]",        (0, 1)),
-        (axes[3], "se",     "side-effect load [0,1]",  (0, 1)),
+        (axes[0], "amp", "DBS amplitude (mA)", None),
+        (axes[1], "beta", "β-band ARV [0,1]", (0, 1)),
+        (axes[2], "tremor", "tremor ARV [0,1]", (0, 1)),
+        (axes[3], "se", "side-effect load [0,1]", (0, 1)),
     ]:
         if base["step"]:
-            ax.plot(base["step"], base[key], color="tab:gray",
-                    label=f"base (grader={base['grader']:.2f})", linewidth=1.6)
+            ax.plot(
+                base["step"],
+                base[key],
+                color="tab:gray",
+                label=f"base (grader={base['grader']:.2f})",
+                linewidth=1.6,
+            )
         if tr["step"]:
-            ax.plot(tr["step"], tr[key], color="tab:green",
-                    label=f"trained (grader={tr['grader']:.2f})", linewidth=1.8)
+            ax.plot(
+                tr["step"],
+                tr[key],
+                color="tab:green",
+                label=f"trained (grader={tr['grader']:.2f})",
+                linewidth=1.8,
+            )
         ax.set(xlabel="step (20 ms each)", ylabel=ylabel, title=ylabel.split(" (")[0])
         if ylim:
             ax.set_ylim(*ylim)
@@ -373,7 +437,7 @@ def compare_trajectories(
         ax.grid(alpha=0.3)
 
     task_id = base.get("task_id") or tr.get("task_id") or "?"
-    seed    = base.get("seed") if base.get("seed") is not None else tr.get("seed")
+    seed = base.get("seed") if base.get("seed") is not None else tr.get("seed")
     full_title = title or f"Before vs after training - task=`{task_id}` seed={seed}"
     fig.suptitle(full_title, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.96))

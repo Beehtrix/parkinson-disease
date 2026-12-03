@@ -270,8 +270,12 @@ def build_markdown(
     lines.append("")
     lines.append("- `no_dbs` should fail all core tasks.")
     lines.append("- Constant policies should mostly fail or remain marginal.")
-    lines.append("- `safety_aware` and `reference` should outperform simple constants on at least some tasks.")
-    lines.append("- Fragile, refractory, and personalization tasks should remain clearly harder than the public core ladder.")
+    lines.append(
+        "- `safety_aware` and `reference` should outperform simple constants on at least some tasks."
+    )
+    lines.append(
+        "- Fragile, refractory, and personalization tasks should remain clearly harder than the public core ladder."
+    )
     lines.append("")
     return "\n".join(lines)
 

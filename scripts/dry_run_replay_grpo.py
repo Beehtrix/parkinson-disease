@@ -55,6 +55,7 @@ def _fail(msg: str) -> None:
 # don't tokenize anything - the dataset rows just need a string ``prompt``.
 # ---------------------------------------------------------------------------
 
+
 class StubTokenizer:
     """Minimal stand-in that supports ``apply_chat_template(messages, ...)``."""
 
@@ -86,6 +87,7 @@ class StubTokenizer:
 # Test helpers
 # ---------------------------------------------------------------------------
 
+
 def _test_local_env_factory() -> None:
     print("== LocalEnvFactory ==")
     from parkinsons_Motor.training.replay_grpo import LocalEnvFactory
@@ -95,12 +97,14 @@ def _test_local_env_factory() -> None:
     e2 = fac()
     assert e1 is not e2, "Factory must return a fresh env each call"
     o = e1.reset(task_id="easy", seed=7)
-    assert hasattr(o, "reward") and hasattr(o, "done"), \
+    assert hasattr(o, "reward") and hasattr(o, "done"), (
         "Observation must expose reward + done fields"
+    )
     _ok(f"factory builds fresh envs; reset(easy, seed=7) → reward={o.reward:.3f} done={o.done}")
 
     # The factory should be picklable - TRL may cross-process serialise it.
     import pickle
+
     blob = pickle.dumps(fac)
     fac2 = pickle.loads(blob)
     assert isinstance(fac2(), type(e1)), "Pickled factory must round-trip"
@@ -115,19 +119,18 @@ def _test_collect_prompt_dataset() -> list[dict]:
     )
 
     rows = collect_prompt_dataset(
-        env_factory          = LocalEnvFactory(),
-        tasks                = ("easy", "medium"),
-        episodes_per_task    = 1,
-        max_steps_per_episode= 4,
-        seed                 = 123,
-        tokenizer            = StubTokenizer(),
-        enable_thinking      = False,
+        env_factory=LocalEnvFactory(),
+        tasks=("easy", "medium"),
+        episodes_per_task=1,
+        max_steps_per_episode=4,
+        seed=123,
+        tokenizer=StubTokenizer(),
+        enable_thinking=False,
     )
     assert rows, "Expected at least one row"
     _ok(f"collected {len(rows)} rows from 2 tasks × 1 episode × ≤4 steps")
 
-    expected_cols = {"prompt", "task_id", "seed", "step_idx",
-                     "history_actions", "ref_amplitude"}
+    expected_cols = {"prompt", "task_id", "seed", "step_idx", "history_actions", "ref_amplitude"}
     have = set(rows[0])
     missing = expected_cols - have
     assert not missing, f"missing dataset columns: {missing}"
@@ -145,12 +148,16 @@ def _test_collect_prompt_dataset() -> list[dict]:
     _ok("history_actions is JSON-decodable and length matches step_idx for every row")
 
     sample_prompt = rows[0]["prompt"]
-    assert "system" in sample_prompt and "user" in sample_prompt and "assistant" in sample_prompt, \
+    assert "system" in sample_prompt and "user" in sample_prompt and "assistant" in sample_prompt, (
         "prompt must contain the rendered system+user+assistant chat sections"
-    assert "<think>" in sample_prompt, \
+    )
+    assert "<think>" in sample_prompt, (
         "with enable_thinking=False, Qwen3 template injects an empty <think></think>"
-    _ok(f"prompt[0] is a chat-templated string ({len(sample_prompt)} chars); "
-        f"first row task={rows[0]['task_id']} seed={rows[0]['seed']} step_idx={rows[0]['step_idx']}")
+    )
+    _ok(
+        f"prompt[0] is a chat-templated string ({len(sample_prompt)} chars); "
+        f"first row task={rows[0]['task_id']} seed={rows[0]['seed']} step_idx={rows[0]['step_idx']}"
+    )
 
     return rows
 
@@ -164,8 +171,9 @@ def _test_replay_reward_fn(rows: list[dict]) -> None:
 
     reward_fn = make_replay_reward_fn(LocalEnvFactory(), log_every=1000)
     assert callable(reward_fn), "reward_fn must be callable"
-    assert reward_fn.__name__ == "replay_env_reward", \
+    assert reward_fn.__name__ == "replay_env_reward", (
         f"expected reward_fn.__name__ == 'replay_env_reward', got {reward_fn.__name__!r}"
+    )
     _ok("reward_fn is callable, named 'replay_env_reward'")
 
     # Use the FIRST dataset row for replay; build two completions:
@@ -174,7 +182,7 @@ def _test_replay_reward_fn(rows: list[dict]) -> None:
     row = rows[0]
     valid_completion = (
         '{"dbs_amplitude": '
-        f'{row["ref_amplitude"]:.2f}'
+        f"{row['ref_amplitude']:.2f}"
         ', "dbs_pulse_width": 0.13, "dbs_frequency": 130.0}'
     )
     garbage_completion = "I'm not going to give you JSON, deal with it."
@@ -204,9 +212,7 @@ def _test_replay_reward_fn(rows: list[dict]) -> None:
         history_actions=[row["history_actions"], row["history_actions"]],
         step_idx=[row["step_idx"], row["step_idx"]],
     )
-    assert rewards == rewards_again, (
-        f"reward_fn is non-deterministic: {rewards} vs {rewards_again}"
-    )
+    assert rewards == rewards_again, f"reward_fn is non-deterministic: {rewards} vs {rewards_again}"
     _ok("reward_fn is deterministic across repeated calls")
 
     # The list-of-chat-messages format that some TRL versions use.
@@ -252,6 +258,7 @@ def _test_package_reexport() -> None:
     # Legacy back-compat: train.make_rollout_func should still import (we
     # haven't deleted it; the notebook just stops using it).
     from parkinsons_Motor.train import make_episode_logger, make_rollout_func
+
     assert callable(make_rollout_func) and callable(make_episode_logger)
     _ok("legacy train.make_rollout_func / make_episode_logger still importable")
 
@@ -263,14 +270,16 @@ def main() -> int:
     except Exception:
         pass
 
-    print(textwrap.dedent("""
+    print(
+        textwrap.dedent("""
     ╭─────────────────────────────────────────────────────────────────────╮
     │  dry-run: replay-based GRPO surface (parkinsons_Motor/training/)    │
     │                                                                     │
     │  exercises LocalEnvFactory + collect_prompt_dataset +               │
     │  make_replay_reward_fn end-to-end with no GPU / transformers / TRL  │
     ╰─────────────────────────────────────────────────────────────────────╯
-    """).strip())
+    """).strip()
+    )
     print()
 
     try:

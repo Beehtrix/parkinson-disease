@@ -47,6 +47,7 @@ except ImportError as e:
 
 # ── policies ───────────────────────────────────────────────────────────────────
 
+
 def _act(motor: float, amp: float, pw: float) -> ParkinsonsMotorAction:
     return ParkinsonsMotorAction(
         motor_command=max(-1.0, min(1.0, motor)),
@@ -72,18 +73,18 @@ def policy_const_high(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
 
 
 def policy_safety_aware(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
-    beta  = obs.beta_arv
+    beta = obs.beta_arv
     tremor = obs.tremor_arv
-    side  = obs.side_effect_load
-    task  = obs.task_id
+    side = obs.side_effect_load
+    task = obs.task_id
 
     if task == "beta_suppression":
         amp = 0.08 + 0.08 * (beta > 0.68) + 0.04 * max(beta - 0.72, 0.0)
         amp -= 0.18 * max(side - 0.22, 0.0)
-        pw  = 0.07
+        pw = 0.07
     elif task == "tremor_correction":
         amp = 1.60
-        pw  = 0.12
+        pw = 0.12
     else:
         amp = 1.50 + 0.28 * beta + 0.14 * tremor
         if side > 0.31:
@@ -103,12 +104,12 @@ def policy_safety_aware(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorActio
 
 def policy_reference(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
     gt_amp = float((obs.metadata or {}).get("ground_truth_dbs_ma", 0.0))
-    beta   = obs.beta_arv
+    beta = obs.beta_arv
     tremor = obs.tremor_arv
-    side   = obs.side_effect_load
-    amp    = 0.55 * gt_amp + 0.45 * (0.30 + 0.80 * beta + 0.35 * tremor) - 0.30 * side
-    pw     = 0.08 + 0.02 * beta + 0.02 * tremor
-    cmd    = obs.target_output * (1.0 + 0.25 * beta + 0.20 * tremor)
+    side = obs.side_effect_load
+    amp = 0.55 * gt_amp + 0.45 * (0.30 + 0.80 * beta + 0.35 * tremor) - 0.30 * side
+    pw = 0.08 + 0.02 * beta + 0.02 * tremor
+    cmd = obs.target_output * (1.0 + 0.25 * beta + 0.20 * tremor)
     return _act(cmd, amp, pw)
 
 
@@ -117,19 +118,19 @@ def policy_adaptive(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
     Adaptive policy: tracks trends and adjusts amplitude smoothly.
     Uses beta_trend / tremor_trend to decide whether to ramp up or back off.
     """
-    beta      = obs.beta_arv
-    tremor    = obs.tremor_arv
-    side      = obs.side_effect_load
-    b_trend   = obs.beta_trend
-    t_trend   = obs.tremor_trend
-    se_rate   = obs.side_effect_rate
-    prev_amp  = obs.dbs_amplitude_ma
-    task      = obs.task_id
+    beta = obs.beta_arv
+    tremor = obs.tremor_arv
+    side = obs.side_effect_load
+    b_trend = obs.beta_trend
+    t_trend = obs.tremor_trend
+    se_rate = obs.side_effect_rate
+    prev_amp = obs.dbs_amplitude_ma
+    task = obs.task_id
 
     # Task-specific safe ceiling and side-effect budget
     _ceil = {"beta_suppression": 1.0, "tremor_correction": 1.8, "full_episode": 2.4}
     _budget = {"beta_suppression": 0.30, "tremor_correction": 0.46, "full_episode": 0.60}
-    ceil   = _ceil.get(task, 1.5)
+    ceil = _ceil.get(task, 1.5)
     budget = _budget.get(task, 0.40)
 
     # Start with a proportional base
@@ -137,11 +138,11 @@ def policy_adaptive(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
 
     # Trend adjustments
     if b_trend > 0.015 or t_trend > 0.015:
-        amp = prev_amp + 0.12       # symptoms worsening - step up
+        amp = prev_amp + 0.12  # symptoms worsening - step up
     elif b_trend < -0.010 and t_trend < -0.010 and se_rate < 0.0:
-        amp = prev_amp - 0.08       # both improving and side effects recovering - step down
+        amp = prev_amp - 0.08  # both improving and side effects recovering - step down
     else:
-        amp = 0.70 * prev_amp + 0.30 * amp   # blend toward target
+        amp = 0.70 * prev_amp + 0.30 * amp  # blend toward target
 
     # Safety backoff
     if side > budget * 0.90:
@@ -160,13 +161,13 @@ def policy_adaptive(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
 
 
 POLICIES: dict[str, Callable] = {
-    "no_dbs":       policy_no_dbs,
-    "const_low":    policy_const_low,
-    "const_mid":    policy_const_mid,
-    "const_high":   policy_const_high,
+    "no_dbs": policy_no_dbs,
+    "const_low": policy_const_low,
+    "const_mid": policy_const_mid,
+    "const_high": policy_const_high,
     "safety_aware": policy_safety_aware,
-    "reference":    policy_reference,
-    "adaptive":     policy_adaptive,
+    "reference": policy_reference,
+    "adaptive": policy_adaptive,
 }
 
 SUCCESS_THRESHOLD = {
@@ -176,6 +177,7 @@ SUCCESS_THRESHOLD = {
 }
 
 # ── episode runner ─────────────────────────────────────────────────────────────
+
 
 def run_episode(
     task_id: str,
@@ -188,15 +190,12 @@ def run_episode(
     obs = env.reset(task_id=task_id, seed=seed, patient_profile_id=patient_profile_id)
 
     profile_id = obs.metadata.get("patient_profile_id", "?")
-    n_steps    = obs.metadata.get("episode_steps", 0)
+    n_steps = obs.metadata.get("episode_steps", 0)
     step = 0
     rewards: list[float] = []
 
     if verbose:
-        print(
-            f"      profile={profile_id}  steps={n_steps}  "
-            f"target={obs.target_output:+.2f}"
-        )
+        print(f"      profile={profile_id}  steps={n_steps}  target={obs.target_output:+.2f}")
         print(
             f"      {'step':>4}  {'amp':>5}  {'pw':>5}  "
             f"{'beta':>5}  {'tremor':>5}  {'force':>5}  "
@@ -205,8 +204,8 @@ def run_episode(
 
     while not obs.done:
         action = policy_fn(obs)
-        obs    = env.step(action)
-        step  += 1
+        obs = env.step(action)
+        step += 1
         r = obs.reward
         rewards.append(r)
 
@@ -219,33 +218,34 @@ def run_episode(
                 f"{obs.side_effect_load:>5.3f}  {r:>+7.4f}"
             )
 
-    score    = float(obs.grader_score) if obs.grader_score >= 0 else 0.0
-    success  = score >= SUCCESS_THRESHOLD.get(task_id, 0.50)
-    details  = obs.metadata.get("score_details", {})
+    score = float(obs.grader_score) if obs.grader_score >= 0 else 0.0
+    success = score >= SUCCESS_THRESHOLD.get(task_id, 0.50)
+    details = obs.metadata.get("score_details", {})
 
     return {
-        "score":    score,
-        "success":  success,
-        "steps":    step,
+        "score": score,
+        "success": success,
+        "steps": step,
         "mean_reward": statistics.mean(rewards) if rewards else 0.0,
-        "profile":  profile_id,
-        "details":  details,
+        "profile": profile_id,
+        "details": details,
     }
 
 
 def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
     scores = [r["score"] for r in runs]
     return {
-        "mean":     statistics.mean(scores) if scores else 0.0,
-        "std":      statistics.pstdev(scores) if len(scores) > 1 else 0.0,
-        "min":      min(scores) if scores else 0.0,
-        "max":      max(scores) if scores else 0.0,
+        "mean": statistics.mean(scores) if scores else 0.0,
+        "std": statistics.pstdev(scores) if len(scores) > 1 else 0.0,
+        "min": min(scores) if scores else 0.0,
+        "max": max(scores) if scores else 0.0,
         "successes": sum(1 for r in runs if r["success"]),
-        "n":        len(runs),
+        "n": len(runs),
     }
 
 
 # ── report builder ─────────────────────────────────────────────────────────────
+
 
 def _bar(score: float, width: int = 20) -> str:
     filled = int(round(score * width))
@@ -274,9 +274,11 @@ def build_report(
         ]
         task_data = results.get(task_id, {})
         for policy, summary in task_data.items():
-            bar  = _bar(summary["mean"])
-            flag = "PASS" if summary["successes"] == summary["n"] else (
-                   "PART" if summary["successes"] > 0 else "FAIL"
+            bar = _bar(summary["mean"])
+            flag = (
+                "PASS"
+                if summary["successes"] == summary["n"]
+                else ("PART" if summary["successes"] > 0 else "FAIL")
             )
             lines.append(
                 f"| {policy} "
@@ -297,11 +299,13 @@ def build_report(
     ]
     for task_id in tasks:
         task_data = results.get(task_id, {})
-        no_dbs_score  = task_data.get("no_dbs",    {}).get("mean", 0.0)
-        ref_score     = task_data.get("reference",  {}).get("mean", 0.0)
-        adap_score    = task_data.get("adaptive",   {}).get("mean", 0.0)
+        no_dbs_score = task_data.get("no_dbs", {}).get("mean", 0.0)
+        ref_score = task_data.get("reference", {}).get("mean", 0.0)
+        adap_score = task_data.get("adaptive", {}).get("mean", 0.0)
         thresh = SUCCESS_THRESHOLD.get(task_id, 0.5)
-        ladder_ok = no_dbs_score < thresh and (ref_score > no_dbs_score or adap_score > no_dbs_score)
+        ladder_ok = no_dbs_score < thresh and (
+            ref_score > no_dbs_score or adap_score > no_dbs_score
+        )
         lines.append(
             f"- **{task_id}**: no_dbs={no_dbs_score:.3f}  "
             f"reference={ref_score:.3f}  adaptive={adap_score:.3f}  "
@@ -314,40 +318,50 @@ def build_report(
 
 # ── main ───────────────────────────────────────────────────────────────────────
 
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local Parkinson's DBS benchmark (no API needed)")
     parser.add_argument(
-        "--tasks", nargs="+",
+        "--tasks",
+        nargs="+",
         default=["beta_suppression", "tremor_correction", "full_episode"],
         choices=["beta_suppression", "tremor_correction", "full_episode"],
         help="Which tasks to evaluate",
     )
     parser.add_argument(
-        "--seeds", nargs="+", type=int, default=[0, 1, 2],
+        "--seeds",
+        nargs="+",
+        type=int,
+        default=[0, 1, 2],
         help="Random seeds (each seed = one episode per policy)",
     )
     parser.add_argument(
-        "--policies", nargs="+", default=list(POLICIES.keys()),
+        "--policies",
+        nargs="+",
+        default=list(POLICIES.keys()),
         choices=list(POLICIES.keys()),
         help="Which policies to run",
     )
     parser.add_argument(
-        "--output", type=str,
+        "--output",
+        type=str,
         default="outputs/benchmark/local_benchmark.md",
         help="Path to save Markdown report",
     )
     parser.add_argument(
-        "--verbose", action="store_true",
+        "--verbose",
+        action="store_true",
         help="Print step-by-step state for every episode",
     )
     parser.add_argument(
-        "--quick", action="store_true",
+        "--quick",
+        action="store_true",
         help="Quick mode: 1 seed, 3 policies (no_dbs / safety_aware / reference)",
     )
     args = parser.parse_args()
 
     if args.quick:
-        args.seeds    = [0]
+        args.seeds = [0]
         args.policies = ["no_dbs", "safety_aware", "reference", "adaptive"]
 
     print()
@@ -364,9 +378,9 @@ def main() -> None:
     all_results: dict[str, dict[str, Any]] = {}
 
     for task_id in args.tasks:
-        print("\n" + "-"*70)
+        print("\n" + "-" * 70)
         print(f"  TASK: {task_id}   (success >= {SUCCESS_THRESHOLD.get(task_id, 0.5):.2f})")
-        print("-"*70)
+        print("-" * 70)
         all_results[task_id] = {}
 
         for pol_name in args.policies:
@@ -387,9 +401,11 @@ def main() -> None:
             summary = summarize(runs)
             all_results[task_id][pol_name] = summary
 
-            bar    = _bar(summary["mean"])
-            flag   = "PASS" if summary["successes"] == summary["n"] else (
-                     "PART" if summary["successes"] > 0 else "FAIL"
+            bar = _bar(summary["mean"])
+            flag = (
+                "PASS"
+                if summary["successes"] == summary["n"]
+                else ("PART" if summary["successes"] > 0 else "FAIL")
             )
             print(
                 f"  {pol_name:<14} "
@@ -401,16 +417,20 @@ def main() -> None:
     elapsed = time.time() - t0
 
     # ── overall summary ────────────────────────────────────────────────────────
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("  OVERALL SUMMARY")
-    print("="*70)
+    print("=" * 70)
     header = f"  {'Policy':<14}"
     for t in args.tasks:
-        short = t.replace("beta_suppression","beta").replace("tremor_correction","tremor").replace("full_episode","full")
+        short = (
+            t.replace("beta_suppression", "beta")
+            .replace("tremor_correction", "tremor")
+            .replace("full_episode", "full")
+        )
         header += f"  {short:>8}"
     header += f"  {'mean':>7}"
     print(header)
-    print("  " + "-"*14 + ("  " + "-"*8) * len(args.tasks) + "  " + "-"*7)
+    print("  " + "-" * 14 + ("  " + "-" * 8) * len(args.tasks) + "  " + "-" * 7)
 
     for pol_name in args.policies:
         row = f"  {pol_name:<14}"
@@ -430,12 +450,12 @@ def main() -> None:
     print(thresh_row)
 
     print(f"  Elapsed: {elapsed:.1f}s")
-    print("="*70 + "\n")
+    print("=" * 70 + "\n")
 
     # ── write report ───────────────────────────────────────────────────────────
     out_path = REPO_ROOT / args.output
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    report   = build_report(all_results, args.tasks, args.seeds, elapsed)
+    report = build_report(all_results, args.tasks, args.seeds, elapsed)
     out_path.write_text(report, encoding="utf-8")
 
     # Also save JSON for further analysis

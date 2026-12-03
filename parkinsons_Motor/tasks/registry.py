@@ -45,7 +45,5 @@ def get_task(task_id: str | None = None) -> DBSTask:
         return TASK_REGISTRY[DEFAULT_TASK_ID]
     task = TASK_REGISTRY.get(task_id)
     if task is None:
-        raise ValueError(
-            f"Unknown task_id {task_id!r}. Available: {list(TASK_REGISTRY)}"
-        )
+        raise ValueError(f"Unknown task_id {task_id!r}. Available: {list(TASK_REGISTRY)}")
     return task

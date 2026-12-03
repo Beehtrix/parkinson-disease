@@ -44,9 +44,15 @@ def downsample(src: Path, dst: Path, factor: int = DEFAULT_FACTOR) -> tuple[int,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("raw_dir", type=Path, help="Model_Results directory from a raw Fleming model run")
-    parser.add_argument("--output", type=Path, required=True, help="directory to write downsampled CSVs to")
-    parser.add_argument("--factor", type=int, default=DEFAULT_FACTOR, help="keep every N-th row (default: 100)")
+    parser.add_argument(
+        "raw_dir", type=Path, help="Model_Results directory from a raw Fleming model run"
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True, help="directory to write downsampled CSVs to"
+    )
+    parser.add_argument(
+        "--factor", type=int, default=DEFAULT_FACTOR, help="keep every N-th row (default: 100)"
+    )
     args = parser.parse_args()
 
     if args.raw_dir.resolve() == args.output.resolve():

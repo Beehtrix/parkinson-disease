@@ -96,12 +96,14 @@ def __getattr__(name: str):
             LiteratureTarget,
             compare_to_literature,
         )
+
         return {
-            "CLINICAL_TARGETS":       CLINICAL_TARGETS,
-            "LiteratureTarget":       LiteratureTarget,
-            "compare_to_literature":  compare_to_literature,
+            "CLINICAL_TARGETS": CLINICAL_TARGETS,
+            "LiteratureTarget": LiteratureTarget,
+            "compare_to_literature": compare_to_literature,
         }[name]
     if name == "collect_trajectories":
         from .rollout_collection import collect_trajectories
+
         return collect_trajectories
     raise AttributeError(f"module 'parkinsons_Motor.training' has no attribute {name!r}")

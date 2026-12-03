@@ -46,22 +46,25 @@ logger = logging.getLogger(__name__)
 def _clinical_default_action() -> dict[str, float]:
     """Always-on continuous-DBS clinical default - ~midpoint of the safe window."""
     return {
-        "dbs_amplitude":   1.5,
+        "dbs_amplitude": 1.5,
         "dbs_pulse_width": 0.13,
-        "dbs_frequency":   130.0,
-        "motor_command":   0.0,
+        "dbs_frequency": 130.0,
+        "motor_command": 0.0,
     }
 
 
-def _heuristic_action(obs: dict[str, Any], task_id: str, last_amp: float | None) -> dict[str, float]:
+def _heuristic_action(
+    obs: dict[str, Any], task_id: str, last_amp: float | None
+) -> dict[str, float]:
     """Lazy-import the heuristic from parkinsons_Motor.train so we share its rules."""
     from parkinsons_Motor.train import heuristic_action as _heur
+
     a = _heur(obs, task_id=task_id, last_amp=last_amp)
     return {
-        "dbs_amplitude":   float(a.dbs_amplitude),
+        "dbs_amplitude": float(a.dbs_amplitude),
         "dbs_pulse_width": float(a.dbs_pulse_width),
-        "dbs_frequency":   float(a.dbs_frequency),
-        "motor_command":   float(getattr(a, "motor_command", 0.0)),
+        "dbs_frequency": float(a.dbs_frequency),
+        "motor_command": float(getattr(a, "motor_command", 0.0)),
     }
 
 
@@ -171,8 +174,9 @@ def collect_trajectories(
         seed = seeds[ep % len(seeds)] if seeds else rng.randrange(10**6)
         ep_id = f"{policy}-{task_id}-{seed}-{uuid.uuid4().hex[:6]}"
         max_steps = max_steps_per_task.get(task_id)
-        logger.info("Episode %d/%d | task=%s seed=%s policy=%s",
-                    ep + 1, episodes, task_id, seed, policy)
+        logger.info(
+            "Episode %d/%d | task=%s seed=%s policy=%s", ep + 1, episodes, task_id, seed, policy
+        )
         traj = _run_one_episode_sync(
             env_url=env_url,
             task_id=task_id,
@@ -195,12 +199,25 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Collect DBS trajectories with a fixed policy.")
     p.add_argument("--env-url", required=True, help="Base URL of the HF Space env.")
     p.add_argument("--episodes", type=int, default=12, help="Number of episodes to roll out.")
-    p.add_argument("--policy", choices=("constant", "heuristic"), default="heuristic",
-                   help="Which non-LLM policy to use.")
-    p.add_argument("--tasks", nargs="+", default=["easy", "medium", "hard"],
-                   help="Curriculum tasks to cycle through.")
-    p.add_argument("--seeds", nargs="*", type=int, default=None,
-                   help="Optional explicit seeds (cycled through).")
+    p.add_argument(
+        "--policy",
+        choices=("constant", "heuristic"),
+        default="heuristic",
+        help="Which non-LLM policy to use.",
+    )
+    p.add_argument(
+        "--tasks",
+        nargs="+",
+        default=["easy", "medium", "hard"],
+        help="Curriculum tasks to cycle through.",
+    )
+    p.add_argument(
+        "--seeds",
+        nargs="*",
+        type=int,
+        default=None,
+        help="Optional explicit seeds (cycled through).",
+    )
     p.add_argument("--max-steps-easy", type=int, default=36)
     p.add_argument("--max-steps-medium", type=int, default=60)
     p.add_argument("--max-steps-hard", type=int, default=30)
@@ -212,9 +229,9 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
     args = _parse_args()
     max_steps = {
-        "easy":   args.max_steps_easy,
+        "easy": args.max_steps_easy,
         "medium": args.max_steps_medium,
-        "hard":   args.max_steps_hard,
+        "hard": args.max_steps_hard,
     }
 
     print(f"Collecting {args.episodes} episodes | policy={args.policy} | tasks={args.tasks}")

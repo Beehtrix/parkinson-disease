@@ -20,3 +20,8 @@ known-first-party = ["parkinsons_Motor"]
 [lint.per-file-ignores]
 "parkinsons_Motor/__init__.py" = ["F401"]  # public re-exports
 "scripts/*.py" = ["E402"]                  # scripts adjust sys.path / load .env before importing
+
+[format]
+quote-style = "double"
+docstring-code-format = true
+exclude = ["*.md"]  # Markdown code blocks are formatted with the docs, not here

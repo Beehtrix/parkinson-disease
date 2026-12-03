@@ -92,9 +92,7 @@ def grade_scenario(task: DBSTask, trajectory: list[dict[str, Any]]) -> dict[str,
     """Grade a scenario task using its registered weight map."""
     weights = WEIGHT_MAP.get(task.task_id)
     if weights is None:
-        raise ValueError(
-            f"No scenario grader weights configured for task_id={task.task_id!r}"
-        )
+        raise ValueError(f"No scenario grader weights configured for task_id={task.task_id!r}")
     details = compute_component_details(task, trajectory)
     raw_overall = weighted_overall(details, weights)
     return finalize_details(task, trajectory, details, raw_overall)

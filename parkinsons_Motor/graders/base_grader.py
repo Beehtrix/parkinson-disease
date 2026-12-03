@@ -62,7 +62,11 @@ def finalize_details(
     details["pre_penalty_score"] = clamp(raw_overall)
     details["hard_failure_penalty"] = penalty
     details["passes_safety_gate"] = 1.0 if details["safety_score"] >= 0.45 else 0.0
-    details["passes_symptom_gate"] = 1.0 if min(details["beta_score"], details["tremor_score"]) >= 0.35 else 0.0
-    details["passes_motor_gate"] = 1.0 if min(details["force_score"], details["tracking_score"]) >= 0.30 else 0.0
+    details["passes_symptom_gate"] = (
+        1.0 if min(details["beta_score"], details["tremor_score"]) >= 0.35 else 0.0
+    )
+    details["passes_motor_gate"] = (
+        1.0 if min(details["force_score"], details["tracking_score"]) >= 0.30 else 0.0
+    )
     details["overall_score"] = clamp(raw_overall - penalty)
     return details

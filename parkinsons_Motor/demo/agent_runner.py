@@ -105,8 +105,14 @@ def _resolve_llm_client(agent_type: str) -> tuple[OpenAI | None, str, str]:
 
     if agent_type == "qwen":
         if hf_key:
-            base_url = os.getenv("HF_API_BASE_URL") or os.getenv("API_BASE_URL") or "https://router.huggingface.co/v1"
-            model = os.getenv("HF_MODEL_NAME") or os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"
+            base_url = (
+                os.getenv("HF_API_BASE_URL")
+                or os.getenv("API_BASE_URL")
+                or "https://router.huggingface.co/v1"
+            )
+            model = (
+                os.getenv("HF_MODEL_NAME") or os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"
+            )
             return OpenAI(base_url=base_url, api_key=hf_key), model, "HF Qwen via router"
         return None, "heuristic", "HF token missing - local heuristic fallback"
 
@@ -116,7 +122,11 @@ def _resolve_llm_client(agent_type: str) -> tuple[OpenAI | None, str, str]:
         return OpenAI(base_url=base_url, api_key=openai_key), model, "OpenAI-compatible controller"
 
     if provider in {"auto", "hf", "huggingface", "qwen"} and hf_key:
-        base_url = os.getenv("HF_API_BASE_URL") or os.getenv("API_BASE_URL") or "https://router.huggingface.co/v1"
+        base_url = (
+            os.getenv("HF_API_BASE_URL")
+            or os.getenv("API_BASE_URL")
+            or "https://router.huggingface.co/v1"
+        )
         model = os.getenv("HF_MODEL_NAME") or os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"
         return OpenAI(base_url=base_url, api_key=hf_key), model, "HF router controller"
 
@@ -324,7 +334,9 @@ def _snapshot(
         "rationale": _build_rationale(task_id, obs, action),
         "derived_visuals": {
             "active_region": "stn",
-            "brain_intensity": max(float(obs.get("beta_arv", 0.0)), float(obs.get("tremor_arv", 0.0))),
+            "brain_intensity": max(
+                float(obs.get("beta_arv", 0.0)), float(obs.get("tremor_arv", 0.0))
+            ),
             "tremor_level": float(obs.get("tremor_arv", 0.0)),
             "safe": float(obs.get("side_effect_load", 0.0)) < 0.5,
             "phase": _visual_phase(task_id, step, obs),
@@ -345,7 +357,9 @@ async def stream_demo_episode(config: DemoConfig) -> AsyncIterator[dict]:
     history: list[str] = []
 
     reset_metadata = obs_data.get("metadata") or {}
-    reset_events = list(reset_metadata.get("active_events", [])) if isinstance(reset_metadata, dict) else []
+    reset_events = (
+        list(reset_metadata.get("active_events", [])) if isinstance(reset_metadata, dict) else []
+    )
     yield {
         "type": "reset",
         "task_id": task_id,

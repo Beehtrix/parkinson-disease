@@ -75,9 +75,7 @@ def hard_failure_penalty(
         mean_amp = mean_amplitude(trajectory)
         if details["tremor_score"] < 0.20:
             penalty += 0.10
-        if mean_amp < 0.05 and (
-            details["tremor_score"] < 0.24 or details["recovery_score"] < 0.18
-        ):
+        if mean_amp < 0.05 and (details["tremor_score"] < 0.24 or details["recovery_score"] < 0.18):
             penalty += 0.14
 
     if task.task_id == "hard":
@@ -102,16 +100,12 @@ def hard_failure_penalty(
         mean_amp = mean_amplitude(trajectory)
         if details["safety_score"] < 0.45:
             penalty += 0.12
-        if mean_amp < 0.08 and (
-            details["beta_score"] < 0.55 or details["tracking_score"] < 0.55
-        ):
+        if mean_amp < 0.08 and (details["beta_score"] < 0.55 or details["tracking_score"] < 0.55):
             penalty += 0.22
 
     if task.task_id == "refractory_patient":
         mean_amp = mean_amplitude(trajectory)
-        if mean_amp < 0.18 and (
-            details["tremor_score"] < 0.55 or details["recovery_score"] < 0.40
-        ):
+        if mean_amp < 0.18 and (details["tremor_score"] < 0.55 or details["recovery_score"] < 0.40):
             penalty += 0.18
         if details["terminal_stability_score"] < 0.18:
             penalty += 0.08
@@ -122,9 +116,7 @@ def hard_failure_penalty(
             penalty += 0.12
         if details["tracking_score"] < 0.50:
             penalty += 0.10
-        if mean_amp < 0.10 and (
-            details["force_score"] < 0.60 or details["tremor_score"] < 0.55
-        ):
+        if mean_amp < 0.10 and (details["force_score"] < 0.60 or details["tremor_score"] < 0.55):
             penalty += 0.20
 
     # ---- Scenario tasks --------------------------------------------------
@@ -155,10 +147,7 @@ def hard_failure_penalty(
         if details["terminal_stability_score"] < 0.45:
             penalty += 0.12
         # Daytime brute-force carried into sleep wastes safety budget.
-        if (
-            details["efficiency_score"] < 0.25
-            and details["safety_score"] < 0.55
-        ):
+        if details["efficiency_score"] < 0.25 and details["safety_score"] < 0.55:
             penalty += 0.08
 
     if task.task_id == "surgical_followup":

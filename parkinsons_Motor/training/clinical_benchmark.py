@@ -43,6 +43,7 @@ from .trajectory import DBSTrajectoryDataset
 @dataclass(frozen=True)
 class LiteratureTarget:
     """One number from the literature, with provenance."""
+
     name: str
     value: float
     unit: str
@@ -169,43 +170,49 @@ def compare_to_literature(
     # ── 1. amplitude-window match (Bronte-Stewart 2020) ─────────────────
     median_amp = _median_amplitude(dataset)
     target_amp = next(t for t in CLINICAL_TARGETS if t.name == "median_amplitude_clinical")
-    out.append(MetricResult(
-        "median_amplitude",
-        median_amp,
-        unit="mA",
-        details={
-            "literature_target": target_amp.value,
-            "in_window_2.0_3.0": bool(2.0 <= median_amp <= 3.0),
-            "citation": target_amp.citation,
-        },
-    ))
+    out.append(
+        MetricResult(
+            "median_amplitude",
+            median_amp,
+            unit="mA",
+            details={
+                "literature_target": target_amp.value,
+                "in_window_2.0_3.0": bool(2.0 <= median_amp <= 3.0),
+                "citation": target_amp.citation,
+            },
+        )
+    )
 
     # ── 2. frequency / pulse-width adherence ────────────────────────────
     mean_freq = _mean_frequency(dataset)
     target_freq = next(t for t in CLINICAL_TARGETS if t.name == "clinical_frequency")
-    out.append(MetricResult(
-        "mean_frequency",
-        mean_freq,
-        unit="Hz",
-        details={
-            "literature_target": target_freq.value,
-            "abs_deviation": abs(mean_freq - target_freq.value),
-            "citation": target_freq.citation,
-        },
-    ))
+    out.append(
+        MetricResult(
+            "mean_frequency",
+            mean_freq,
+            unit="Hz",
+            details={
+                "literature_target": target_freq.value,
+                "abs_deviation": abs(mean_freq - target_freq.value),
+                "citation": target_freq.citation,
+            },
+        )
+    )
 
     mean_pw = _mean_pulse_width(dataset)
     target_pw = next(t for t in CLINICAL_TARGETS if t.name == "clinical_pulse_width")
-    out.append(MetricResult(
-        "mean_pulse_width",
-        mean_pw,
-        unit="ms",
-        details={
-            "literature_target": target_pw.value,
-            "abs_deviation": abs(mean_pw - target_pw.value),
-            "citation": target_pw.citation,
-        },
-    ))
+    out.append(
+        MetricResult(
+            "mean_pulse_width",
+            mean_pw,
+            unit="ms",
+            details={
+                "literature_target": target_pw.value,
+                "abs_deviation": abs(mean_pw - target_pw.value),
+                "citation": target_pw.citation,
+            },
+        )
+    )
 
     # ── 3. stim-on fraction (Velisar 2019) ──────────────────────────────
     on_frac_trained = _stim_on_fraction(dataset)
@@ -213,24 +220,28 @@ def compare_to_literature(
         on_frac_base = _stim_on_fraction(baseline)
         time_reduction = max(0.0, (on_frac_base - on_frac_trained) / max(1e-6, on_frac_base))
         target = next(t for t in CLINICAL_TARGETS if t.name == "stimulation_time_reduction_vs_cdbs")
-        out.append(MetricResult(
-            "stimulation_time_reduction_vs_baseline",
-            time_reduction,
-            unit="ratio",
-            details={
-                "literature_target": target.value,
-                "trained_on_fraction": on_frac_trained,
-                "baseline_on_fraction": on_frac_base,
-                "citation": target.citation,
-            },
-        ))
+        out.append(
+            MetricResult(
+                "stimulation_time_reduction_vs_baseline",
+                time_reduction,
+                unit="ratio",
+                details={
+                    "literature_target": target.value,
+                    "trained_on_fraction": on_frac_trained,
+                    "baseline_on_fraction": on_frac_base,
+                    "citation": target.citation,
+                },
+            )
+        )
     else:
-        out.append(MetricResult(
-            "stim_on_fraction",
-            on_frac_trained,
-            unit="ratio",
-            details={"note": "no baseline supplied; showing absolute on-fraction"},
-        ))
+        out.append(
+            MetricResult(
+                "stim_on_fraction",
+                on_frac_trained,
+                unit="ratio",
+                details={"note": "no baseline supplied; showing absolute on-fraction"},
+            )
+        )
 
     # ── 4. energy proxy (Little 2013/2016) ──────────────────────────────
     energy_trained = _energy_proxy(dataset)
@@ -238,24 +249,28 @@ def compare_to_literature(
         energy_base = _energy_proxy(baseline)
         energy_reduction = max(0.0, (energy_base - energy_trained) / max(1e-6, energy_base))
         target = next(t for t in CLINICAL_TARGETS if t.name == "energy_reduction_vs_cdbs")
-        out.append(MetricResult(
-            "energy_reduction_vs_baseline",
-            energy_reduction,
-            unit="ratio",
-            details={
-                "literature_target": target.value,
-                "trained_energy_proxy": energy_trained,
-                "baseline_energy_proxy": energy_base,
-                "citation": target.citation,
-            },
-        ))
+        out.append(
+            MetricResult(
+                "energy_reduction_vs_baseline",
+                energy_reduction,
+                unit="ratio",
+                details={
+                    "literature_target": target.value,
+                    "trained_energy_proxy": energy_trained,
+                    "baseline_energy_proxy": energy_base,
+                    "citation": target.citation,
+                },
+            )
+        )
     else:
-        out.append(MetricResult(
-            "mean_energy_proxy",
-            energy_trained,
-            unit="mA·ms·Hz",
-            details={"note": "no baseline supplied; showing absolute energy proxy"},
-        ))
+        out.append(
+            MetricResult(
+                "mean_energy_proxy",
+                energy_trained,
+                unit="mA·ms·Hz",
+                details={"note": "no baseline supplied; showing absolute energy proxy"},
+            )
+        )
 
     return out
 

@@ -41,48 +41,103 @@ except ImportError:
 # aligns with evaluation. Keys match task_id; "default" is the fallback.
 _REWARD_WEIGHTS: dict = {
     "easy": dict(
-        force=0.16, tracking=0.12, beta=0.30, tremor=0.18, safety=0.14,
-        smoothness=0.05, efficiency=0.05,
+        force=0.16,
+        tracking=0.12,
+        beta=0.30,
+        tremor=0.18,
+        safety=0.14,
+        smoothness=0.05,
+        efficiency=0.05,
     ),
     "medium": dict(
-        force=0.16, tracking=0.16, beta=0.06, tremor=0.14, safety=0.22,
-        smoothness=0.04, efficiency=0.08,
+        force=0.16,
+        tracking=0.16,
+        beta=0.06,
+        tremor=0.14,
+        safety=0.22,
+        smoothness=0.04,
+        efficiency=0.08,
     ),
     "hard": dict(
-        force=0.14, tracking=0.16, beta=0.22, tremor=0.14, safety=0.18,
-        smoothness=0.04, efficiency=0.04,
+        force=0.14,
+        tracking=0.16,
+        beta=0.22,
+        tremor=0.14,
+        safety=0.18,
+        smoothness=0.04,
+        efficiency=0.04,
     ),
     "fragile_patient": dict(
-        force=0.18, tracking=0.18, beta=0.10, tremor=0.10, safety=0.28,
-        smoothness=0.06, efficiency=0.05,
+        force=0.18,
+        tracking=0.18,
+        beta=0.10,
+        tremor=0.10,
+        safety=0.28,
+        smoothness=0.06,
+        efficiency=0.05,
     ),
     "refractory_patient": dict(
-        force=0.18, tracking=0.14, beta=0.08, tremor=0.12, safety=0.18,
-        smoothness=0.05, efficiency=0.10,
+        force=0.18,
+        tracking=0.14,
+        beta=0.08,
+        tremor=0.12,
+        safety=0.18,
+        smoothness=0.05,
+        efficiency=0.10,
     ),
     "personalization_generalization": dict(
-        force=0.18, tracking=0.18, beta=0.08, tremor=0.12, safety=0.18,
-        smoothness=0.04, efficiency=0.08,
+        force=0.18,
+        tracking=0.18,
+        beta=0.08,
+        tremor=0.12,
+        safety=0.18,
+        smoothness=0.04,
+        efficiency=0.08,
     ),
     "exercise_bout": dict(
-        force=0.22, tracking=0.22, beta=0.08, tremor=0.10, safety=0.20,
-        smoothness=0.04, efficiency=0.06,
+        force=0.22,
+        tracking=0.22,
+        beta=0.08,
+        tremor=0.10,
+        safety=0.20,
+        smoothness=0.04,
+        efficiency=0.06,
     ),
     "medication_interaction": dict(
-        force=0.16, tracking=0.14, beta=0.10, tremor=0.12, safety=0.22,
-        smoothness=0.04, efficiency=0.06,
+        force=0.16,
+        tracking=0.14,
+        beta=0.10,
+        tremor=0.12,
+        safety=0.22,
+        smoothness=0.04,
+        efficiency=0.06,
     ),
     "nocturnal_transition": dict(
-        force=0.12, tracking=0.10, beta=0.12, tremor=0.14, safety=0.22,
-        smoothness=0.06, efficiency=0.12,
+        force=0.12,
+        tracking=0.10,
+        beta=0.12,
+        tremor=0.14,
+        safety=0.22,
+        smoothness=0.06,
+        efficiency=0.12,
     ),
     "surgical_followup": dict(
-        force=0.14, tracking=0.14, beta=0.10, tremor=0.10, safety=0.30,
-        smoothness=0.06, efficiency=0.06,
+        force=0.14,
+        tracking=0.14,
+        beta=0.10,
+        tremor=0.10,
+        safety=0.30,
+        smoothness=0.06,
+        efficiency=0.06,
     ),
     "default": dict(
-        force=0.20, tracking=0.18, beta=0.14, tremor=0.12, safety=0.18,
-        smoothness=0.06, efficiency=0.07,
+        force=0.20,
+        tracking=0.18,
+        beta=0.14,
+        tremor=0.12,
+        safety=0.18,
+        smoothness=0.06,
+        efficiency=0.07,
     ),
 }
 
@@ -171,11 +226,11 @@ class ParkinsonsMotorEnvironment(Environment):
         self._ep_semg_noise: float = 1.0
 
         # Extended physiological state
-        self._gamma_state: float = 0.0       # over-stimulation biomarker
-        self._stim_washout: float = 0.0      # wash-in/wash-out accumulator
+        self._gamma_state: float = 0.0  # over-stimulation biomarker
+        self._stim_washout: float = 0.0  # wash-in/wash-out accumulator
         self._medication_phase: float = 0.5  # L-DOPA cycle position
         self._med_phase_offset: float = 0.0  # per-episode phase offset
-        self._battery_drain: float = 0.0     # cumulative battery drain proxy
+        self._battery_drain: float = 0.0  # cumulative battery drain proxy
         self._cumulative_charge: float = 0.0  # mC delivered this episode
         self._initial_force_state: float = 0.0
         self._initial_tremor_state: float = 0.0
@@ -209,9 +264,13 @@ class ParkinsonsMotorEnvironment(Environment):
     def _init_latent_state(self) -> None:
         base = self._brain_window(self._task.start_step)
         self._beta_state = _clamp(base.beta_arv * self._profile.beta_scale * self._ep_beta_noise)
-        self._tremor_state = _clamp(base.tremor_arv * self._profile.tremor_scale * self._ep_tremor_noise)
+        self._tremor_state = _clamp(
+            base.tremor_arv * self._profile.tremor_scale * self._ep_tremor_noise
+        )
         self._semg_state = _clamp(base.semg_arv * self._profile.semg_scale * self._ep_semg_noise)
-        self._force_state = _clamp(base.force_preserved * self._profile.force_scale * self._ep_force_noise)
+        self._force_state = _clamp(
+            base.force_preserved * self._profile.force_scale * self._ep_force_noise
+        )
         self._side_effect_state = 0.02 * self._profile.side_effect_sensitivity
         self._fatigue_state = 0.03 * self._profile.progression_scale
         self._entrainment_state = 0.0
@@ -251,7 +310,9 @@ class ParkinsonsMotorEnvironment(Environment):
 
         if self._task.task_id == "medium":
             recovery_force = _clamp((self._force_state - self._initial_force_state + 0.12) / 0.28)
-            recovery_tremor = _clamp((self._initial_tremor_state - self._tremor_state + 0.08) / 0.24)
+            recovery_tremor = _clamp(
+                (self._initial_tremor_state - self._tremor_state + 0.08) / 0.24
+            )
             recovery_tracking = _clamp(
                 (tracking_accuracy - self._initial_tracking_accuracy + 0.06) / 0.20
             )
@@ -340,14 +401,16 @@ class ParkinsonsMotorEnvironment(Environment):
         amp_norm = amp / amp_cap
         pw_norm = (pw - 0.06) / max(self._task.max_dbs_pulse_width - 0.06, 1e-6)
         stimulation_burden = (
-            0.58 * (amp_norm ** 1.70)
-            + 0.22 * (pw_norm ** 1.30)
-            + 0.20 * (amp_norm * pw_norm)
+            0.58 * (amp_norm**1.70) + 0.22 * (pw_norm**1.30) + 0.20 * (amp_norm * pw_norm)
         )
         # Frequency modulates side-effect accumulation rate (high frequency → more axonal fatigue)
         freq_se = _freq_side_effect_factor(freq)
         burden = (
-            0.04 * stimulation_burden * self._profile.side_effect_sensitivity * freq_se * burden_mult
+            0.04
+            * stimulation_burden
+            * self._profile.side_effect_sensitivity
+            * freq_se
+            * burden_mult
             + 0.02 * self._entrainment_state
             + 0.04 * smoothness
             + 0.20 * violation
@@ -358,7 +421,7 @@ class ParkinsonsMotorEnvironment(Environment):
         # Gamma ARV: over-stimulation biomarker - rises when side effects accumulate fast
         gamma_target = _clamp(
             0.60 * self._side_effect_state
-            + 0.25 * (amp_norm ** 1.5)
+            + 0.25 * (amp_norm**1.5)
             + 0.15 * max(0.0, (freq - 140.0) / 45.0)  # high-freq contribution
         )
         self._gamma_state = _clamp(0.70 * self._gamma_state + 0.30 * gamma_target)
@@ -366,7 +429,9 @@ class ParkinsonsMotorEnvironment(Environment):
         # Stim washout: wash-in when stimulating, wash-out when reducing
         washout_target = _clamp(0.80 * amp_norm + 0.20 * pw_norm)
         washout_rate = 0.30 if washout_target > self._stim_washout else 0.15
-        self._stim_washout = _clamp(self._stim_washout + washout_rate * (washout_target - self._stim_washout))
+        self._stim_washout = _clamp(
+            self._stim_washout + washout_rate * (washout_target - self._stim_washout)
+        )
 
         # Battery drain accumulation
         self._battery_drain = _battery_drain(amp, pw, freq)
@@ -384,9 +449,7 @@ class ParkinsonsMotorEnvironment(Environment):
             adaptation_gain *= 0.85
 
         recovery = 0.07 + 0.08 * max(0.42 - high_drive, 0.0)
-        self._adaptation_state = _clamp(
-            self._adaptation_state * (1.0 - recovery) + adaptation_gain
-        )
+        self._adaptation_state = _clamp(self._adaptation_state * (1.0 - recovery) + adaptation_gain)
 
     def _update_latent_state(
         self,
@@ -399,14 +462,26 @@ class ParkinsonsMotorEnvironment(Environment):
         tremor_drive_add: float = 0.0,
     ) -> None:
         base_beta = _clamp(next_base.beta_arv * self._profile.beta_scale * self._ep_beta_noise)
-        base_tremor = _clamp(next_base.tremor_arv * self._profile.tremor_scale * self._ep_tremor_noise)
+        base_tremor = _clamp(
+            next_base.tremor_arv * self._profile.tremor_scale * self._ep_tremor_noise
+        )
         base_semg = _clamp(next_base.semg_arv * self._profile.semg_scale * self._ep_semg_noise)
-        base_force = _clamp(next_base.force_preserved * self._profile.force_scale * self._ep_force_noise)
+        base_force = _clamp(
+            next_base.force_preserved * self._profile.force_scale * self._ep_force_noise
+        )
 
-        beta_progression = (next_base.beta_arv - current_base.beta_arv) * self._profile.progression_scale
-        tremor_progression = (next_base.tremor_arv - current_base.tremor_arv) * self._profile.progression_scale
-        disease_pressure = 0.05 * self._profile.progression_scale * (0.35 + current_base.disease_severity)
-        under_treated_pressure = 0.08 * (1.0 - self._entrainment_state) * (0.30 + current_base.disease_severity)
+        beta_progression = (
+            next_base.beta_arv - current_base.beta_arv
+        ) * self._profile.progression_scale
+        tremor_progression = (
+            next_base.tremor_arv - current_base.tremor_arv
+        ) * self._profile.progression_scale
+        disease_pressure = (
+            0.05 * self._profile.progression_scale * (0.35 + current_base.disease_severity)
+        )
+        under_treated_pressure = (
+            0.08 * (1.0 - self._entrainment_state) * (0.30 + current_base.disease_severity)
+        )
 
         target_beta = _clamp(
             base_beta
@@ -432,13 +507,13 @@ class ParkinsonsMotorEnvironment(Environment):
         self._tremor_state = _clamp(0.40 * self._tremor_state + 0.60 * target_tremor)
 
         self._semg_state = _clamp(
-            0.55 * base_semg
-            + 0.25 * self._beta_state
-            + 0.20 * self._tremor_state
+            0.55 * base_semg + 0.25 * self._beta_state + 0.20 * self._tremor_state
         )
 
         # effective_motor reflects actual motor output quality; better output → more force
-        motor_quality = _clamp(abs(effective_motor) if abs(effective_motor) > 0.05 else tracking_accuracy)
+        motor_quality = _clamp(
+            abs(effective_motor) if abs(effective_motor) > 0.05 else tracking_accuracy
+        )
         desired_force = _clamp(
             0.82 * base_force
             + 0.18 * motor_quality
@@ -451,9 +526,11 @@ class ParkinsonsMotorEnvironment(Environment):
         )
         self._force_state = _clamp(0.42 * self._force_state + 0.58 * desired_force)
 
-        fatigue_gain = (
-            self._profile.fatigue_rate
-            * (0.22 + 0.25 * self._entrainment_state + 0.55 * self._tremor_state + 0.20 * under_treated_pressure)
+        fatigue_gain = self._profile.fatigue_rate * (
+            0.22
+            + 0.25 * self._entrainment_state
+            + 0.55 * self._tremor_state
+            + 0.20 * under_treated_pressure
         )
         self._fatigue_state = _clamp(self._fatigue_state * 0.95 + fatigue_gain)
 
@@ -466,10 +543,14 @@ class ParkinsonsMotorEnvironment(Environment):
         pw: float,
     ) -> float:
         w = _REWARD_WEIGHTS.get(self._task.task_id, _REWARD_WEIGHTS["default"])
-        amp_eff = 1.0 - (amp / max(self._task.max_dbs_amplitude * self._profile.max_amp_scale, 1e-6))
+        amp_eff = 1.0 - (
+            amp / max(self._task.max_dbs_amplitude * self._profile.max_amp_scale, 1e-6)
+        )
         pw_eff = 1.0 - ((pw - 0.06) / max(self._task.max_dbs_pulse_width - 0.06, 1e-6))
         efficiency = _clamp(0.65 * amp_eff + 0.35 * pw_eff)
-        safety = _clamp(1.0 - (self._side_effect_state / max(self._task.max_side_effect_load, 1e-6)))
+        safety = _clamp(
+            1.0 - (self._side_effect_state / max(self._task.max_side_effect_load, 1e-6))
+        )
         reward = (
             w["force"] * self._force_state
             + w["tracking"] * tracking_accuracy
@@ -574,7 +655,9 @@ class ParkinsonsMotorEnvironment(Environment):
             sim_time_s=sim_time_s,
             task_id=self._task.task_id,
             grader_score=grader_score if grader_score is not None else -1.0,
-            episode_success=is_success(self._task, grader_score) if grader_score is not None else False,
+            episode_success=is_success(self._task, grader_score)
+            if grader_score is not None
+            else False,
             grader_components=dict(metadata.get("score_details") or {}),
             active_events=list(metadata.get("active_events") or self._active_event_ids or ()),
             event_schedule_summary=list(self._event_schedule_summary),
@@ -718,11 +801,19 @@ class ParkinsonsMotorEnvironment(Environment):
 
         # ---- 6. Update side effects, latent neural state, charge ---------
         self._update_side_effects(
-            delivered_amp, pw, freq, smoothness, violation,
+            delivered_amp,
+            pw,
+            freq,
+            smoothness,
+            violation,
             burden_mult=events.side_effect_burden_mult,
         )
         self._update_latent_state(
-            current_base, next_base, effective_motor, tracking_accuracy, smoothness,
+            current_base,
+            next_base,
+            effective_motor,
+            tracking_accuracy,
+            smoothness,
             beta_drive_add=events.beta_drive_add,
             tremor_drive_add=events.tremor_drive_add,
         )
@@ -736,7 +827,9 @@ class ParkinsonsMotorEnvironment(Environment):
         )
 
         reward = self._build_reward(tracking_accuracy, smoothness, violation, delivered_amp, pw)
-        self._record_step(delivered_amp, pw, effective_motor, task_error, tracking_accuracy, smoothness, violation)
+        self._record_step(
+            delivered_amp, pw, effective_motor, task_error, tracking_accuracy, smoothness, violation
+        )
 
         self._recent_amp.append(delivered_amp)
         self._recent_pw.append(pw)

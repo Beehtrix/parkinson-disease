@@ -141,8 +141,9 @@ async def stop_viewer_demo(session_id: str):
 async def stream_viewer_demo(session_id: str, request: Request):
     session = _demo_sessions.get(session_id)
     if session is None:
+
         async def missing():
-            yield "event: error\ndata: {\"message\":\"unknown session\"}\n\n"
+            yield 'event: error\ndata: {"message":"unknown session"}\n\n'
 
         return StreamingResponse(missing(), media_type="text/event-stream")
 

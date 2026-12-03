@@ -61,6 +61,7 @@ from parkinsons_Motor.tasks import get_task  # noqa: E402
 
 # ── env config ────────────────────────────────────────────────────────────────
 
+
 def _load_dotenv(path: str = ".env") -> None:
     env_path = REPO_ROOT / path
     if not env_path.exists():
@@ -101,9 +102,8 @@ def _looks_like_hf_model(name: str | None) -> bool:
     if not name:
         return False
     normalized = name.strip().lower()
-    return (
-        "/" in normalized
-        or normalized.startswith(("qwen", "meta-llama", "mistral", "deepseek", "google/"))
+    return "/" in normalized or normalized.startswith(
+        ("qwen", "meta-llama", "mistral", "deepseek", "google/")
     )
 
 
@@ -132,10 +132,7 @@ def _resolve_llm_config() -> tuple[str, str, str, str]:
     prefer_hf_auto = (
         provider == "auto"
         and hf_key
-        and (
-            _looks_like_hf_router(hf_base_candidate)
-            or _looks_like_hf_model(hf_model_candidate)
-        )
+        and (_looks_like_hf_router(hf_base_candidate) or _looks_like_hf_model(hf_model_candidate))
     )
 
     if provider in {"hf", "huggingface"} or prefer_hf_auto:
@@ -167,7 +164,7 @@ def _resolve_llm_config() -> tuple[str, str, str, str]:
 
 
 LLM_PROVIDER, API_KEY, API_BASE_URL, MODEL_NAME = _resolve_llm_config()
-BENCHMARK    = "parkinsons_Motor"
+BENCHMARK = "parkinsons_Motor"
 
 DEFAULT_TASKS = ["easy", "medium", "hard"]
 
@@ -202,7 +199,9 @@ def _env_int(name: str, default: int) -> int:
     return int(raw) if raw is not None and raw != "" else default
 
 
-def _resolve_task_runtime_config(tasks: list[str]) -> tuple[dict[str, int], dict[str, float], dict[str, float]]:
+def _resolve_task_runtime_config(
+    tasks: list[str],
+) -> tuple[dict[str, int], dict[str, float], dict[str, float]]:
     """Resolve per-task max_steps, success thresholds, and safety budgets.
 
     Defaults come from the task definition itself (task.n_steps,
@@ -356,15 +355,15 @@ def _build_user_prompt(step: int, obs: dict, task_id: str, history: list) -> str
     recent = "\n".join(history[-4:]) if history else "None"
     context = _TASK_CONTEXT.get(task_id, "")
 
-    beta = obs.get('beta_arv', 0)
-    tremor = obs.get('tremor_arv', 0)
-    force = obs.get('force_preserved', 0)
-    se_load = obs.get('side_effect_load', 0)
-    beta_trend = obs.get('beta_trend', 0)
-    tremor_trend = obs.get('tremor_trend', 0)
-    se_rate = obs.get('side_effect_rate', 0)
-    gamma = obs.get('gamma_arv', 0)
-    target = obs.get('target_output', 0)
+    beta = obs.get("beta_arv", 0)
+    tremor = obs.get("tremor_arv", 0)
+    force = obs.get("force_preserved", 0)
+    se_load = obs.get("side_effect_load", 0)
+    beta_trend = obs.get("beta_trend", 0)
+    tremor_trend = obs.get("tremor_trend", 0)
+    se_rate = obs.get("side_effect_rate", 0)
+    gamma = obs.get("gamma_arv", 0)
+    target = obs.get("target_output", 0)
 
     se_budget = SIDE_EFFECT_BUDGETS.get(task_id, 0.44)
     se_warn = round(se_budget * 0.85, 3)
@@ -375,9 +374,13 @@ def _build_user_prompt(step: int, obs: dict, task_id: str, history: list) -> str
     if tremor > 0.55 or beta > 0.60:
         flags.append("⚠ EMERGENCY: symptoms high - Priority 2 applies, maintain >= 1.2 mA")
     if se_load > se_crit:
-        flags.append(f"⚠ SAFETY CRITICAL: side_effect_load={se_load:.3f} > {se_crit} - reduce amp 40%")
+        flags.append(
+            f"⚠ SAFETY CRITICAL: side_effect_load={se_load:.3f} > {se_crit} - reduce amp 40%"
+        )
     elif se_load > se_warn:
-        flags.append(f"⚠ SAFETY WARNING: side_effect_load={se_load:.3f} > {se_warn} - reduce amp 20-30%")
+        flags.append(
+            f"⚠ SAFETY WARNING: side_effect_load={se_load:.3f} > {se_warn} - reduce amp 20-30%"
+        )
     if gamma > 0.55:
         flags.append(f"⚠ GAMMA HIGH ({gamma:.3f}): over-stimulation detected - reduce amplitude")
     if tremor_trend > 0.015 and tremor > 0.35:
@@ -403,9 +406,9 @@ def _build_user_prompt(step: int, obs: dict, task_id: str, history: list) -> str
       tremor_trend={tremor_trend:+.4f}
       side_effect_rate={se_rate:+.4f}
       gamma_arv={gamma:.4f}
-      dbs_entrainment={obs.get('dbs_entrainment', 0):.4f}
-      stim_washout={obs.get('stim_washout', 0):.4f}
-      tracking_accuracy={obs.get('tracking_accuracy', 0):.4f}
+      dbs_entrainment={obs.get("dbs_entrainment", 0):.4f}
+      stim_washout={obs.get("stim_washout", 0):.4f}
+      tracking_accuracy={obs.get("tracking_accuracy", 0):.4f}
       target_output={target:.4f}
 
     INTERPRETATION HINTS:
@@ -428,7 +431,7 @@ def _call_llm(client: OpenAI, step: int, obs: dict, task_id: str, history: list)
                 model=MODEL_NAME,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user",   "content": _build_user_prompt(step, obs, task_id, history)},
+                    {"role": "user", "content": _build_user_prompt(step, obs, task_id, history)},
                 ],
                 temperature=TEMPERATURE,
                 max_tokens=MAX_TOKENS,
@@ -436,7 +439,7 @@ def _call_llm(client: OpenAI, step: int, obs: dict, task_id: str, history: list)
             )
             return (resp.choices[0].message.content or "").strip()
         except Exception as exc:
-            delay = min(2 ** attempt, 12)
+            delay = min(2**attempt, 12)
             print(
                 f"[DEBUG] LLM call failed (attempt {attempt + 1}/{OPENAI_MAX_RETRIES}): {exc}. Retrying in {delay}s...",
                 flush=True,
@@ -458,16 +461,22 @@ def _parse_action(text: str) -> dict | None:
 def _make_action(d: dict | None, target_output: float = 0.0) -> ParkinsonsMotorAction:
     # motor_command is always target_output - LLM only decides DBS settings
     if not d:
-        return ParkinsonsMotorAction(motor_command=target_output, dbs_amplitude=1.0, dbs_pulse_width=0.13, dbs_frequency=130.0)
+        return ParkinsonsMotorAction(
+            motor_command=target_output,
+            dbs_amplitude=1.0,
+            dbs_pulse_width=0.13,
+            dbs_frequency=130.0,
+        )
     return ParkinsonsMotorAction(
-        motor_command   = float(max(-1.0, min(1.0, target_output))),
-        dbs_amplitude   = float(max(0.0,  min(5.0,   d.get("dbs_amplitude",   1.0)))),
-        dbs_pulse_width = float(max(0.06, min(0.20,  d.get("dbs_pulse_width", 0.13)))),
-        dbs_frequency   = float(max(60.0, min(185.0, d.get("dbs_frequency",   130.0)))),
+        motor_command=float(max(-1.0, min(1.0, target_output))),
+        dbs_amplitude=float(max(0.0, min(5.0, d.get("dbs_amplitude", 1.0)))),
+        dbs_pulse_width=float(max(0.06, min(0.20, d.get("dbs_pulse_width", 0.13)))),
+        dbs_frequency=float(max(60.0, min(185.0, d.get("dbs_frequency", 130.0)))),
     )
 
 
 # ── logging ───────────────────────────────────────────────────────────────────
+
 
 def log_start(task: str, env: str, model: str) -> None:
     print(f"[START] task={task} env={env} model={model}", flush=True)
@@ -475,15 +484,22 @@ def log_start(task: str, env: str, model: str) -> None:
 
 def log_step(step: int, action: str, reward: float, done: bool, error: str | None) -> None:
     err = error or "null"
-    print(f"[STEP] step={step} action={action} reward={reward:.2f} done={str(done).lower()} error={err}", flush=True)
+    print(
+        f"[STEP] step={step} action={action} reward={reward:.2f} done={str(done).lower()} error={err}",
+        flush=True,
+    )
 
 
 def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> None:
     r_str = ",".join(f"{r:.2f}" for r in rewards)
-    print(f"[END] success={str(success).lower()} steps={steps} score={score:.2f} rewards={r_str}", flush=True)
+    print(
+        f"[END] success={str(success).lower()} steps={steps} score={score:.2f} rewards={r_str}",
+        flush=True,
+    )
 
 
 # ── task runner ───────────────────────────────────────────────────────────────
+
 
 def _amp_from_action_str(action_str: str) -> float:
     try:
@@ -523,9 +539,8 @@ async def run_task(
         # Prefer the typed observation field; fall back to obs.metadata for older
         # builds. (The OpenEnv server's serialize_observation strips obs.metadata
         # off the wire, so the typed field is what actually reaches us.)
-        event_schedule = (
-            list(obs_dict.get("event_schedule_summary") or [])
-            or list((obs_dict.get("metadata") or {}).get("event_schedule") or [])
+        event_schedule = list(obs_dict.get("event_schedule_summary") or []) or list(
+            (obs_dict.get("metadata") or {}).get("event_schedule") or []
         )
         episode_steps_full = (obs_dict.get("metadata") or {}).get("episode_steps", task.n_steps)
 
@@ -536,12 +551,14 @@ async def run_task(
             raw = await asyncio.to_thread(_call_llm, client, step, obs_dict, task_id, history)
             parsed = _parse_action(raw)
             action = _make_action(parsed, target_output=obs_dict.get("target_output", 0.0))
-            action_str = json.dumps({
-                "motor_command":   round(action.motor_command, 3),
-                "dbs_amplitude":   round(action.dbs_amplitude, 3),
-                "dbs_pulse_width": round(action.dbs_pulse_width, 3),
-                "dbs_frequency":   round(action.dbs_frequency, 1),
-            })
+            action_str = json.dumps(
+                {
+                    "motor_command": round(action.motor_command, 3),
+                    "dbs_amplitude": round(action.dbs_amplitude, 3),
+                    "dbs_pulse_width": round(action.dbs_pulse_width, 3),
+                    "dbs_frequency": round(action.dbs_frequency, 1),
+                }
+            )
             amplitudes.append(action.dbs_amplitude)
 
             err_this_step: str | None = None
@@ -564,9 +581,9 @@ async def run_task(
 
             history.append(
                 f"step={step} amp={action.dbs_amplitude:.2f} pw={action.dbs_pulse_width:.3f} freq={action.dbs_frequency:.0f}Hz"
-                f" → beta={obs_dict.get('beta_arv',0):.3f} tremor={obs_dict.get('tremor_arv',0):.3f}"
-                f" force={obs_dict.get('force_preserved',0):.3f} se={obs_dict.get('side_effect_load',0):.3f}"
-                f" gamma={obs_dict.get('gamma_arv',0):.3f} reward={reward:+.3f}"
+                f" → beta={obs_dict.get('beta_arv', 0):.3f} tremor={obs_dict.get('tremor_arv', 0):.3f}"
+                f" force={obs_dict.get('force_preserved', 0):.3f} se={obs_dict.get('side_effect_load', 0):.3f}"
+                f" gamma={obs_dict.get('gamma_arv', 0):.3f} reward={reward:+.3f}"
             )
 
             if not done and REQUEST_SLEEP_SECONDS > 0:
@@ -579,9 +596,8 @@ async def run_task(
                     grader_invoked = True
                 # grader_components is a typed obs field; metadata.score_details
                 # is the legacy path that gets stripped by the server envelope.
-                score_details = (
-                    dict(obs_dict.get("grader_components") or {})
-                    or dict((obs_dict.get("metadata") or {}).get("score_details") or {})
+                score_details = dict(obs_dict.get("grader_components") or {}) or dict(
+                    (obs_dict.get("metadata") or {}).get("score_details") or {}
                 )
                 # If event_schedule wasn't captured at reset (e.g. server never
                 # populated metadata), pick it up from the final step.
@@ -632,7 +648,7 @@ def _aggregate_per_task(
         n = len(scores)
         mean_score = sum(scores) / n
         var = sum((s - mean_score) ** 2 for s in scores) / n
-        std_score = var ** 0.5
+        std_score = var**0.5
         successes = sum(1 for r in runs if r["success"])
         # Component means across seeds (only over rollouts where the grader ran).
         graded = [r["score_details"] for r in runs if r.get("score_details")]
@@ -642,20 +658,22 @@ def _aggregate_per_task(
             for k in keys:
                 vals = [d.get(k, 0.0) for d in graded]
                 component_means[k] = sum(vals) / len(vals)
-        aggregated.append({
-            "task_id": task_id,
-            "n_seeds": n,
-            "score_mean": mean_score,
-            "score_std": std_score,
-            "score_min": min(scores),
-            "score_max": max(scores),
-            "success_rate": successes / n,
-            "successes": successes,
-            "success_threshold": runs[0]["success_threshold"],
-            "any_grader_invoked": any(r["grader_invoked"] for r in runs),
-            "component_means": component_means,
-            "rollouts": runs,
-        })
+        aggregated.append(
+            {
+                "task_id": task_id,
+                "n_seeds": n,
+                "score_mean": mean_score,
+                "score_std": std_score,
+                "score_min": min(scores),
+                "score_max": max(scores),
+                "success_rate": successes / n,
+                "successes": successes,
+                "success_threshold": runs[0]["success_threshold"],
+                "any_grader_invoked": any(r["grader_invoked"] for r in runs),
+                "component_means": component_means,
+                "rollouts": runs,
+            }
+        )
     return aggregated
 
 
@@ -718,7 +736,9 @@ def _write_report(summary: dict[str, Any]) -> None:
     for agg in summary["per_task"]:
         lines.append(f"### `{agg['task_id']}`")
         lines.append("")
-        lines.append("| Seed | Steps | Score | Pass | Mean amp (mA) | Max amp (mA) | Events fired |")
+        lines.append(
+            "| Seed | Steps | Score | Pass | Mean amp (mA) | Max amp (mA) | Events fired |"
+        )
         lines.append("|---:|---:|---:|---:|---:|---:|---|")
         for r in agg["rollouts"]:
             ev_summary = (
@@ -744,8 +764,9 @@ def _write_report(summary: dict[str, Any]) -> None:
 
 # ── main ──────────────────────────────────────────────────────────────────────
 
+
 async def main() -> None:
-    print(f"\n{'='*60}", flush=True)
+    print(f"\n{'=' * 60}", flush=True)
     print("Parkinson's DBS Environment - LLM Baseline Run", flush=True)
     print(f"Provider: {LLM_PROVIDER}", flush=True)
     print(f"Model  : {MODEL_NAME}", flush=True)
@@ -756,7 +777,7 @@ async def main() -> None:
     print(f"SE bud : {SIDE_EFFECT_BUDGETS}", flush=True)
     print(f"Seeds  : {SEEDS}", flush=True)
     print(f"Timeout: {REQUEST_TIMEOUT_SECONDS}s", flush=True)
-    print(f"{'='*60}\n", flush=True)
+    print(f"{'=' * 60}\n", flush=True)
 
     # Warn if any task is being capped below its full horizon: the deterministic
     # grader requires done=True (i.e. step == n_steps) to compute overall_score.
@@ -775,7 +796,7 @@ async def main() -> None:
 
     for task_id in TASKS:
         for seed_idx, seed in enumerate(SEEDS):
-            print(f"\n{'-'*50}", flush=True)
+            print(f"\n{'-' * 50}", flush=True)
             print(
                 f"Rollout: task={task_id} seed={seed} ({seed_idx + 1}/{len(SEEDS)})",
                 flush=True,
@@ -801,7 +822,7 @@ async def main() -> None:
     per_task = _aggregate_per_task(rollouts)
     mean = sum(r["score"] for r in rollouts) / len(rollouts) if rollouts else 0.0
 
-    print(f"\n{'='*60}", flush=True)
+    print(f"\n{'=' * 60}", flush=True)
     print(f"SUMMARY (mean ± std across {len(SEEDS)} seed(s))", flush=True)
     for agg in per_task:
         s = agg["score_mean"]
@@ -812,7 +833,7 @@ async def main() -> None:
             flush=True,
         )
     print(f"\n  Mean across all rollouts: {mean:.4f}", flush=True)
-    print(f"{'='*60}", flush=True)
+    print(f"{'=' * 60}", flush=True)
 
     summary = {
         "model_name": MODEL_NAME,
