@@ -1,3 +1,5 @@
+# Large binary/data files are stored with Git LFS (install: https://git-lfs.com).
+# Fleming et al. (2023) model outputs used to calibrate the environment
 *.csv filter=lfs diff=lfs merge=lfs -text
-*.mat filter=lfs diff=lfs merge=lfs -text
+# MuJoCo binary model used by the 3D viewer (>10 MB; Hugging Face requires LFS)
 *.mjb filter=lfs diff=lfs merge=lfs -text
