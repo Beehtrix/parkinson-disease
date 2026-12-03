@@ -1,8 +1,11 @@
-"""Simple connectivity test for the hosted remote environment."""
+"""Connectivity test for the hosted Hugging Face Space (opt-in: ``--run-network``)."""
+
+import pytest
 
 from parkinsons_Motor import ParkinsonsMotorEnv
 
 
+@pytest.mark.network
 def test_remote() -> None:
     print("Connecting to HF Space...")
     with ParkinsonsMotorEnv(

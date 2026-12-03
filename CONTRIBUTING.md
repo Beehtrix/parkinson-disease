@@ -35,8 +35,7 @@ cd ..
 Check that everything works:
 
 ```bash
-parkinsons_Motor/.venv/bin/python -m parkinsons_Motor.tests.smoke_test
-parkinsons_Motor/.venv/bin/python -m parkinsons_Motor.tests.smoke_scenarios
+cd parkinsons_Motor && uv run pytest     # runs every public task end to end
 ```
 
 Run the environment server (OpenEnv HTTP/WebSocket API on port 8000):
@@ -46,8 +45,8 @@ cd parkinsons_Motor && uv run server
 curl localhost:8000/health    # {"status":"healthy"}
 ```
 
-`parkinsons_Motor/tests/test_remote.py` talks to the live Hugging Face Space and needs
-network access. It isn't part of the local checks.
+Tests marked `network` talk to the live Hugging Face Space. They're skipped unless you pass
+`--run-network`.
 
 ## Making a change
 
