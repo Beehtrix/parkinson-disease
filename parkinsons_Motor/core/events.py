@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Event types and active state
@@ -61,9 +61,9 @@ class EventEffects:
     beta_drive_add: float = 0.0             # additive perturbation to beta target
     entrainment_mult: float = 1.0           # <1 reduces effective entrainment
     delivered_amp_mult: float = 1.0         # <1 reduces delivered current (impedance)
-    target_output_override: Optional[float] = None  # forces motor target this step
+    target_output_override: float | None = None  # forces motor target this step
     target_force_floor: float = 0.0         # raise force-preserved expectation
-    active_event_ids: Tuple[str, ...] = field(default_factory=tuple)
+    active_event_ids: tuple[str, ...] = field(default_factory=tuple)
 
 
 # ---------------------------------------------------------------------------
@@ -79,12 +79,12 @@ class EventConfig:
     probability: float                  # per-episode probability of triggering at all
     earliest_step_frac: float           # earliest fire window as fraction of n_steps
     latest_step_frac: float             # latest fire window as fraction of n_steps
-    duration_steps_range: Tuple[int, int]
-    intensity_range: Tuple[float, float]
+    duration_steps_range: tuple[int, int]
+    intensity_range: tuple[float, float]
     max_occurrences: int = 1
 
 
-_PROFILES: Dict[str, Tuple[EventConfig, ...]] = {
+_PROFILES: dict[str, tuple[EventConfig, ...]] = {
     # Medium task: rescue phase - a manageable deterioration the agent must reverse.
     # Clinically this is one problem at a time: either a second deterioration wave
     # OR mild dyskinesia risk from early over-treatment. NOT a multi-crisis overlap.
@@ -216,7 +216,7 @@ _PROFILES: Dict[str, Tuple[EventConfig, ...]] = {
 }
 
 
-def list_profiles() -> List[str]:
+def list_profiles() -> list[str]:
     """Return all configured event profile ids."""
     return list(_PROFILES.keys())
 
@@ -238,21 +238,21 @@ class EventScheduler:
 
     def __init__(
         self,
-        profile_id: Optional[str],
+        profile_id: str | None,
         n_steps: int,
         rng: random.Random,
     ) -> None:
         self._profile_id = profile_id
         self._n_steps = max(1, n_steps)
         self._rng = rng
-        self._events: List[ActiveEvent] = []
+        self._events: list[ActiveEvent] = []
         self._tachyphylaxis_intensity: float = 0.0
         if profile_id is not None and profile_id in _PROFILES:
             self._schedule(_PROFILES[profile_id])
 
     # ---- scheduling -------------------------------------------------------
 
-    def _schedule(self, configs: Tuple[EventConfig, ...]) -> None:
+    def _schedule(self, configs: tuple[EventConfig, ...]) -> None:
         for cfg in configs:
             occurrences = 0
             attempts = 0
@@ -282,7 +282,7 @@ class EventScheduler:
 
     def _sample_window(
         self, cfg: EventConfig
-    ) -> Tuple[Optional[int], Optional[int]]:
+    ) -> tuple[int | None, int | None]:
         earliest = max(0, int(cfg.earliest_step_frac * self._n_steps))
         latest = min(self._n_steps - 1, int(cfg.latest_step_frac * self._n_steps))
         if latest <= earliest:
@@ -304,7 +304,7 @@ class EventScheduler:
     ) -> EventEffects:
         """Aggregate the perturbation effects active at `step`."""
         agg = EventEffects()
-        active_ids: List[str] = []
+        active_ids: list[str] = []
         for ev in self._events:
             if not ev.is_active(step):
                 continue
@@ -351,7 +351,7 @@ class EventScheduler:
 
     # ---- introspection ----------------------------------------------------
 
-    def schedule_summary(self) -> List[Dict[str, Any]]:
+    def schedule_summary(self) -> list[dict[str, Any]]:
         """Return a JSON-serialisable list describing the event timeline."""
         return [
             {
@@ -364,7 +364,7 @@ class EventScheduler:
         ]
 
     @property
-    def profile_id(self) -> Optional[str]:
+    def profile_id(self) -> str | None:
         return self._profile_id
 
 
@@ -374,10 +374,10 @@ class EventScheduler:
 
 
 def schedule_overrides(
-    schedule_id: Optional[str],
+    schedule_id: str | None,
     step: int,
     n_steps: int,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Return per-step setpoint overrides for time-varying tasks.
 
     Returned keys are optional and only set when this schedule modifies them:

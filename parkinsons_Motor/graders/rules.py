@@ -8,7 +8,7 @@ microlesion-window amplitude cap, brute-force during a dyskinesia spike).
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -28,7 +28,7 @@ except ImportError:
     from tasks import DBSTask
 
 
-def _trailing_mean(values: List[float], frac: float) -> float:
+def _trailing_mean(values: list[float], frac: float) -> float:
     if not values:
         return 0.0
     n = max(1, int(len(values) * frac))
@@ -37,8 +37,8 @@ def _trailing_mean(values: List[float], frac: float) -> float:
 
 def hard_failure_penalty(
     task: DBSTask,
-    trajectory: List[Dict[str, Any]],
-    details: Dict[str, float],
+    trajectory: list[dict[str, Any]],
+    details: dict[str, float],
 ) -> float:
     penalty = 0.0
 

@@ -9,7 +9,7 @@ extend-exclude = [
 
 [lint]
 # pycodestyle errors, pyflakes and bugbear. More rule families are enabled in follow-ups.
-select = ["E4", "E7", "E9", "F", "B", "I"]
+select = ["E4", "E7", "E9", "F", "B", "I", "UP"]
 ignore = [
     "B905",  # zip(strict=...) would change behaviour; enable once call sites are reviewed
 ]

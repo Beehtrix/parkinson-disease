@@ -75,9 +75,10 @@ import json
 import logging
 import re
 import textwrap
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 
 from .client import ParkinsonsMotorEnv
 from .core.models import ParkinsonsMotorAction, ParkinsonsMotorObservation
@@ -101,7 +102,7 @@ INVALID_ACTION_PENALTY: float = -1.0
 ENVIRONMENT_ERROR_PENALTY: float = -2.0
 """Penalty (per episode) when the env raises during step()."""
 
-DEFAULT_REWARD_WEIGHTS: Dict[str, float] = {
+DEFAULT_REWARD_WEIGHTS: dict[str, float] = {
     "grader":  1.0,   # episode-end deterministic grader_score in [0, 1]
     "dense":   0.5,   # mean of per-step env rewards, smooths early training
     "format":  0.2,   # fraction of turns that produced parseable JSON
@@ -133,7 +134,7 @@ Clinical priorities (ranked, apply silently - do NOT explain in output):
 5. Stable control => taper toward minimum effective amplitude.
 """).strip()
 
-TASK_CONTEXT: Dict[str, str] = {
+TASK_CONTEXT: dict[str, str] = {
     "easy":   "EASY - responsive patient, no events. Stabilize quickly, taper to maintenance.",
     "medium": "MEDIUM - balanced patient, mid-episode deterioration possible. Decisive rescue, then taper.",
     "hard":   "HARD - refractory patient, multi-crisis 150-step run. Pace safety budget; expect tachyphylaxis + off-med crisis.",
@@ -148,7 +149,7 @@ TASK_CONTEXT: Dict[str, str] = {
 
 # Keys we cherry-pick from the obs dict for the "STATE" block in the prompt.
 # Kept short so the LLM context stays small and deterministic.
-_PROMPT_STATE_KEYS: Tuple[str, ...] = (
+_PROMPT_STATE_KEYS: tuple[str, ...] = (
     "beta_arv", "tremor_arv", "force_preserved", "side_effect_load",
     "beta_trend", "tremor_trend", "side_effect_rate", "gamma_arv",
     "dbs_entrainment", "stim_washout", "target_output",
@@ -170,14 +171,14 @@ def _strip_code_fences(text: str) -> str:
     return _CODE_FENCE_RE.sub(lambda m: " " + m.group(1) + " ", text)
 
 
-def _find_balanced_json(text: str) -> Optional[str]:
+def _find_balanced_json(text: str) -> str | None:
     """Scan for the LAST balanced ``{...}`` substring (handles nested objects).
 
     The flat ``_JSON_RE`` rejects any nested brace, so we keep this as a
     backup for the (rare) case where the model emits ``{"a": {"b": 1}}``.
     Returns the JSON text or None.
     """
-    last: Optional[str] = None
+    last: str | None = None
     depth = 0
     start = -1
     for i, ch in enumerate(text):
@@ -194,7 +195,7 @@ def _find_balanced_json(text: str) -> Optional[str]:
     return last
 
 
-def _obs_to_dict(obs: Any) -> Dict[str, Any]:
+def _obs_to_dict(obs: Any) -> dict[str, Any]:
     """Coerce a ParkinsonsMotorObservation (pydantic) or dict into a plain dict."""
     if obs is None:
         return {}
@@ -207,7 +208,7 @@ def _obs_to_dict(obs: Any) -> Dict[str, Any]:
 
 def build_user_prompt(
     step: int,
-    obs: Union[Dict[str, Any], ParkinsonsMotorObservation],
+    obs: dict[str, Any] | ParkinsonsMotorObservation,
     task_id: str,
     history: Sequence[str],
 ) -> str:
@@ -220,7 +221,7 @@ def build_user_prompt(
       * the last 3 history lines
     """
     obs = _obs_to_dict(obs)
-    flags: List[str] = []
+    flags: list[str] = []
     if obs.get("tremor_arv", 0) > 0.55 or obs.get("beta_arv", 0) > 0.60:
         flags.append("[!] symptoms HIGH - maintain >= 1.2 mA")
     if obs.get("side_effect_load", 0) > 0.36:
@@ -308,7 +309,7 @@ _DEFAULT_PW  = 0.13
 _DEFAULT_FQ  = 130.0
 
 
-def parse_action(text: str) -> Optional[Dict[str, float]]:
+def parse_action(text: str) -> dict[str, float] | None:
     """Extract the **last** JSON object from a completion. Returns None on failure.
 
     We deliberately scan back-to-front (and skip anything inside
@@ -352,7 +353,7 @@ def parse_action(text: str) -> Optional[Dict[str, float]]:
 
 
 def make_action(
-    parsed: Optional[Mapping[str, Any]],
+    parsed: Mapping[str, Any] | None,
     target_output: float = 0.0,
     *,
     fallback_amp: float = _DEFAULT_AMP,
@@ -381,9 +382,9 @@ def make_action(
 
 
 def heuristic_action(
-    obs: Union[Dict[str, Any], ParkinsonsMotorObservation],
+    obs: dict[str, Any] | ParkinsonsMotorObservation,
     task_id: str = "easy",
-    last_amp: Optional[float] = None,
+    last_amp: float | None = None,
 ) -> ParkinsonsMotorAction:
     """A simple clinical-priority heuristic - useful as a teacher / baseline.
 
@@ -443,7 +444,7 @@ def llm_generate(
     temperature: float = 0.7,
     top_p: float = 0.95,
     max_prompt_length: int = 1024,
-) -> Tuple[str, "torch.Tensor", "torch.Tensor"]:
+) -> tuple[str, torch.Tensor, torch.Tensor]:
     """Run one greedy/sampling generation. Returns (text, prompt_ids, completion_ids).
 
     ``top_p`` defaults to 0.95 to match the value GRPOConfig uses during
@@ -480,20 +481,20 @@ def llm_generate(
 class Trajectory:
     """One full episode rolled out against a live ParkinsonsMotorEnv server."""
     task_id: str
-    seed: Optional[int]
-    prompts: List[Any] = field(default_factory=list)         # list[Tensor] of prompt token ids
-    completions: List[Any] = field(default_factory=list)     # list[Tensor] of completion ids
-    parsed: List[bool] = field(default_factory=list)         # did the LLM emit valid JSON?
-    rewards: List[float] = field(default_factory=list)       # per-step env reward
-    history: List[str] = field(default_factory=list)         # short human-readable transcript
+    seed: int | None
+    prompts: list[Any] = field(default_factory=list)         # list[Tensor] of prompt token ids
+    completions: list[Any] = field(default_factory=list)     # list[Tensor] of completion ids
+    parsed: list[bool] = field(default_factory=list)         # did the LLM emit valid JSON?
+    rewards: list[float] = field(default_factory=list)       # per-step env reward
+    history: list[str] = field(default_factory=list)         # short human-readable transcript
     invalid_count: int = 0
     grader_score: float = 0.0
     episode_success: bool = False
     dense_reward_mean: float = 0.0
-    env_error: Optional[str] = None
+    env_error: str | None = None
     n_steps: int = 0
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "task_id": self.task_id,
             "seed": self.seed,
@@ -513,7 +514,7 @@ async def rollout_episode_async(
     tokenizer: Any,
     env_url: str,
     task_id: str,
-    seed: Optional[int] = None,
+    seed: int | None = None,
     *,
     max_turns: int = 30,
     temperature: float = 0.7,
@@ -532,9 +533,9 @@ async def rollout_episode_async(
     traj = Trajectory(task_id=task_id, seed=seed)
     env = ParkinsonsMotorEnv(base_url=env_url)
     await env.__aenter__()
-    last_amp: Optional[float] = None
+    last_amp: float | None = None
     try:
-        reset_kwargs: Dict[str, Any] = {"task_id": task_id}
+        reset_kwargs: dict[str, Any] = {"task_id": task_id}
         if seed is not None:
             reset_kwargs["seed"] = seed
         result = await env.reset(**reset_kwargs)
@@ -614,9 +615,9 @@ def rollout_episode(*args, **kwargs) -> Trajectory:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def compute_reward(
-    trajectory: Union[Trajectory, Dict[str, Any]],
-    weights: Optional[Mapping[str, float]] = None,
-) -> Dict[str, float]:
+    trajectory: Trajectory | dict[str, Any],
+    weights: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """Combine grader / dense / format / invalid signals into a single scalar.
 
     Returns a dict so per-component rewards can be plotted separately during
@@ -677,7 +678,7 @@ class MotorAssistReward:
 
     component: str = "reward_total"
 
-    def __call__(self, completions: Sequence[Any], **kwargs: Any) -> List[float]:
+    def __call__(self, completions: Sequence[Any], **kwargs: Any) -> list[float]:
         values = kwargs.get(self.component)
         if values is None:
             return [0.0] * len(completions)
@@ -685,19 +686,19 @@ class MotorAssistReward:
 
 
 # Convenience GRPO-style reward callables. Pass these into `GRPOTrainer(reward_funcs=[...])`.
-def reward_total(completions: Sequence[Any], **kwargs: Any) -> List[float]:
+def reward_total(completions: Sequence[Any], **kwargs: Any) -> list[float]:
     return MotorAssistReward("reward_total")(completions, **kwargs)
 
 
-def reward_grader(completions: Sequence[Any], **kwargs: Any) -> List[float]:
+def reward_grader(completions: Sequence[Any], **kwargs: Any) -> list[float]:
     return MotorAssistReward("reward_grader")(completions, **kwargs)
 
 
-def reward_dense(completions: Sequence[Any], **kwargs: Any) -> List[float]:
+def reward_dense(completions: Sequence[Any], **kwargs: Any) -> list[float]:
     return MotorAssistReward("reward_dense")(completions, **kwargs)
 
 
-def reward_format(completions: Sequence[Any], **kwargs: Any) -> List[float]:
+def reward_format(completions: Sequence[Any], **kwargs: Any) -> list[float]:
     return MotorAssistReward("reward_format")(completions, **kwargs)
 
 
@@ -705,7 +706,7 @@ def reward_format(completions: Sequence[Any], **kwargs: Any) -> List[float]:
 # 5. CSV episode logger
 # ─────────────────────────────────────────────────────────────────────────────
 
-_LOG_COLUMNS: Tuple[str, ...] = (
+_LOG_COLUMNS: tuple[str, ...] = (
     "step", "task_id", "seed",
     "reward_total", "reward_grader", "reward_dense",
     "reward_format", "reward_invalid_penalty", "reward_env_error",
@@ -714,7 +715,7 @@ _LOG_COLUMNS: Tuple[str, ...] = (
 )
 
 
-def make_episode_logger(csv_path: Union[str, Path]) -> Callable[[str, Optional[int], Dict[str, float]], int]:
+def make_episode_logger(csv_path: str | Path) -> Callable[[str, int | None, dict[str, float]], int]:
     """Return a function ``log_episode(task_id, seed, reward_breakdown)`` that
     appends to ``csv_path``. The CSV header is written on first call.
 
@@ -728,9 +729,9 @@ def make_episode_logger(csv_path: Union[str, Path]) -> Callable[[str, Optional[i
             csv.writer(f).writerow(_LOG_COLUMNS)
 
     counter = [0]
-    all_rewards: List[float] = []
+    all_rewards: list[float] = []
 
-    def log_episode(task_id: str, seed: Optional[int], breakdown: Dict[str, float]) -> int:
+    def log_episode(task_id: str, seed: int | None, breakdown: dict[str, float]) -> int:
         counter[0] += 1
         all_rewards.append(breakdown["reward_total"])
         row = [
@@ -770,18 +771,18 @@ def make_episode_logger(csv_path: Union[str, Path]) -> Callable[[str, Optional[i
 
 def make_rollout_func(
     env_url: str,
-    episodes: Sequence[Tuple[str, Optional[int]]],
+    episodes: Sequence[tuple[str, int | None]],
     *,
     max_turns_per_task: Mapping[str, int],
     num_generations: int,
-    log_episode: Optional[Callable[[str, Optional[int], Dict[str, float]], Any]] = None,
+    log_episode: Callable[[str, int | None, dict[str, float]], Any] | None = None,
     temperature: float = 0.7,
-    reward_weights: Optional[Mapping[str, float]] = None,
+    reward_weights: Mapping[str, float] | None = None,
     fallback_to_heuristic_on_invalid: bool = True,
     max_new_tokens: int = 256,
     max_prompt_length: int = 1024,
     enable_thinking: bool = False,
-) -> Callable[..., Dict[str, List[Any]]]:
+) -> Callable[..., dict[str, list[Any]]]:
     """Build the GRPO ``rollout_func`` callable.
 
     The returned function plays one full episode against the remote env per
@@ -790,14 +791,14 @@ def make_rollout_func(
     with different policy samples - the same trick the kube-sre-gym winner
     used).
     """
-    schedule: List[Tuple[str, Optional[int]]] = []
+    schedule: list[tuple[str, int | None]] = []
     for task_id, seed in episodes:
         for _ in range(num_generations):
             schedule.append((task_id, seed))
     cursor = [0]
 
-    def rollout_func(prompts: Sequence[Any], trainer: Any) -> Dict[str, List[Any]]:
-        results: Dict[str, List[Any]] = {
+    def rollout_func(prompts: Sequence[Any], trainer: Any) -> dict[str, list[Any]]:
+        results: dict[str, list[Any]] = {
             "prompt_ids":             [],
             "completion_ids":         [],
             "logprobs":               [],

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -24,7 +24,7 @@ from .components import (
 from .rules import hard_failure_penalty
 
 
-def compute_component_details(task: DBSTask, trajectory: List[Dict[str, Any]]) -> Dict[str, float]:
+def compute_component_details(task: DBSTask, trajectory: list[dict[str, Any]]) -> dict[str, float]:
     """Compute the shared component scores used by all task-specific graders."""
     details = {
         "force_score": force_score(trajectory, task),
@@ -46,17 +46,17 @@ def compute_component_details(task: DBSTask, trajectory: List[Dict[str, Any]]) -
     return details
 
 
-def weighted_overall(details: Dict[str, float], weights: Dict[str, float]) -> float:
+def weighted_overall(details: dict[str, float], weights: dict[str, float]) -> float:
     """Combine component scores using a task-specific weight map."""
     return clamp(sum(weights.get(key, 0.0) * details[key] for key in weights))
 
 
 def finalize_details(
     task: DBSTask,
-    trajectory: List[Dict[str, Any]],
-    details: Dict[str, float],
+    trajectory: list[dict[str, Any]],
+    details: dict[str, float],
     raw_overall: float,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Attach common gates, penalties, and the final overall score."""
     penalty = hard_failure_penalty(task, trajectory, details)
     details["pre_penalty_score"] = clamp(raw_overall)

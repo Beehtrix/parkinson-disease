@@ -37,7 +37,7 @@ import sys
 import textwrap
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 # Windows consoles default to cp1252; the LLM prompt text and report contain
 # arrows/emojis that would otherwise crash with UnicodeEncodeError on Windows.
@@ -86,18 +86,18 @@ HF_DEFAULT_MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
 HF_ROUTER_HOST = "huggingface.co"
 
 
-def _looks_like_hf_router(url: Optional[str]) -> bool:
+def _looks_like_hf_router(url: str | None) -> bool:
     return bool(url and HF_ROUTER_HOST in url.lower())
 
 
-def _looks_like_openai_model(name: Optional[str]) -> bool:
+def _looks_like_openai_model(name: str | None) -> bool:
     if not name:
         return False
     normalized = name.strip().lower()
     return "/" not in normalized and normalized.startswith(("gpt", "o", "text-embedding"))
 
 
-def _looks_like_hf_model(name: Optional[str]) -> bool:
+def _looks_like_hf_model(name: str | None) -> bool:
     if not name:
         return False
     normalized = name.strip().lower()
@@ -184,7 +184,7 @@ DEFAULT_MAX_STEPS = {
 }
 
 
-def _parse_task_list() -> List[str]:
+def _parse_task_list() -> list[str]:
     raw = os.getenv("INFERENCE_TASKS", ",".join(DEFAULT_TASKS))
     tasks = [task.strip() for task in raw.split(",") if task.strip()]
     if not tasks:
@@ -202,16 +202,16 @@ def _env_int(name: str, default: int) -> int:
     return int(raw) if raw is not None and raw != "" else default
 
 
-def _resolve_task_runtime_config(tasks: List[str]) -> tuple[Dict[str, int], Dict[str, float], Dict[str, float]]:
+def _resolve_task_runtime_config(tasks: list[str]) -> tuple[dict[str, int], dict[str, float], dict[str, float]]:
     """Resolve per-task max_steps, success thresholds, and safety budgets.
 
     Defaults come from the task definition itself (task.n_steps,
     task.success_threshold, task.max_side_effect_load) so the LLM context,
     grader, and pass/fail bar can never silently disagree.
     """
-    max_steps: Dict[str, int] = {}
-    success_thresholds: Dict[str, float] = {}
-    side_effect_budgets: Dict[str, float] = {}
+    max_steps: dict[str, int] = {}
+    success_thresholds: dict[str, float] = {}
+    side_effect_budgets: dict[str, float] = {}
 
     for task_id in tasks:
         task = get_task(task_id)
@@ -230,7 +230,7 @@ def _resolve_task_runtime_config(tasks: List[str]) -> tuple[Dict[str, int], Dict
     return max_steps, success_thresholds, side_effect_budgets
 
 
-def _resolve_seeds() -> List[Optional[int]]:
+def _resolve_seeds() -> list[int | None]:
     """Resolve the seed list for repeated rollouts.
 
     Set INFERENCE_SEEDS=0,1,2,3,4 for a 5-seed sweep. Default = single rollout
@@ -239,7 +239,7 @@ def _resolve_seeds() -> List[Optional[int]]:
     raw = os.getenv("INFERENCE_SEEDS")
     if not raw:
         return [None]
-    seeds: List[Optional[int]] = []
+    seeds: list[int | None] = []
     for token in raw.split(","):
         token = token.strip()
         if not token:
@@ -445,7 +445,7 @@ def _call_llm(client: OpenAI, step: int, obs: dict, task_id: str, history: list)
     return ""
 
 
-def _parse_action(text: str) -> Optional[dict]:
+def _parse_action(text: str) -> dict | None:
     s, e = text.find("{"), text.rfind("}") + 1
     if s == -1 or e == 0:
         return None
@@ -455,7 +455,7 @@ def _parse_action(text: str) -> Optional[dict]:
         return None
 
 
-def _make_action(d: Optional[dict], target_output: float = 0.0) -> ParkinsonsMotorAction:
+def _make_action(d: dict | None, target_output: float = 0.0) -> ParkinsonsMotorAction:
     # motor_command is always target_output - LLM only decides DBS settings
     if not d:
         return ParkinsonsMotorAction(motor_command=target_output, dbs_amplitude=1.0, dbs_pulse_width=0.13, dbs_frequency=130.0)
@@ -473,12 +473,12 @@ def log_start(task: str, env: str, model: str) -> None:
     print(f"[START] task={task} env={env} model={model}", flush=True)
 
 
-def log_step(step: int, action: str, reward: float, done: bool, error: Optional[str]) -> None:
+def log_step(step: int, action: str, reward: float, done: bool, error: str | None) -> None:
     err = error or "null"
     print(f"[STEP] step={step} action={action} reward={reward:.2f} done={str(done).lower()} error={err}", flush=True)
 
 
-def log_end(success: bool, steps: int, score: float, rewards: List[float]) -> None:
+def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> None:
     r_str = ",".join(f"{r:.2f}" for r in rewards)
     print(f"[END] success={str(success).lower()} steps={steps} score={score:.2f} rewards={r_str}", flush=True)
 
@@ -496,25 +496,25 @@ async def run_task(
     env,
     client: OpenAI,
     task_id: str,
-    seed: Optional[int] = None,
-) -> Dict[str, Any]:
+    seed: int | None = None,
+) -> dict[str, Any]:
     """Run a single rollout. Returns a dict with all diagnostics for the report."""
     log_start(task=task_id, env=BENCHMARK, model=MODEL_NAME)
     max_steps = MAX_STEPS[task_id]
     task = get_task(task_id)
-    rewards: List[float] = []
-    history: List[str] = []
-    amplitudes: List[float] = []
+    rewards: list[float] = []
+    history: list[str] = []
+    amplitudes: list[float] = []
     steps_taken = 0
     score = 0.0
     success = False
-    final_error: Optional[str] = None
-    score_details: Dict[str, Any] = {}
-    event_schedule: List[Dict[str, Any]] = []
+    final_error: str | None = None
+    score_details: dict[str, Any] = {}
+    event_schedule: list[dict[str, Any]] = []
     grader_invoked = False
 
     try:
-        reset_kwargs: Dict[str, Any] = {"task_id": task_id}
+        reset_kwargs: dict[str, Any] = {"task_id": task_id}
         if seed is not None:
             reset_kwargs["seed"] = seed
         result = await env.reset(**reset_kwargs)
@@ -544,7 +544,7 @@ async def run_task(
             })
             amplitudes.append(action.dbs_amplitude)
 
-            err_this_step: Optional[str] = None
+            err_this_step: str | None = None
             try:
                 result = await env.step(action)
                 obs = result.observation
@@ -619,14 +619,14 @@ async def run_task(
 
 
 def _aggregate_per_task(
-    rollouts: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
+    rollouts: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Group rollouts by task and compute mean/std/pass-rate."""
-    by_task: Dict[str, List[Dict[str, Any]]] = {}
+    by_task: dict[str, list[dict[str, Any]]] = {}
     for r in rollouts:
         by_task.setdefault(r["task_id"], []).append(r)
 
-    aggregated: List[Dict[str, Any]] = []
+    aggregated: list[dict[str, Any]] = []
     for task_id, runs in by_task.items():
         scores = [r["score"] for r in runs]
         n = len(scores)
@@ -636,7 +636,7 @@ def _aggregate_per_task(
         successes = sum(1 for r in runs if r["success"])
         # Component means across seeds (only over rollouts where the grader ran).
         graded = [r["score_details"] for r in runs if r.get("score_details")]
-        component_means: Dict[str, float] = {}
+        component_means: dict[str, float] = {}
         if graded:
             keys = sorted({k for d in graded for k in d.keys()})
             for k in keys:
@@ -659,7 +659,7 @@ def _aggregate_per_task(
     return aggregated
 
 
-def _write_report(summary: Dict[str, Any]) -> None:
+def _write_report(summary: dict[str, Any]) -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_JSON.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
@@ -771,7 +771,7 @@ async def main() -> None:
 
     client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
 
-    rollouts: List[Dict[str, Any]] = []
+    rollouts: list[dict[str, Any]] = []
 
     for task_id in TASKS:
         for seed_idx, seed in enumerate(SEEDS):

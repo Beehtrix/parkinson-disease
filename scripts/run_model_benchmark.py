@@ -30,7 +30,7 @@ import sys
 import textwrap
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 # Windows UTF-8 fix
 for _s in ("stdout", "stderr"):
@@ -78,14 +78,14 @@ ENV_URL     = os.getenv(
     "https://virustechhacks-parkinsons-motor.hf.space",
 )
 
-TASKS: List[str] = [
+TASKS: list[str] = [
     t.strip()
     for t in os.getenv("BENCHMARK_TASKS", "easy,medium,hard").split(",")
     if t.strip()
 ]
 
 # Seeds per task (more seeds = more reliable mean, but slower)
-SEEDS: List[int] = [
+SEEDS: list[int] = [
     int(s.strip())
     for s in os.getenv("BENCHMARK_SEEDS", "0,1,2").split(",")
     if s.strip()
@@ -101,7 +101,7 @@ OUTPUT_DIR = REPO_ROOT / "outputs" / "benchmark"
 
 # ── Model registry ────────────────────────────────────────────────────────────
 # Each entry: (display_name, hf_model_id, slug_for_filenames)
-MODELS: List[tuple[str, str, str]] = [
+MODELS: list[tuple[str, str, str]] = [
     ("Qwen2.5-7B",  "Qwen/Qwen2.5-7B-Instruct",               "qwen25_7b"),
     ("Qwen2.5-72B", "Qwen/Qwen2.5-72B-Instruct",              "qwen25_72b"),
     ("Mistral-7B",  "mistralai/Mistral-7B-Instruct-v0.3",      "mistral_7b"),
@@ -146,7 +146,7 @@ _TASK_CONTEXT = {
 }
 
 
-def _build_user_prompt(step: int, obs: dict, task_id: str, history: List[str]) -> str:
+def _build_user_prompt(step: int, obs: dict, task_id: str, history: list[str]) -> str:
     recent = "\n  ".join(history[-4:]) if history else "(first step)"
     ctx    = _TASK_CONTEXT.get(task_id, f"Task: {task_id}")
     return textwrap.dedent(f"""
@@ -182,7 +182,7 @@ def _call_llm(
     step: int,
     obs: dict,
     task_id: str,
-    history: List[str],
+    history: list[str],
 ) -> str:
     prompt = _build_user_prompt(step, obs, task_id, history)
     for attempt in range(MAX_RETRIES):
@@ -205,7 +205,7 @@ def _call_llm(
     return ""
 
 
-def _parse_action(text: str) -> Optional[dict]:
+def _parse_action(text: str) -> dict | None:
     s, e = text.find("{"), text.rfind("}") + 1
     if s == -1 or e == 0:
         return None
@@ -215,7 +215,7 @@ def _parse_action(text: str) -> Optional[dict]:
         return None
 
 
-def _make_action(d: Optional[dict], target_output: float = 0.0) -> ParkinsonsMotorAction:
+def _make_action(d: dict | None, target_output: float = 0.0) -> ParkinsonsMotorAction:
     if not d:
         return ParkinsonsMotorAction(
             motor_command=float(max(-1.0, min(1.0, target_output))),
@@ -239,22 +239,22 @@ async def _run_rollout(
     seed: int,
     max_steps: int,
     threshold: float,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Run one full episode and return all diagnostics."""
-    rewards:    List[float] = []
-    amplitudes: List[float] = []
-    betas:      List[float] = []
-    tremors:    List[float] = []
-    forces:     List[float] = []
-    se_loads:   List[float] = []
-    history:    List[str]   = []
+    rewards:    list[float] = []
+    amplitudes: list[float] = []
+    betas:      list[float] = []
+    tremors:    list[float] = []
+    forces:     list[float] = []
+    se_loads:   list[float] = []
+    history:    list[str]   = []
 
     steps_taken  = 0
     score        = 0.0
     success      = False
     grader_ran   = False
-    score_details: Dict[str, Any] = {}
-    error: Optional[str] = None
+    score_details: dict[str, Any] = {}
+    error: str | None = None
 
     print(f"    rollout task={task_id} seed={seed} max_steps={max_steps}", flush=True)
 
@@ -359,7 +359,7 @@ async def _run_model(
     display_name: str,
     model_id: str,
     slug: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Run one model across all tasks and seeds. Returns full result dict."""
     print(f"\n{'='*60}", flush=True)
     print(f"  MODEL: {display_name}  ({model_id})", flush=True)
@@ -373,7 +373,7 @@ async def _run_model(
     model_dir = OUTPUT_DIR / slug
     model_dir.mkdir(parents=True, exist_ok=True)
 
-    all_rollouts: List[Dict[str, Any]] = []
+    all_rollouts: list[dict[str, Any]] = []
 
     for task_id in TASKS:
         task      = get_task(task_id)
@@ -382,7 +382,7 @@ async def _run_model(
 
         print(f"\n  Task: {task_id}  (n_steps={max_steps}, threshold={threshold})", flush=True)
 
-        task_rollouts: List[Dict[str, Any]] = []
+        task_rollouts: list[dict[str, Any]] = []
 
         for seed in SEEDS:
             env = ParkinsonsMotorEnv(base_url=ENV_URL)
@@ -404,7 +404,7 @@ async def _run_model(
         print(f"  Saved {task_path.name}", flush=True)
 
     # Aggregate per task
-    per_task: List[Dict[str, Any]] = []
+    per_task: list[dict[str, Any]] = []
     for task_id in TASKS:
         runs   = [r for r in all_rollouts if r["task_id"] == task_id]
         scores = [r["score"] for r in runs]
@@ -454,7 +454,7 @@ async def _run_model(
 
 # ── Summary writers ───────────────────────────────────────────────────────────
 
-def _write_summary(all_model_results: List[Dict[str, Any]]) -> None:
+def _write_summary(all_model_results: list[dict[str, Any]]) -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # JSON
@@ -464,7 +464,7 @@ def _write_summary(all_model_results: List[Dict[str, Any]]) -> None:
 
     # CSV - one row per (model, task)
     csv_path = OUTPUT_DIR / "summary.csv"
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for mr in all_model_results:
         for pt in mr["per_task"]:
             rows.append({
@@ -533,7 +533,7 @@ async def main() -> None:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    all_results: List[Dict[str, Any]] = []
+    all_results: list[dict[str, Any]] = []
     for display_name, model_id, slug in MODELS:
         result = await _run_model(display_name, model_id, slug)
         all_results.append(result)

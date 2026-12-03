@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -11,7 +11,7 @@ except ImportError:
 
 from .base_grader import compute_component_details, finalize_details, weighted_overall
 
-EXPERT_WEIGHT_MAP: Dict[str, Dict[str, float]] = {
+EXPERT_WEIGHT_MAP: dict[str, dict[str, float]] = {
     "fragile_patient": {
         "force_score": 0.18,
         "beta_score": 0.10,
@@ -47,7 +47,7 @@ EXPERT_WEIGHT_MAP: Dict[str, Dict[str, float]] = {
 }
 
 
-def grade_expert(task: DBSTask, trajectory: List[Dict[str, Any]]) -> Dict[str, float]:
+def grade_expert(task: DBSTask, trajectory: list[dict[str, Any]]) -> dict[str, float]:
     """Grade the expert/extended tasks using the configured task-specific weights."""
     details = compute_component_details(task, trajectory)
     weights = EXPERT_WEIGHT_MAP.get(task.task_id)

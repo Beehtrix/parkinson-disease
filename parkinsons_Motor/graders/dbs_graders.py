@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -34,9 +34,9 @@ GRADER_REGISTRY = {
 
 def compute_score_details(
     task: DBSTask,
-    trajectory: List[Dict[str, Any]],
-    info: Optional[Dict[str, Any]] = None,
-) -> Dict[str, float]:
+    trajectory: list[dict[str, Any]],
+    info: dict[str, Any] | None = None,
+) -> dict[str, float]:
     """Return all score components plus the final deterministic score."""
     grader = GRADER_REGISTRY.get(task.task_id)
     if grader is None:
@@ -46,8 +46,8 @@ def compute_score_details(
 
 def compute_score(
     task: DBSTask,
-    trajectory: List[Dict[str, Any]],
-    info: Optional[Dict[str, Any]] = None,
+    trajectory: list[dict[str, Any]],
+    info: dict[str, Any] | None = None,
 ) -> float:
     """Deterministic benchmark-facing score in [0, 1]."""
     return compute_score_details(task, trajectory, info)["overall_score"]

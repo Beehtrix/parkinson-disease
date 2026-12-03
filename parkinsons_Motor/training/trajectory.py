@@ -21,9 +21,10 @@ discrete experiment-action enum the bio-env used.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any
 
 
 @dataclass
@@ -31,12 +32,12 @@ class DBSTrajectoryStep:
     """One simulator step: action emitted by the agent + the env's response."""
 
     step_index: int
-    action: Dict[str, Any]              # dbs_amplitude / dbs_pulse_width / dbs_frequency / motor_command
-    observation: Dict[str, Any]         # full ParkinsonsMotorObservation.model_dump()
+    action: dict[str, Any]              # dbs_amplitude / dbs_pulse_width / dbs_frequency / motor_command
+    observation: dict[str, Any]         # full ParkinsonsMotorObservation.model_dump()
     reward: float                       # env step reward
     done: bool
     parsed: bool = True                 # did parse_action succeed for this turn
-    completion_text: Optional[str] = None  # raw LLM completion (optional, for debug)
+    completion_text: str | None = None  # raw LLM completion (optional, for debug)
 
 
 @dataclass
@@ -52,28 +53,28 @@ class DBSTrajectory:
 
     episode_id: str                                # uuid or composite "task-seed-policy"
     task_id: str                                   # e.g. "easy" / "medium" / "hard"
-    seed: Optional[int] = None
+    seed: int | None = None
     policy: str = "llm"                            # "llm" | "heuristic" | "constant" | ...
-    steps: List[DBSTrajectoryStep] = field(default_factory=list)
+    steps: list[DBSTrajectoryStep] = field(default_factory=list)
     total_reward: float = 0.0                      # sum of step rewards
     grader_score: float = 0.0                      # final deterministic grader score in [0, 1]
-    grader_components: Dict[str, float] = field(default_factory=dict)
+    grader_components: dict[str, float] = field(default_factory=dict)
     success: bool = False                          # grader_score >= task threshold
     invalid_count: int = 0                         # turns with unparseable LLM output
-    env_error: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    env_error: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     # ── construction helpers ────────────────────────────────────────────
 
     def add_step(
         self,
-        action: Dict[str, Any],
-        observation: Dict[str, Any],
+        action: dict[str, Any],
+        observation: dict[str, Any],
         reward: float,
         done: bool,
         *,
         parsed: bool = True,
-        completion_text: Optional[str] = None,
+        completion_text: str | None = None,
     ) -> None:
         """Append one step. Updates ``total_reward`` and finalises grader state on done."""
         self.steps.append(DBSTrajectoryStep(
@@ -110,7 +111,7 @@ class DBSTrajectory:
 
     # ── serialisation ───────────────────────────────────────────────────
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "episode_id": self.episode_id,
             "task_id": self.task_id,
@@ -137,14 +138,14 @@ class DBSTrajectory:
             "metadata": self.metadata,
         }
 
-    def save(self, path: Union[str, Path]) -> None:
+    def save(self, path: str | Path) -> None:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:
             json.dump(self.to_dict(), f, indent=2, default=str)
 
     @classmethod
-    def load(cls, path: Union[str, Path]) -> "DBSTrajectory":
+    def load(cls, path: str | Path) -> DBSTrajectory:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
         traj = cls(
@@ -174,16 +175,16 @@ class DBSTrajectory:
 
     # ── physiology helpers (used by eval / clinical-benchmark) ───────────
 
-    def amplitudes(self) -> List[float]:
+    def amplitudes(self) -> list[float]:
         return [float(s.action.get("dbs_amplitude", 0.0)) for s in self.steps]
 
-    def beta_arvs(self) -> List[float]:
+    def beta_arvs(self) -> list[float]:
         return [float(s.observation.get("beta_arv", 0.0)) for s in self.steps]
 
-    def tremor_arvs(self) -> List[float]:
+    def tremor_arvs(self) -> list[float]:
         return [float(s.observation.get("tremor_arv", 0.0)) for s in self.steps]
 
-    def side_effect_load_series(self) -> List[float]:
+    def side_effect_load_series(self) -> list[float]:
         return [float(s.observation.get("side_effect_load", 0.0)) for s in self.steps]
 
 
@@ -195,8 +196,8 @@ class DBSTrajectoryDataset:
     that submission can use the same patterns.
     """
 
-    def __init__(self, trajectories: Optional[Sequence[DBSTrajectory]] = None):
-        self.trajectories: List[DBSTrajectory] = list(trajectories or [])
+    def __init__(self, trajectories: Sequence[DBSTrajectory] | None = None):
+        self.trajectories: list[DBSTrajectory] = list(trajectories or [])
 
     def __len__(self) -> int:
         return len(self.trajectories)
@@ -210,27 +211,27 @@ class DBSTrajectoryDataset:
     def add(self, traj: DBSTrajectory) -> None:
         self.trajectories.append(traj)
 
-    def filter_successful(self) -> "DBSTrajectoryDataset":
+    def filter_successful(self) -> DBSTrajectoryDataset:
         return DBSTrajectoryDataset([t for t in self.trajectories if t.success])
 
-    def filter_by_task(self, task_id: str) -> "DBSTrajectoryDataset":
+    def filter_by_task(self, task_id: str) -> DBSTrajectoryDataset:
         return DBSTrajectoryDataset([t for t in self.trajectories if t.task_id == task_id])
 
-    def filter_by_policy(self, policy: str) -> "DBSTrajectoryDataset":
+    def filter_by_policy(self, policy: str) -> DBSTrajectoryDataset:
         return DBSTrajectoryDataset([t for t in self.trajectories if t.policy == policy])
 
-    def save_dir(self, directory: Union[str, Path]) -> None:
+    def save_dir(self, directory: str | Path) -> None:
         d = Path(directory)
         d.mkdir(parents=True, exist_ok=True)
         for t in self.trajectories:
             t.save(d / f"{t.episode_id}.json")
 
     @classmethod
-    def load_dir(cls, directory: Union[str, Path]) -> "DBSTrajectoryDataset":
+    def load_dir(cls, directory: str | Path) -> DBSTrajectoryDataset:
         d = Path(directory)
         return cls([DBSTrajectory.load(p) for p in sorted(d.glob("*.json"))])
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self) -> dict[str, Any]:
         if not self.trajectories:
             return {"n": 0}
         rewards = [t.total_reward for t in self.trajectories]

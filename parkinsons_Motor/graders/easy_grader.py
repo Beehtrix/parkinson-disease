@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -22,7 +22,7 @@ EASY_WEIGHTS = {
 }
 
 
-def grade_easy(task: DBSTask, trajectory: List[Dict[str, Any]]) -> Dict[str, float]:
+def grade_easy(task: DBSTask, trajectory: list[dict[str, Any]]) -> dict[str, float]:
     """Grade the easy clinical titration task."""
     details = compute_component_details(task, trajectory)
     raw_overall = weighted_overall(details, EASY_WEIGHTS)

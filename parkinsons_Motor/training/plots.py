@@ -22,8 +22,9 @@ environment that just wants the saving/loading helpers.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 
 # ``Trajectory`` is needed only for isinstance checks in compare_trajectories;
 # import it lazily inside that function to avoid a circular dependency on
@@ -32,7 +33,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 # Default success thresholds for each curriculum task. These match the
 # ``success_threshold`` values published in TASKS.md and are used as guide
 # lines on the dashboards.
-_TASK_THRESHOLDS: Dict[str, float] = {
+_TASK_THRESHOLDS: dict[str, float] = {
     "easy": 0.55, "medium": 0.52, "hard": 0.42,
 }
 
@@ -42,9 +43,9 @@ _TASK_THRESHOLDS: Dict[str, float] = {
 # ─────────────────────────────────────────────────────────────────────────────
 
 def plot_training_dashboard(
-    csv_path: Union[str, Path],
-    png_path: Union[str, Path],
-    train_tasks: Optional[Sequence[str]] = None,
+    csv_path: str | Path,
+    png_path: str | Path,
+    train_tasks: Sequence[str] | None = None,
     title: str = "MotorAssistEnv - GRPO training",
 ) -> Path:
     """Render a 2x2 dashboard (total / grader / per-task / decomposition).
@@ -115,7 +116,7 @@ def plot_training_dashboard(
 
 def plot_training_loss(
     log_history: Sequence[Mapping[str, Any]],
-    png_path: Union[str, Path],
+    png_path: str | Path,
     title: str = "MotorAssistEnv - GRPO training (loss & policy stats)",
 ) -> Path:
     """Plot loss + reward + KL + grad_norm from ``trainer.state.log_history``.
@@ -135,9 +136,9 @@ def plot_training_loss(
     png_path = Path(png_path)
     png_path.parent.mkdir(parents=True, exist_ok=True)
 
-    def _series(key: str) -> Tuple[List[int], List[float]]:
-        xs: List[int] = []
-        ys: List[float] = []
+    def _series(key: str) -> tuple[list[int], list[float]]:
+        xs: list[int] = []
+        ys: list[float] = []
         for i, row in enumerate(log_history):
             if not isinstance(row, Mapping):
                 continue
@@ -188,9 +189,9 @@ def plot_training_loss(
 def plot_baseline_vs_trained(
     baseline_results: Sequence[Mapping[str, Any]],
     trained_results: Sequence[Mapping[str, Any]],
-    png_path: Union[str, Path],
+    png_path: str | Path,
     *,
-    thresholds: Optional[Mapping[str, float]] = None,
+    thresholds: Mapping[str, float] | None = None,
     title: str = "Base vs trained - grader score by task",
 ) -> Path:
     """Side-by-side bar chart comparing two ``evaluate_model_suite`` outputs.
@@ -214,7 +215,7 @@ def plot_baseline_vs_trained(
     base_by_task    = {r["task_id"]: r for r in baseline_results}
     trained_by_task = {r["task_id"]: r for r in trained_results}
     tasks = [t for t in (list(base_by_task.keys()) + list(trained_by_task.keys()))]
-    seen: List[str] = []
+    seen: list[str] = []
     for t in tasks:
         if t not in seen:
             seen.append(t)
@@ -279,9 +280,9 @@ def plot_baseline_vs_trained(
 def compare_trajectories(
     base_traj: Any,
     trained_traj: Any,
-    png_path: Union[str, Path],
+    png_path: str | Path,
     *,
-    title: Optional[str] = None,
+    title: str | None = None,
 ) -> Path:
     """Overlay base-vs-trained per-step traces from one episode each.
 
@@ -307,7 +308,7 @@ def compare_trajectories(
     png_path = Path(png_path)
     png_path.parent.mkdir(parents=True, exist_ok=True)
 
-    def _parse(traj: Any) -> Dict[str, Any]:
+    def _parse(traj: Any) -> dict[str, Any]:
         is_traj = _Trajectory is not None and isinstance(traj, _Trajectory)
         if is_traj:
             history = traj.history
@@ -322,7 +323,7 @@ def compare_trajectories(
             grader  = float(traj.get("grader_score", 0.0))
             success = bool(traj.get("episode_success", False))
 
-        out: Dict[str, Any] = {
+        out: dict[str, Any] = {
             "step": [], "amp": [], "beta": [], "tremor": [], "se": [], "reward": [],
         }
         for line in history:
@@ -382,16 +383,16 @@ def compare_trajectories(
 
 
 def save_training_plots(
-    csv_path: Union[str, Path],
-    output_dir: Union[str, Path],
-    train_tasks: Optional[Sequence[str]] = None,
+    csv_path: str | Path,
+    output_dir: str | Path,
+    train_tasks: Sequence[str] | None = None,
     *,
-    log_history: Optional[Sequence[Mapping[str, Any]]] = None,
-    baseline_results: Optional[Sequence[Mapping[str, Any]]] = None,
-    trained_results: Optional[Sequence[Mapping[str, Any]]] = None,
-    base_trajectory: Optional[Any] = None,
-    trained_trajectory: Optional[Any] = None,
-) -> Dict[str, Path]:
+    log_history: Sequence[Mapping[str, Any]] | None = None,
+    baseline_results: Sequence[Mapping[str, Any]] | None = None,
+    trained_results: Sequence[Mapping[str, Any]] | None = None,
+    base_trajectory: Any | None = None,
+    trained_trajectory: Any | None = None,
+) -> dict[str, Path]:
     """Save every plot we know how to draw. Returns ``{name: path}``.
 
     Name kept identical to the bio-env winner's ``save_training_plots`` so the
@@ -402,7 +403,7 @@ def save_training_plots(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    paths: Dict[str, Path] = {}
+    paths: dict[str, Path] = {}
     paths["dashboard"] = plot_training_dashboard(
         csv_path,
         output_dir / "training_dashboard.png",

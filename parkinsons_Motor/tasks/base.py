@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Tuple
 
 
 @dataclass(frozen=True)
@@ -31,8 +30,8 @@ class DBSTask:
     target_tremor_arv: float
     target_tracking_error: float
     success_threshold: float
-    patient_profile_ids: Tuple[str, ...] = field(default_factory=tuple)
-    target_output_range: Tuple[float, float] = (-0.5, 0.5)
+    patient_profile_ids: tuple[str, ...] = field(default_factory=tuple)
+    target_output_range: tuple[float, float] = (-0.5, 0.5)
     # Optional stochastic event profile id. None → deterministic episode (legacy
     # behaviour). See parkinsons_Motor.core.events for available profiles.
     event_profile: str | None = None

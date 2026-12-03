@@ -1,6 +1,6 @@
 """Parkinsons Motor Environment Client."""
 
-from typing import Any, Dict
+from typing import Any
 
 from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
@@ -36,7 +36,7 @@ class ParkinsonsMotorEnv(
         >>> await env.close()
     """
 
-    def _step_payload(self, action: ParkinsonsMotorAction) -> Dict[str, Any]:
+    def _step_payload(self, action: ParkinsonsMotorAction) -> dict[str, Any]:
         """Convert ParkinsonsMotorAction to JSON payload for the step message."""
         return {
             "motor_command":   action.motor_command,
@@ -45,7 +45,7 @@ class ParkinsonsMotorEnv(
             "task_id":         action.task_id,
         }
 
-    def _parse_result(self, payload: Dict[str, Any]) -> StepResult[ParkinsonsMotorObservation]:
+    def _parse_result(self, payload: dict[str, Any]) -> StepResult[ParkinsonsMotorObservation]:
         """Parse the server response into a typed StepResult."""
         obs_data = payload.get("observation", {})
 
@@ -103,7 +103,7 @@ class ParkinsonsMotorEnv(
             done=payload.get("done", False),
         )
 
-    def _parse_state(self, payload: Dict[str, Any]) -> State:
+    def _parse_state(self, payload: dict[str, Any]) -> State:
         """Parse the server response into a State object."""
         return State(
             episode_id=payload.get("episode_id"),

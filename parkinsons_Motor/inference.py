@@ -38,7 +38,6 @@ import sys
 import textwrap
 import time
 from pathlib import Path
-from typing import List, Optional
 
 from openai import OpenAI
 
@@ -124,7 +123,7 @@ def _env_int(name: str, default: int) -> int:
 LLM_PROVIDER, API_KEY, API_BASE_URL, MODEL_NAME = _resolve_llm_config()
 
 DEFAULT_TASKS = ["easy", "medium", "hard"]
-TASKS: List[str] = [
+TASKS: list[str] = [
     t.strip()
     for t in os.getenv("INFERENCE_TASKS", ",".join(DEFAULT_TASKS)).split(",")
     if t.strip()
@@ -216,7 +215,7 @@ def _build_user_prompt(step: int, obs: dict, task_id: str, history: list[str]) -
 
 # ── LLM call ──────────────────────────────────────────────────────────────────
 
-def _parse_action(text: str) -> Optional[dict]:
+def _parse_action(text: str) -> dict | None:
     text = text.strip()
     start, end = text.find("{"), text.rfind("}") + 1
     if start == -1 or end == 0:
@@ -227,7 +226,7 @@ def _parse_action(text: str) -> Optional[dict]:
         return None
 
 
-def _action_from_dict(d: Optional[dict], target_output: float = 0.0) -> ParkinsonsMotorAction:
+def _action_from_dict(d: dict | None, target_output: float = 0.0) -> ParkinsonsMotorAction:
     if not d:
         return ParkinsonsMotorAction(
             motor_command=float(max(-1.0, min(1.0, target_output))),
@@ -270,12 +269,12 @@ def log_start(task: str, env_url: str, model: str) -> None:
     print(f"[START] task={task} env={env_url} model={model}", flush=True)
 
 
-def log_step(step: int, action: str, reward: float, done: bool, error: Optional[str]) -> None:
+def log_step(step: int, action: str, reward: float, done: bool, error: str | None) -> None:
     err = error or "null"
     print(f"[STEP] step={step} action={action} reward={reward:.4f} done={str(done).lower()} error={err}", flush=True)
 
 
-def log_end(success: bool, steps: int, score: float, rewards: List[float]) -> None:
+def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> None:
     rewards_str = ",".join(f"{r:.4f}" for r in rewards)
     print(f"[END] success={str(success).lower()} steps={steps} score={score:.4f} rewards=[{rewards_str}]", flush=True)
 
@@ -287,12 +286,12 @@ async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tup
     threshold = _THRESHOLDS[task_id]
     log_start(task=task_id, env_url=ENV_URL, model=MODEL_NAME)
 
-    rewards:      List[float] = []
-    history:      List[str]   = []
+    rewards:      list[float] = []
+    history:      list[str]   = []
     steps_taken   = 0
     score         = 0.0
     success       = False
-    final_error:  Optional[str] = None
+    final_error:  str | None = None
 
     try:
         result  = await env.reset(task_id=task_id)
@@ -319,7 +318,7 @@ async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tup
                 obs_dict = obs.model_dump() if hasattr(obs, "model_dump") else obs.__dict__
                 reward   = float(result.reward or 0.0)
                 done     = result.done
-                error_for_step: Optional[str] = None
+                error_for_step: str | None = None
             except Exception as exc:
                 reward         = 0.0
                 done           = True

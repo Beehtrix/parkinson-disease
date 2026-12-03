@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -24,7 +24,7 @@ HARD_WEIGHTS = {
 }
 
 
-def grade_hard(task: DBSTask, trajectory: List[Dict[str, Any]]) -> Dict[str, float]:
+def grade_hard(task: DBSTask, trajectory: list[dict[str, Any]]) -> dict[str, float]:
     """Grade the long-horizon full-session task."""
     details = compute_component_details(task, trajectory)
     raw_overall = weighted_overall(details, HARD_WEIGHTS)

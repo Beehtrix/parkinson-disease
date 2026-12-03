@@ -32,7 +32,7 @@ import sys
 import textwrap
 import traceback
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 # Make ``parkinsons_Motor`` importable when this script is run from anywhere.
 # The repo root is the parent of the ``scripts/`` folder this file lives in.
@@ -63,7 +63,7 @@ class StubTokenizer:
 
     def apply_chat_template(
         self,
-        messages: List[dict],
+        messages: list[dict],
         tokenize: bool = False,
         add_generation_prompt: bool = True,
         enable_thinking: bool = False,
@@ -107,7 +107,7 @@ def _test_local_env_factory() -> None:
     _ok("LocalEnvFactory round-trips through pickle")
 
 
-def _test_collect_prompt_dataset() -> List[dict]:
+def _test_collect_prompt_dataset() -> list[dict]:
     print("== collect_prompt_dataset ==")
     from parkinsons_Motor.training.replay_grpo import (
         LocalEnvFactory,
@@ -155,7 +155,7 @@ def _test_collect_prompt_dataset() -> List[dict]:
     return rows
 
 
-def _test_replay_reward_fn(rows: List[dict]) -> None:
+def _test_replay_reward_fn(rows: list[dict]) -> None:
     print("== make_replay_reward_fn ==")
     from parkinsons_Motor.training.replay_grpo import (
         LocalEnvFactory,

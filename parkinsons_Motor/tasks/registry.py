@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Dict
-
 from .base import DBSTask
 from .easy import TASK_EASY
 from .exercise_bout import TASK_EXERCISE_BOUT
@@ -18,7 +16,7 @@ from .scenarios import (
 )
 from .surgical_followup import TASK_SURGICAL_FOLLOWUP
 
-TASK_REGISTRY: Dict[str, DBSTask] = {
+TASK_REGISTRY: dict[str, DBSTask] = {
     # Public tasks + legacy aliases.
     "easy": TASK_EASY,
     "beta_suppression": TASK_EASY,

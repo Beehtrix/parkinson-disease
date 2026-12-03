@@ -28,7 +28,8 @@ from __future__ import annotations
 
 import logging
 import statistics
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 logger = logging.getLogger("parkinsons_Motor.training.llm_eval")
 
@@ -37,7 +38,7 @@ logger = logging.getLogger("parkinsons_Motor.training.llm_eval")
 # 1. Tiny parsing / warm-up helpers used by the eval functions below
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _amp_from_history(line: str) -> Optional[float]:
+def _amp_from_history(line: str) -> float | None:
     """Recover the DBS amplitude from a ``Trajectory.history`` line.
 
     History lines have the shape ``"step=3 amp=1.42 => beta=0.31 ..."`` -
@@ -91,7 +92,7 @@ def eval_with_adapter_disabled(
     tasks: Sequence[str],
     seeds: Sequence[int],
     **kwargs: Any,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Evaluate the **base** model (LoRA disabled) on the same tasks/seeds.
 
     This is what makes the "before vs after" comparison meaningful: same
@@ -128,7 +129,7 @@ def sanity_check_rollout(
     warm_up: bool = True,
     retry_on_env_error: bool = True,
     enable_thinking: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Run ONE short rollout and verify the LLM→env loop is healthy.
 
     Use this BEFORE training to catch the five most common failure modes:
@@ -264,7 +265,7 @@ def sanity_check_rollout(
         print(f"  first step trace        : {traj.history[0]}")
         print(f"  last  step trace        : {traj.history[-1]}")
 
-    failures: List[str] = []
+    failures: list[str] = []
     if traj.env_error:
         failures.append(f"env raised: {traj.env_error}")
     if n_steps == 0:
@@ -316,7 +317,7 @@ def evaluate_model_on_task(
     max_new_tokens: int = 256,
     max_prompt_length: int = 1024,
     enable_thinking: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Run multiple seeds against one task and return aggregated stats.
 
     ``enable_thinking`` defaults to ``False`` (matches training conditions).
@@ -327,10 +328,10 @@ def evaluate_model_on_task(
     """
     from parkinsons_Motor.train import rollout_episode
 
-    scores: List[float] = []
+    scores: list[float] = []
     successes = 0
-    mean_amps: List[float] = []
-    raw: List[Dict[str, Any]] = []
+    mean_amps: list[float] = []
+    raw: list[dict[str, Any]] = []
     for s in seeds:
         traj = rollout_episode(
             model, tokenizer, env_url,
@@ -367,15 +368,15 @@ def evaluate_model_suite(
     tasks: Sequence[str],
     seeds: Sequence[int],
     *,
-    max_turns_per_task: Optional[Mapping[str, int]] = None,
+    max_turns_per_task: Mapping[str, int] | None = None,
     temperature: float = 0.0,
     max_new_tokens: int = 256,
     max_prompt_length: int = 1024,
     enable_thinking: bool = False,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Evaluate one model on a set of (task, seed) pairs and return per-task results."""
     max_turns_per_task = max_turns_per_task or {}
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for task_id in tasks:
         result = evaluate_model_on_task(
             model, tokenizer, env_url, task_id, seeds,

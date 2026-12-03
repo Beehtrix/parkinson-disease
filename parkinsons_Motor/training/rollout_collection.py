@@ -30,8 +30,9 @@ import asyncio
 import logging
 import random
 import uuid
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, Optional, Sequence
+from typing import Any
 
 from .evaluation import EvaluationSuite
 from .trajectory import DBSTrajectory, DBSTrajectoryDataset
@@ -42,7 +43,7 @@ logger = logging.getLogger(__name__)
 # ─── Policies ────────────────────────────────────────────────────────────
 
 
-def _clinical_default_action() -> Dict[str, float]:
+def _clinical_default_action() -> dict[str, float]:
     """Always-on continuous-DBS clinical default - ~midpoint of the safe window."""
     return {
         "dbs_amplitude":   1.5,
@@ -52,7 +53,7 @@ def _clinical_default_action() -> Dict[str, float]:
     }
 
 
-def _heuristic_action(obs: Dict[str, Any], task_id: str, last_amp: Optional[float]) -> Dict[str, float]:
+def _heuristic_action(obs: dict[str, Any], task_id: str, last_amp: float | None) -> dict[str, float]:
     """Lazy-import the heuristic from parkinsons_Motor.train so we share its rules."""
     from parkinsons_Motor.train import heuristic_action as _heur
     a = _heur(obs, task_id=task_id, last_amp=last_amp)
@@ -70,10 +71,10 @@ def _heuristic_action(obs: Dict[str, Any], task_id: str, last_amp: Optional[floa
 async def _run_one_episode(
     env_url: str,
     task_id: str,
-    seed: Optional[int],
+    seed: int | None,
     *,
     policy: str,
-    max_steps: Optional[int],
+    max_steps: int | None,
     episode_id: str,
 ) -> DBSTrajectory:
     from parkinsons_Motor.client.parkinsons_motor_environment import ParkinsonsMotorAction
@@ -89,9 +90,9 @@ async def _run_one_episode(
 
     env = ParkinsonsMotorEnv(base_url=env_url)
     await env.__aenter__()
-    last_amp: Optional[float] = None
+    last_amp: float | None = None
     try:
-        reset_kwargs: Dict[str, Any] = {"task_id": task_id}
+        reset_kwargs: dict[str, Any] = {"task_id": task_id}
         if seed is not None:
             reset_kwargs["seed"] = seed
         result = await env.reset(**reset_kwargs)
@@ -147,9 +148,9 @@ def collect_trajectories(
     episodes: int = 12,
     policy: str = "heuristic",
     tasks: Sequence[str] = ("easy", "medium", "hard"),
-    seeds: Optional[Sequence[int]] = None,
-    max_steps_per_task: Optional[Dict[str, int]] = None,
-    output_dir: Optional[Path] = None,
+    seeds: Sequence[int] | None = None,
+    max_steps_per_task: dict[str, int] | None = None,
+    output_dir: Path | None = None,
 ) -> DBSTrajectoryDataset:
     """Run heuristic/constant rollouts and persist them to disk.
 

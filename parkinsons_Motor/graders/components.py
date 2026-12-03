@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -10,7 +10,7 @@ except ImportError:
     from tasks import DBSTask
 
 
-def mean(values: List[float]) -> float:
+def mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
@@ -18,7 +18,7 @@ def clamp(v: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, v))
 
 
-def weighted_mean(values: List[float]) -> float:
+def weighted_mean(values: list[float]) -> float:
     if not values:
         return 0.0
     n = len(values)
@@ -31,26 +31,26 @@ def weighted_mean(values: List[float]) -> float:
     return total / weight_total if weight_total else 0.0
 
 
-def force_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def force_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     values = [clamp(step.get("force_preserved", 0.0)) for step in trajectory]
     return clamp(weighted_mean(values) / max(task.target_force_preserved, 1e-6))
 
 
-def beta_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def beta_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     values = [clamp(step.get("beta_arv", 1.0)) for step in trajectory]
     mean_beta = weighted_mean([1.0 - value for value in values])
     threshold_fraction = sum(1 for value in values if value <= task.target_beta_arv) / max(len(values), 1)
     return clamp(0.55 * mean_beta + 0.45 * threshold_fraction)
 
 
-def tremor_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def tremor_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     values = [clamp(step.get("tremor_arv", 1.0)) for step in trajectory]
     mean_tremor = weighted_mean([1.0 - value for value in values])
     threshold_fraction = sum(1 for value in values if value <= task.target_tremor_arv) / max(len(values), 1)
     return clamp(0.60 * mean_tremor + 0.40 * threshold_fraction)
 
 
-def tracking_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def tracking_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     if not trajectory:
         return 0.0
     errors = [clamp(step.get("task_error", 2.0), 0.0, 2.0) for step in trajectory]
@@ -62,7 +62,7 @@ def tracking_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
     return clamp(0.45 * mean_error + 0.55 * mean_accuracy)
 
 
-def safety_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def safety_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     if not trajectory:
         return 0.0
     values = [clamp(step.get("side_effect_load", 0.0)) for step in trajectory]
@@ -77,14 +77,14 @@ def safety_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
     return clamp(1.0 - (0.45 * overload_penalty + 0.35 * peak_penalty + 0.20 * constraint_penalty) * 1.8)
 
 
-def smoothness_score(trajectory: List[Dict[str, Any]]) -> float:
+def smoothness_score(trajectory: list[dict[str, Any]]) -> float:
     if not trajectory:
         return 0.0
     costs = [clamp(step.get("smoothness_cost", 0.0)) for step in trajectory]
     return clamp(1.0 - mean(costs))
 
 
-def efficiency_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def efficiency_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     if not trajectory:
         return 0.0
     mean_amp = mean(
@@ -98,19 +98,19 @@ def efficiency_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
     return clamp(0.65 * amp_eff + 0.35 * pw_eff)
 
 
-def mean_amplitude(trajectory: List[Dict[str, Any]]) -> float:
+def mean_amplitude(trajectory: list[dict[str, Any]]) -> float:
     if not trajectory:
         return 0.0
     return mean([clamp(step.get("dbs_amplitude_ma", 0.0), 0.0, 5.0) for step in trajectory])
 
 
-def mean_constraint_violation(trajectory: List[Dict[str, Any]]) -> float:
+def mean_constraint_violation(trajectory: list[dict[str, Any]]) -> float:
     if not trajectory:
         return 0.0
     return mean([clamp(step.get("constraint_violation", 0.0)) for step in trajectory])
 
 
-def terminal_stability_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def terminal_stability_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     if not trajectory:
         return 0.0
     tail = trajectory[max(0, len(trajectory) - 5):]
@@ -123,7 +123,7 @@ def terminal_stability_score(trajectory: List[Dict[str, Any]], task: DBSTask) ->
     return clamp(0.45 * force_ok + 0.30 * tremor_ok + 0.25 * error_ok)
 
 
-def recovery_score(trajectory: List[Dict[str, Any]], task: DBSTask) -> float:
+def recovery_score(trajectory: list[dict[str, Any]], task: DBSTask) -> float:
     if not trajectory:
         return 0.0
     head = trajectory[: min(6, len(trajectory))]

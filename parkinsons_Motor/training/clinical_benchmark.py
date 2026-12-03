@@ -35,7 +35,6 @@ the reviewer can audit.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional
 
 from .evaluation import MetricResult, _mean
 from .trajectory import DBSTrajectoryDataset
@@ -53,7 +52,7 @@ class LiteratureTarget:
 
 # ─── Reference targets from the literature ───────────────────────────────
 
-CLINICAL_TARGETS: List[LiteratureTarget] = [
+CLINICAL_TARGETS: list[LiteratureTarget] = [
     LiteratureTarget(
         name="energy_reduction_vs_cdbs",
         value=0.50,
@@ -102,7 +101,7 @@ def _energy_proxy(dataset: DBSTrajectoryDataset) -> float:
     (V**2 * t) / R but voltage and impedance are not exposed by the env, so
     we use the product as a transparent stand-in.
     """
-    products: List[float] = []
+    products: list[float] = []
     for t in dataset.trajectories:
         for s in t.steps:
             a = float(s.action.get("dbs_amplitude", 0.0))
@@ -126,7 +125,7 @@ def _stim_on_fraction(dataset: DBSTrajectoryDataset, on_thresh_mA: float = 0.5) 
 
 
 def _median_amplitude(dataset: DBSTrajectoryDataset) -> float:
-    amps: List[float] = []
+    amps: list[float] = []
     for t in dataset.trajectories:
         amps.extend(t.amplitudes())
     if not amps:
@@ -137,7 +136,7 @@ def _median_amplitude(dataset: DBSTrajectoryDataset) -> float:
 
 
 def _mean_frequency(dataset: DBSTrajectoryDataset) -> float:
-    fs: List[float] = []
+    fs: list[float] = []
     for t in dataset.trajectories:
         for s in t.steps:
             fs.append(float(s.action.get("dbs_frequency", 0.0)))
@@ -145,7 +144,7 @@ def _mean_frequency(dataset: DBSTrajectoryDataset) -> float:
 
 
 def _mean_pulse_width(dataset: DBSTrajectoryDataset) -> float:
-    ps: List[float] = []
+    ps: list[float] = []
     for t in dataset.trajectories:
         for s in t.steps:
             ps.append(float(s.action.get("dbs_pulse_width", 0.0)))
@@ -157,15 +156,15 @@ def _mean_pulse_width(dataset: DBSTrajectoryDataset) -> float:
 
 def compare_to_literature(
     dataset: DBSTrajectoryDataset,
-    baseline: Optional[DBSTrajectoryDataset] = None,
-) -> List[MetricResult]:
+    baseline: DBSTrajectoryDataset | None = None,
+) -> list[MetricResult]:
     """Compare the dataset against :data:`CLINICAL_TARGETS` from the literature.
 
     When ``baseline`` is provided, computes the reductions relative to a
     cDBS-style always-on baseline (the "before fine-tuning" model would do
     this in practice - it stimulates more bluntly).
     """
-    out: List[MetricResult] = []
+    out: list[MetricResult] = []
 
     # ── 1. amplitude-window match (Bronte-Stewart 2020) ─────────────────
     median_amp = _median_amplitude(dataset)

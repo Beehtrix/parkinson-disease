@@ -22,8 +22,9 @@ over a heterogeneous set of metrics without unpacking dataclasses.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 from .trajectory import DBSTrajectory, DBSTrajectoryDataset
 
@@ -35,9 +36,9 @@ class MetricResult:
     name: str
     value: float
     unit: str = ""              # e.g. "mA", "%", "ratio"
-    details: Dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "value": float(self.value),
@@ -83,7 +84,7 @@ class EvaluationSuite:
     # ── 1. online RL metrics ───────────────────────────────────────────
 
     @staticmethod
-    def online_metrics(trajectories: Sequence[DBSTrajectory]) -> List[MetricResult]:
+    def online_metrics(trajectories: Sequence[DBSTrajectory]) -> list[MetricResult]:
         """One row per training rollout - what the GRPO trainer should converge on."""
         if not trajectories:
             return []
@@ -107,7 +108,7 @@ class EvaluationSuite:
     # ── 2. offline benchmark metrics ────────────────────────────────────
 
     @staticmethod
-    def benchmark_metrics(dataset: DBSTrajectoryDataset) -> List[MetricResult]:
+    def benchmark_metrics(dataset: DBSTrajectoryDataset) -> list[MetricResult]:
         """Static metrics on a held-out dataset - what the README reports."""
         if len(dataset) == 0:
             return []
@@ -152,8 +153,8 @@ class EvaluationSuite:
     @staticmethod
     def clinical_metrics(
         dataset: DBSTrajectoryDataset,
-        baseline: Optional[DBSTrajectoryDataset] = None,
-    ) -> List[MetricResult]:
+        baseline: DBSTrajectoryDataset | None = None,
+    ) -> list[MetricResult]:
         """Compare suppression vs published adaptive-DBS literature.
 
         Imports lazily so :mod:`evaluation` stays usable when the optional
@@ -167,8 +168,8 @@ class EvaluationSuite:
     @staticmethod
     def simulator_fidelity(
         simulated: DBSTrajectoryDataset,
-        real: Optional[DBSTrajectoryDataset] = None,
-    ) -> List[MetricResult]:
+        real: DBSTrajectoryDataset | None = None,
+    ) -> list[MetricResult]:
         if real is None or len(real) == 0:
             return [MetricResult("fidelity", 0.0, details={"note": "no real data"})]
         sim = [t.grader_score for t in simulated.trajectories]
@@ -187,11 +188,11 @@ class EvaluationSuite:
         cls,
         dataset: DBSTrajectoryDataset,
         *,
-        baseline: Optional[DBSTrajectoryDataset] = None,
+        baseline: DBSTrajectoryDataset | None = None,
         include_clinical: bool = True,
-    ) -> Dict[str, List[MetricResult]]:
+    ) -> dict[str, list[MetricResult]]:
         """Run every metric family and return them grouped - the README dump."""
-        report: Dict[str, List[MetricResult]] = {
+        report: dict[str, list[MetricResult]] = {
             "online":    cls.online_metrics(list(dataset)),
             "benchmark": cls.benchmark_metrics(dataset),
         }
@@ -210,7 +211,7 @@ class EvaluationSuite:
     @staticmethod
     def _final_beta_suppression(ds: DBSTrajectoryDataset) -> float:
         """Average β-band ARV reduction from first 5 steps to last 5 steps."""
-        ratios: List[float] = []
+        ratios: list[float] = []
         for t in ds.trajectories:
             beta = t.beta_arvs()
             if len(beta) < 6:
@@ -223,7 +224,7 @@ class EvaluationSuite:
 
     @staticmethod
     def _final_tremor_suppression(ds: DBSTrajectoryDataset) -> float:
-        ratios: List[float] = []
+        ratios: list[float] = []
         for t in ds.trajectories:
             tr = t.tremor_arvs()
             if len(tr) < 6:
@@ -265,7 +266,7 @@ class EvaluationSuite:
     @staticmethod
     def _action_smoothness(ds: DBSTrajectoryDataset) -> float:
         """Mean |Δ amplitude| per step - lower is smoother (and clinically safer)."""
-        deltas: List[float] = []
+        deltas: list[float] = []
         for t in ds.trajectories:
             amps = t.amplitudes()
             for prev, cur in zip(amps[:-1], amps[1:]):

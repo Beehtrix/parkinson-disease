@@ -20,7 +20,7 @@ import asyncio
 import sys
 import time
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -52,7 +52,7 @@ class _FakeParkinsonsMotorEnv:
         self.base_url = base_url
         self._n = 0
 
-    async def __aenter__(self) -> "_FakeParkinsonsMotorEnv":
+    async def __aenter__(self) -> _FakeParkinsonsMotorEnv:
         return self
 
     async def __aexit__(self, *args: Any) -> None:
@@ -68,7 +68,7 @@ class _FakeParkinsonsMotorEnv:
         return _FakeStepResult(_fake_observation(done=done), reward=0.25 * self._n, done=done)
 
 
-def _slow_llm_generate(*_args: Any, **_kwargs: Any) -> tuple[str, List[int], List[int]]:
+def _slow_llm_generate(*_args: Any, **_kwargs: Any) -> tuple[str, list[int], list[int]]:
     """Blocking sync work (simulates ``model.generate``). Runs inside ``to_thread``."""
     time.sleep(1.2)
     text = (

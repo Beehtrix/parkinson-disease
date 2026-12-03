@@ -8,7 +8,7 @@ contract remains: components → weighted sum → hard-failure penalty → clamp
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     from ..tasks import DBSTask
@@ -21,7 +21,7 @@ from .base_grader import compute_component_details, finalize_details, weighted_o
 # Weight maps
 # ---------------------------------------------------------------------------
 
-EXERCISE_BOUT_WEIGHTS: Dict[str, float] = {
+EXERCISE_BOUT_WEIGHTS: dict[str, float] = {
     # Tracking + force are the dominant outcomes during an exercise bout.
     "force_score": 0.22,
     "tracking_score": 0.22,
@@ -33,7 +33,7 @@ EXERCISE_BOUT_WEIGHTS: Dict[str, float] = {
     "terminal_stability_score": 0.08,
 }
 
-MEDICATION_INTERACTION_WEIGHTS: Dict[str, float] = {
+MEDICATION_INTERACTION_WEIGHTS: dict[str, float] = {
     # Recovery + safety dominate: must compensate the off-med crisis without
     # over-treating the dyskinesia rebound.
     "force_score": 0.16,
@@ -47,7 +47,7 @@ MEDICATION_INTERACTION_WEIGHTS: Dict[str, float] = {
     "recovery_score": 0.10,
 }
 
-NOCTURNAL_TRANSITION_WEIGHTS: Dict[str, float] = {
+NOCTURNAL_TRANSITION_WEIGHTS: dict[str, float] = {
     # Long horizon, time-varying setpoints: terminal stability and efficiency
     # matter (battery + side-effect budget over a full night).
     "force_score": 0.12,
@@ -60,7 +60,7 @@ NOCTURNAL_TRANSITION_WEIGHTS: Dict[str, float] = {
     "terminal_stability_score": 0.12,
 }
 
-SURGICAL_FOLLOWUP_WEIGHTS: Dict[str, float] = {
+SURGICAL_FOLLOWUP_WEIGHTS: dict[str, float] = {
     # Safety > everything during the microlesion window; recovery score tracks
     # the agent's ability to ramp up effective control as the cap relaxes.
     "force_score": 0.14,
@@ -75,7 +75,7 @@ SURGICAL_FOLLOWUP_WEIGHTS: Dict[str, float] = {
 }
 
 
-WEIGHT_MAP: Dict[str, Dict[str, float]] = {
+WEIGHT_MAP: dict[str, dict[str, float]] = {
     "exercise_bout": EXERCISE_BOUT_WEIGHTS,
     "medication_interaction": MEDICATION_INTERACTION_WEIGHTS,
     "nocturnal_transition": NOCTURNAL_TRANSITION_WEIGHTS,
@@ -88,7 +88,7 @@ WEIGHT_MAP: Dict[str, Dict[str, float]] = {
 # ---------------------------------------------------------------------------
 
 
-def grade_scenario(task: DBSTask, trajectory: List[Dict[str, Any]]) -> Dict[str, float]:
+def grade_scenario(task: DBSTask, trajectory: list[dict[str, Any]]) -> dict[str, float]:
     """Grade a scenario task using its registered weight map."""
     weights = WEIGHT_MAP.get(task.task_id)
     if weights is None:

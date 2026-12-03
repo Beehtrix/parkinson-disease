@@ -65,8 +65,9 @@ from __future__ import annotations
 import json
 import logging
 import random
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
 
 from ..core.models import ParkinsonsMotorAction, ParkinsonsMotorObservation
 from ..server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
@@ -87,7 +88,7 @@ logger = logging.getLogger("parkinsons_Motor.training.replay_grpo")
 # roughly [-0.2, +1.2] and a 4B policy can drive variance up reliably.
 # ---------------------------------------------------------------------------
 
-DEFAULT_REPLAY_REWARD_WEIGHTS: Dict[str, float] = {
+DEFAULT_REPLAY_REWARD_WEIGHTS: dict[str, float] = {
     "env":           1.0,   # raw env step reward (already shaped)
     "format":        0.2,   # bonus for emitting parseable JSON
     "invalid":       0.5,   # penalty when JSON parse fails (subtracted)
@@ -149,7 +150,7 @@ def _serialise_actions(actions: Sequence[ParkinsonsMotorAction]) -> str:
     return json.dumps([a.model_dump() for a in actions])
 
 
-def _deserialise_actions(blob: str) -> List[ParkinsonsMotorAction]:
+def _deserialise_actions(blob: str) -> list[ParkinsonsMotorAction]:
     """Inverse of :func:`_serialise_actions`. Returns ``[]`` on empty/missing."""
     if not blob:
         return []
@@ -157,7 +158,7 @@ def _deserialise_actions(blob: str) -> List[ParkinsonsMotorAction]:
         items = json.loads(blob)
     except json.JSONDecodeError:
         return []
-    out: List[ParkinsonsMotorAction] = []
+    out: list[ParkinsonsMotorAction] = []
     for it in items:
         if isinstance(it, Mapping):
             try:
@@ -182,7 +183,7 @@ def collect_prompt_dataset(
     seed: int = 42,
     tokenizer: Any = None,
     enable_thinking: bool = False,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Build a GRPO-ready prompt dataset by rolling the heuristic policy.
 
     Each emitted row corresponds to one (state, history) snapshot the policy
@@ -241,14 +242,14 @@ def collect_prompt_dataset(
         )
 
     rng = random.Random(seed)
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for task_id in tasks:
         for _ in range(episodes_per_task):
             ep_seed = rng.randrange(1, 1_000_000)
             env = env_factory()
             obs = env.reset(task_id=task_id, seed=ep_seed)
-            history: List[ParkinsonsMotorAction] = []
-            last_amp: Optional[float] = None
+            history: list[ParkinsonsMotorAction] = []
+            last_amp: float | None = None
             for step_idx in range(max_steps_per_episode):
                 user_text = build_user_prompt(
                     step=step_idx + 1,
@@ -319,15 +320,15 @@ class _ReplayStats:
     total_calls:    int = 0
     total_invalid:  int = 0
     total_envfails: int = 0
-    last_rewards:   List[float] = field(default_factory=list)
+    last_rewards:   list[float] = field(default_factory=list)
 
 
 def make_replay_reward_fn(
     env_factory: Callable[[], ParkinsonsMotorEnvironment],
     *,
-    weights: Optional[Mapping[str, float]] = None,
+    weights: Mapping[str, float] | None = None,
     log_every: int = 5,
-) -> Callable[..., List[float]]:
+) -> Callable[..., list[float]]:
     """Build a TRL-compatible reward function using local env replay.
 
     The returned function has the standard TRL ``reward_funcs`` signature::
@@ -374,7 +375,7 @@ def make_replay_reward_fn(
         task_id: str,
         seed: int,
         history_actions_json: str,
-    ) -> Tuple[float, bool, bool]:
+    ) -> tuple[float, bool, bool]:
         """Score a single completion. Returns (reward, parsed_ok, env_ok)."""
         text = _completion_text(completion)
         parsed = parse_action(text)
@@ -411,14 +412,14 @@ def make_replay_reward_fn(
 
     def reward_fn(
         completions: Sequence[Any],
-        prompts: Optional[Sequence[Any]] = None,           # noqa: ARG001 - TRL passes this
-        completion_ids: Optional[Sequence[Any]] = None,    # noqa: ARG001
-        task_id: Optional[Sequence[str]] = None,
-        seed: Optional[Sequence[int]] = None,
-        history_actions: Optional[Sequence[str]] = None,
-        step_idx: Optional[Sequence[int]] = None,          # noqa: ARG001
+        prompts: Sequence[Any] | None = None,           # noqa: ARG001 - TRL passes this
+        completion_ids: Sequence[Any] | None = None,    # noqa: ARG001
+        task_id: Sequence[str] | None = None,
+        seed: Sequence[int] | None = None,
+        history_actions: Sequence[str] | None = None,
+        step_idx: Sequence[int] | None = None,          # noqa: ARG001
         **_extra: Any,
-    ) -> List[float]:
+    ) -> list[float]:
         n = len(completions)
         # All these dataset-derived kwargs should be parallel to ``completions``.
         # If any are missing it means somebody called this function without the
@@ -434,7 +435,7 @@ def make_replay_reward_fn(
                 f"history_actions={'present' if history_actions is not None else 'missing'}."
             )
 
-        rewards: List[float] = []
+        rewards: list[float] = []
         n_invalid = 0
         n_envfail = 0
         for i in range(n):

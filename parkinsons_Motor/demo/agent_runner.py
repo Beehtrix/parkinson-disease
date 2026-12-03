@@ -10,8 +10,8 @@ import asyncio
 import json
 import os
 import textwrap
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import AsyncIterator, Optional
 
 from openai import OpenAI
 
@@ -77,7 +77,7 @@ class DemoConfig:
     task_id: str
     agent_type: str = "auto"
     step_delay_ms: int = 450
-    max_steps: Optional[int] = None
+    max_steps: int | None = None
 
 
 def _load_dotenv() -> None:
@@ -85,7 +85,7 @@ def _load_dotenv() -> None:
     env_path = os.path.join(root, ".env")
     if not os.path.exists(env_path):
         return
-    with open(env_path, "r", encoding="utf-8") as handle:
+    with open(env_path, encoding="utf-8") as handle:
         for raw in handle:
             line = raw.strip()
             if not line or line.startswith("#") or "=" not in line:
@@ -94,7 +94,7 @@ def _load_dotenv() -> None:
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-def _resolve_llm_client(agent_type: str) -> tuple[Optional[OpenAI], str, str]:
+def _resolve_llm_client(agent_type: str) -> tuple[OpenAI | None, str, str]:
     if agent_type == "heuristic":
         return None, "heuristic", "Local heuristic controller"
 
@@ -152,7 +152,7 @@ def _build_prompt(step: int, task_id: str, obs: dict, history: list[str]) -> str
     ).strip()
 
 
-def _parse_json_action(text: str) -> Optional[dict]:
+def _parse_json_action(text: str) -> dict | None:
     start = text.find("{")
     end = text.rfind("}") + 1
     if start == -1 or end <= start:
@@ -219,7 +219,7 @@ def _heuristic_action(obs: dict, task_id: str) -> ParkinsonsMotorAction:
 
 
 async def _llm_action(
-    client: Optional[OpenAI],
+    client: OpenAI | None,
     model: str,
     step: int,
     task_id: str,

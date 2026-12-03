@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from uuid import uuid4
 
 from openenv.core.env_server.interfaces import Environment
@@ -144,7 +144,7 @@ class ParkinsonsMotorEnvironment(Environment):
 
         self._local_step = 0
         self._target_output = 0.0
-        self._trajectory: List[Dict[str, Any]] = []
+        self._trajectory: list[dict[str, Any]] = []
 
         self._beta_state = 0.0
         self._tremor_state = 0.0
@@ -184,10 +184,10 @@ class ParkinsonsMotorEnvironment(Environment):
         # Stochastic events + time-varying schedules
         self._event_scheduler: EventScheduler = EventScheduler(None, 1, self._rng)
         self._last_event_effects: EventEffects = EventEffects()
-        self._active_event_ids: Tuple[str, ...] = ()
+        self._active_event_ids: tuple[str, ...] = ()
         # Cached on reset so /step responses can echo the schedule without
         # round-tripping the (stripped) metadata channel.
-        self._event_schedule_summary: List[Dict[str, Any]] = []
+        self._event_schedule_summary: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------
     # helpers
@@ -196,11 +196,11 @@ class ParkinsonsMotorEnvironment(Environment):
     def _abs_step(self) -> int:
         return self._task.start_step + self._local_step
 
-    def _brain_window(self, idx: Optional[int] = None):
+    def _brain_window(self, idx: int | None = None):
         step = self._abs_step() if idx is None else idx
         return get_window_idx(self._brain, step)
 
-    def _sample_profile(self, explicit_profile_id: Optional[str]) -> PatientProfile:
+    def _sample_profile(self, explicit_profile_id: str | None) -> PatientProfile:
         if explicit_profile_id:
             return get_profile(explicit_profile_id)
         options = list(self._task.patient_profile_ids)
@@ -272,7 +272,7 @@ class ParkinsonsMotorEnvironment(Environment):
         self,
         action: ParkinsonsMotorAction,
         amp_cap: float,
-    ) -> Tuple[float, float, float, float]:
+    ) -> tuple[float, float, float, float]:
         pw_cap = self._task.max_dbs_pulse_width
 
         amp = _clamp(action.dbs_amplitude, 0.0, amp_cap)
@@ -303,7 +303,7 @@ class ParkinsonsMotorEnvironment(Environment):
             return _clamp(value)
         return _clamp(value + self._rng.gauss(0.0, std))
 
-    def _resolve_amplitude_ceiling(self, override: Dict[str, float]) -> float:
+    def _resolve_amplitude_ceiling(self, override: dict[str, float]) -> float:
         """Effective per-step amplitude ceiling (mA), considering schedule overrides."""
         base = self._task.max_dbs_amplitude * self._profile.max_amp_scale
         absolute = override.get("amplitude_ceiling_abs_ma")
@@ -517,7 +517,7 @@ class ParkinsonsMotorEnvironment(Environment):
         sim_time_s: float,
         reward: float,
         done: bool,
-        grader_score: Optional[float],
+        grader_score: float | None,
         effective_motor: float,
         task_error: float,
         tracking_accuracy: float,
@@ -525,7 +525,7 @@ class ParkinsonsMotorEnvironment(Environment):
         pw: float,
         smoothness: float,
         violation: float,
-        metadata: Dict[str, Any],
+        metadata: dict[str, Any],
     ) -> ParkinsonsMotorObservation:
         beta_trend = _clamp(self._beta_state - self._prev_beta, -1.0, 1.0)
         tremor_trend = _clamp(self._tremor_state - self._prev_tremor, -1.0, 1.0)
@@ -589,9 +589,9 @@ class ParkinsonsMotorEnvironment(Environment):
 
     def reset(
         self,
-        task_id: Optional[str] = None,
-        seed: Optional[int] = None,
-        patient_profile_id: Optional[str] = None,
+        task_id: str | None = None,
+        seed: int | None = None,
+        patient_profile_id: str | None = None,
     ) -> ParkinsonsMotorObservation:
         """Reset the environment."""
         self._task = get_task(task_id)
@@ -743,8 +743,8 @@ class ParkinsonsMotorEnvironment(Environment):
         self._local_step += 1
         done = self._local_step >= self._task.n_steps
 
-        score_details: Optional[Dict[str, float]] = None
-        grader_score: Optional[float] = None
+        score_details: dict[str, float] | None = None
+        grader_score: float | None = None
         if done:
             score_details = compute_score_details(self._task, self._trajectory)
             grader_score = score_details["overall_score"]

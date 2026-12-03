@@ -8,8 +8,8 @@ Fleming-derived baseline trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, Iterable, List
 
 
 @dataclass(frozen=True)
@@ -106,7 +106,7 @@ PROFILE_REFRACTORY = PatientProfile(
 )
 
 
-PROFILE_REGISTRY: Dict[str, PatientProfile] = {
+PROFILE_REGISTRY: dict[str, PatientProfile] = {
     p.profile_id: p
     for p in (
         PROFILE_BALANCED,
@@ -127,6 +127,6 @@ def get_profile(profile_id: str) -> PatientProfile:
         ) from exc
 
 
-def get_profiles(profile_ids: Iterable[str]) -> List[PatientProfile]:
+def get_profiles(profile_ids: Iterable[str]) -> list[PatientProfile]:
     """Return a list of profiles preserving the provided order."""
     return [get_profile(pid) for pid in profile_ids]

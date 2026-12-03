@@ -31,7 +31,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import List, Optional, Tuple
 
 import numpy as np
 
@@ -85,7 +84,7 @@ class CalibratedBrainState:
     """Full calibration output - authoritative ground truth for the RL env."""
 
     # Ordered timeline of simulation states (by time)
-    timeline: List[WindowFeatures] = field(default_factory=list)
+    timeline: list[WindowFeatures] = field(default_factory=list)
 
     # ── normalization bounds (from simulation data) ────────────────────────────
     tremor_arv_max: float = 1.0       # max observed tremor ARV
@@ -114,7 +113,7 @@ class CalibratedBrainState:
 
 # ── CSV loaders ───────────────────────────────────────────────────────────────
 
-def _csv(name: str) -> Optional[np.ndarray]:
+def _csv(name: str) -> np.ndarray | None:
     """Load a single-column CSV. Memory-efficient to prevent OOM on HuggingFace."""
     p = _RESULTS / (name + ".csv")
     if not p.exists():
@@ -122,7 +121,7 @@ def _csv(name: str) -> Optional[np.ndarray]:
         return None
     try:
         print(f"[calibrator] Loading {p.name} ({p.stat().st_size / 1e6:.2f} MB)...", flush=True)
-        with open(p, 'r') as f:
+        with open(p) as f:
             return np.array([float(line) for line in f if line.strip()], dtype=np.float32)
     except Exception as e:
         print(f"[calibrator] Error loading {p.name}: {e}", flush=True)
@@ -136,7 +135,7 @@ def _csv_safe(name: str, fallback_len: int = 0) -> np.ndarray:
 
 # ── DBS lookup ────────────────────────────────────────────────────────────────
 
-def _load_dbs_lookup() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _load_dbs_lookup() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     amp_file = _PARK_SEN / "DBS_Amplitude_Interpolation_values.txt"
     pw_file = _PARK_SEN / "DBS_Pulse_Width_Interpolation_values.txt"
     ent_file = _PARK_SEN / "Collaterals_Entrained_values.txt"

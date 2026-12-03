@@ -23,8 +23,9 @@ import json
 import statistics
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 # ── path setup ─────────────────────────────────────────────────────────────────
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -158,7 +159,7 @@ def policy_adaptive(obs: ParkinsonsMotorObservation) -> ParkinsonsMotorAction:
     return _act(obs.target_output * cmd_gain, amp, pw)
 
 
-POLICIES: Dict[str, Callable] = {
+POLICIES: dict[str, Callable] = {
     "no_dbs":       policy_no_dbs,
     "const_low":    policy_const_low,
     "const_mid":    policy_const_mid,
@@ -180,16 +181,16 @@ def run_episode(
     task_id: str,
     seed: int,
     policy_fn: Callable,
-    patient_profile_id: Optional[str] = None,
+    patient_profile_id: str | None = None,
     verbose: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     env = ParkinsonsMotorEnvironment(seed=seed)
     obs = env.reset(task_id=task_id, seed=seed, patient_profile_id=patient_profile_id)
 
     profile_id = obs.metadata.get("patient_profile_id", "?")
     n_steps    = obs.metadata.get("episode_steps", 0)
     step = 0
-    rewards: List[float] = []
+    rewards: list[float] = []
 
     if verbose:
         print(
@@ -232,7 +233,7 @@ def run_episode(
     }
 
 
-def summarize(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
+def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
     scores = [r["score"] for r in runs]
     return {
         "mean":     statistics.mean(scores) if scores else 0.0,
@@ -252,9 +253,9 @@ def _bar(score: float, width: int = 20) -> str:
 
 
 def build_report(
-    results: Dict[str, Dict[str, Any]],
-    tasks: List[str],
-    seeds: List[int],
+    results: dict[str, dict[str, Any]],
+    tasks: list[str],
+    seeds: list[int],
     elapsed: float,
 ) -> str:
     lines = [
@@ -360,7 +361,7 @@ def main() -> None:
     print()
 
     t0 = time.time()
-    all_results: Dict[str, Dict[str, Any]] = {}
+    all_results: dict[str, dict[str, Any]] = {}
 
     for task_id in args.tasks:
         print("\n" + "-"*70)
@@ -370,7 +371,7 @@ def main() -> None:
 
         for pol_name in args.policies:
             policy_fn = POLICIES[pol_name]
-            runs: List[Dict[str, Any]] = []
+            runs: list[dict[str, Any]] = []
 
             for seed in args.seeds:
                 if args.verbose:

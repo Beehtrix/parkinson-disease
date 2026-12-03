@@ -18,7 +18,7 @@ Observation:
   - task/constraint diagnostics relevant to learning
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 from openenv.core.env_server.types import Action, Observation
 from pydantic import Field
@@ -263,7 +263,7 @@ class ParkinsonsMotorObservation(Observation):
 
     # Diagnostic surfaces (the OpenEnv envelope strips obs.metadata, so anything
     # we want clients to see at evaluation time has to be a typed field here).
-    grader_components: Dict[str, float] = Field(
+    grader_components: dict[str, float] = Field(
         default_factory=dict,
         description=(
             "Per-component grader scores (force, beta, tremor, tracking, safety, "
@@ -271,11 +271,11 @@ class ParkinsonsMotorObservation(Observation):
             "Empty until the episode ends and the deterministic grader runs."
         ),
     )
-    active_events: List[str] = Field(
+    active_events: list[str] = Field(
         default_factory=list,
         description="Event ids active on the current step (e.g. ['dyskinesia_spike']).",
     )
-    event_schedule_summary: List[Dict[str, Any]] = Field(
+    event_schedule_summary: list[dict[str, Any]] = Field(
         default_factory=list,
         description=(
             "Per-episode event firing plan, populated on reset. "
