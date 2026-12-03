@@ -1,0 +1,40 @@
+name: Research question or validity concern
+description: Question a modelling assumption, a reported result, or how something should be evaluated.
+labels: [research]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for scientific questions: whether the simulation, rewards or graders model
+        something correctly, whether a reported number holds up, or how an experiment should be run.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Modelling assumption (dynamics, calibration, events, patient profiles)
+        - Reward / grader design
+        - Reported result or figure
+        - Evaluation protocol / reproducibility
+        - Related work / citation
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What is being questioned?
+      description: Quote or link the code, doc section or result.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or reasoning
+      description: Papers, data, experiments or derivations that support the concern.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested resolution
+      description: An experiment, a correction, or a caveat to document.

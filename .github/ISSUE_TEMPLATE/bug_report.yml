@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in the environment, server, training or viewer doesn't work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. For security problems, please follow
+        [SECURITY.md](https://github.com/VirusHacks/parkinson-disease/blob/main/SECURITY.md) instead of opening a public issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Environment (reset/step, dynamics, events)
+        - Graders / rewards
+        - Tasks
+        - Server / client (OpenEnv API)
+        - Training / evaluation scripts
+        - 3D viewer
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Code or commands that trigger the bug. Include the task id and seed if it involves an episode.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / traceback
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "e.g. v0.1.0 or 1a2b3c4"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python version and OS
+      placeholder: "e.g. Python 3.11, Ubuntu 24.04"
