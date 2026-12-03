@@ -840,7 +840,7 @@ def make_rollout_func(
                     task_id, seed, traj.env_error, ENVIRONMENT_ERROR_PENALTY,
                 )
                 # Tokenize a 1-token "[FAIL]" so prompt/completion lists are non-empty.
-                fail_ids = tokenizer("[FAIL]", return_tensors="pt").input_ids[0]
+                fail_ids = trainer.processing_class("[FAIL]", return_tensors="pt").input_ids[0]
                 results["prompt_ids"].append(fail_ids.tolist())
                 results["completion_ids"].append(fail_ids.tolist())
                 results["logprobs"].append([0.0] * len(fail_ids))
