@@ -38,6 +38,13 @@ Check that everything works:
 cd parkinsons_Motor && uv run pytest     # runs every public task end to end
 ```
 
+Install the git hooks (ruff, YAML/TOML checks, large-file and secret scanning) so problems are
+caught before you commit:
+
+```bash
+uvx pre-commit install
+```
+
 Run the environment server (OpenEnv HTTP/WebSocket API on port 8000):
 
 ```bash
