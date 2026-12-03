@@ -1,0 +1,22 @@
+# Reviewers requested automatically for changes to each area.
+# Later rules take precedence. See https://docs.github.com/articles/about-code-owners
+
+# Default: maintainers
+*                                         @VirusHacks @Dash10107
+
+# Environment dynamics, calibration data, tasks and graders
+/parkinsons_Motor/fleming-model-based-brain/  @Dash10107
+/parkinsons_Motor/tasks/                  @Dash10107
+/parkinsons_Motor/graders/                @Dash10107
+/parkinsons_Motor/core/                   @Dash10107
+
+# Server, demo agent and 3D viewer
+/parkinsons_Motor/server/                 @wizardsWeb @Dash10107
+/parkinsons_Motor/demo/                   @wizardsWeb
+/parkinsons_Motor/static/                 @wizardsWeb
+
+# Licensing and policy files
+/LICENSE                                  @VirusHacks
+/THIRD_PARTY_NOTICES.md                   @VirusHacks
+/SECURITY.md                              @VirusHacks
+/CODE_OF_CONDUCT.md                       @VirusHacks
