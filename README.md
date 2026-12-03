@@ -339,7 +339,7 @@ An RL-trained LLM that passes this benchmark is a serious candidate for the clos
 | [STATE_ACTION_SPACE.md](./STATE_ACTION_SPACE.md) | All 30 observation fields, 4 action knobs, patient profiles |
 | [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md) | 25-source annotated bibliography |
 | [blog.md](./blog.md) | The human story - written for anyone, not just researchers |
-| [colab_train_motorassist.ipynb](./colab_train_motorassist.ipynb) | Runnable training notebook |
+| [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
 
 ---
 
