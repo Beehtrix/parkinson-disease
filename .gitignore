@@ -36,9 +36,22 @@ htmlcov/
 # Logs
 *.log
 
+# Experiment tracking and training artefacts
+wandb/
+checkpoints/
+*.ckpt
+*.safetensors
+unsloth_compiled_cache/
+
 # Node tooling (optional local installs)
 node_modules/
 npm-debug.log*
 
+# Secrets and local environment
 .env
+.env.*
+!.env.example
+
+# Local AI-assistant settings (machine-specific)
+.claude/settings.local.json
 
