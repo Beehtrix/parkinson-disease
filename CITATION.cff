@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use MotorAssistEnv in your research, please cite it using the metadata below, and cite the Fleming et al. (2023) model it is calibrated on."
+title: "MotorAssistEnv: an OpenEnv reinforcement-learning environment for adaptive closed-loop Deep Brain Stimulation"
+type: software
+authors:
+  - given-names: Daksh
+    family-names: Jain
+  - name: "The MotorAssistEnv contributors"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/VirusHacks/parkinson-disease"
+url: "https://huggingface.co/spaces/virustechhacks/parkinsons_Motor"
+abstract: >-
+  MotorAssistEnv is an OpenEnv-compatible reinforcement-learning environment in which an
+  agent acts as a closed-loop Deep Brain Stimulation (DBS) programmer for a simulated
+  Parkinson's disease patient. Every 20 ms step the agent observes beta-band and tremor
+  biomarkers and sets stimulation amplitude, pulse width and frequency, trading off symptom
+  suppression against side effects. Dynamics are calibrated to the motor network model of
+  Fleming, Senneff and Lowery (2023). The environment provides ten tasks, patient profiles,
+  stochastic clinical events and deterministic graders. It is a research simulator, not a
+  medical device.
+keywords:
+  - reinforcement learning
+  - deep brain stimulation
+  - Parkinson's disease
+  - closed-loop control
+  - OpenEnv
+  - large language models
+references:
+  - type: article
+    title: "Multivariable closed-loop control of deep brain stimulation for Parkinson's disease"
+    authors:
+      - given-names: John E.
+        family-names: Fleming
+      - given-names: Sageanne
+        family-names: Senneff
+      - given-names: Madeleine M.
+        family-names: Lowery
+    journal: "Journal of Neural Engineering"
+    volume: 20
+    issue: 5
+    start: "056029"
+    year: 2023
+    doi: "10.1088/1741-2552/acfbfa"
