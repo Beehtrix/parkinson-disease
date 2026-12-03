@@ -243,7 +243,7 @@ def collect_prompt_dataset(
     rng = random.Random(seed)
     rows: List[Dict[str, Any]] = []
     for task_id in tasks:
-        for ep in range(episodes_per_task):
+        for _ in range(episodes_per_task):
             ep_seed = rng.randrange(1, 1_000_000)
             env = env_factory()
             obs = env.reset(task_id=task_id, seed=ep_seed)

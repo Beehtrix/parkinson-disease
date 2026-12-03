@@ -72,7 +72,8 @@ def plot_training_dashboard(
     axes[0].plot(df["step"], df["reward_total"].rolling(5, min_periods=1).mean(),
                  label="5-ep mean", color="black")
     axes[0].set(title="Total reward", xlabel="episode", ylabel="reward")
-    axes[0].legend(); axes[0].grid(alpha=0.3)
+    axes[0].legend()
+    axes[0].grid(alpha=0.3)
 
     axes[1].plot(df["step"], df["grader_score"], marker="o", linewidth=1, color="tab:green")
     axes[1].plot(df["step"], df["grader_score"].rolling(5, min_periods=1).mean(), color="black")
@@ -81,7 +82,8 @@ def plot_training_dashboard(
             axes[1].axhline(thr, ls=":", alpha=0.6, label=f"{tid} threshold ({thr:.2f})")
     axes[1].set(title="Grader score (deterministic, [0,1])", xlabel="episode", ylabel="score")
     axes[1].set_ylim(-0.05, 1.05)
-    axes[1].legend(fontsize=8); axes[1].grid(alpha=0.3)
+    axes[1].legend(fontsize=8)
+    axes[1].grid(alpha=0.3)
 
     palette = ["tab:blue", "tab:orange", "tab:red", "tab:purple", "tab:brown", "tab:pink"]
     for i, task_id in enumerate(train_tasks):
@@ -92,7 +94,8 @@ def plot_training_dashboard(
                          marker="o", linewidth=1.4)
     axes[2].set(title="Grader by task (3-ep rolling)", xlabel="episode", ylabel="grader score")
     axes[2].set_ylim(-0.05, 1.05)
-    axes[2].legend(fontsize=8); axes[2].grid(alpha=0.3)
+    axes[2].legend(fontsize=8)
+    axes[2].grid(alpha=0.3)
 
     bar_x = df["step"]
     axes[3].bar(bar_x, df["reward_grader"],          label="grader",  alpha=0.85)
@@ -100,7 +103,8 @@ def plot_training_dashboard(
     axes[3].bar(bar_x, df["reward_format"],          label="format",  alpha=0.45)
     axes[3].bar(bar_x, df["reward_invalid_penalty"], label="invalid penalty", alpha=0.45)
     axes[3].set(title="Reward decomposition per episode", xlabel="episode", ylabel="component")
-    axes[3].legend(fontsize=8); axes[3].grid(alpha=0.3)
+    axes[3].legend(fontsize=8)
+    axes[3].grid(alpha=0.3)
 
     fig.suptitle(title, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
@@ -167,7 +171,8 @@ def plot_training_loss(
         else:
             ax.text(0.5, 0.5, f"no '{key}' values in log_history",
                     ha="center", va="center", color="grey", transform=ax.transAxes)
-            ax.set(title=title_); ax.set_axis_off()
+            ax.set(title=title_)
+            ax.set_axis_off()
 
     fig.suptitle(title, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
@@ -246,9 +251,11 @@ def plot_baseline_vs_trained(
         )
     ax1.set(xlabel="task", ylabel="grader score (deterministic, [0,1])",
             title="Mean grader score ± std (5 seeds per bar)")
-    ax1.set_xticks(x); ax1.set_xticklabels(tasks)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(tasks)
     ax1.set_ylim(-0.05, 1.1)
-    ax1.legend(loc="upper right"); ax1.grid(alpha=0.3, axis="y")
+    ax1.legend(loc="upper right")
+    ax1.grid(alpha=0.3, axis="y")
 
     ax2.bar(x - w / 2, [p * 100 for p in base_pass],    w,
             label="base",    color="tab:gray",  alpha=0.85)
@@ -256,9 +263,11 @@ def plot_baseline_vs_trained(
             label="trained", color="tab:green", alpha=0.85)
     ax2.set(xlabel="task", ylabel="pass rate (%)",
             title="Pass rate by task (success_threshold from TASKS.md)")
-    ax2.set_xticks(x); ax2.set_xticklabels(tasks)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(tasks)
     ax2.set_ylim(0, 105)
-    ax2.legend(loc="upper right"); ax2.grid(alpha=0.3, axis="y")
+    ax2.legend(loc="upper right")
+    ax2.grid(alpha=0.3, axis="y")
 
     fig.suptitle(title, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
@@ -359,7 +368,8 @@ def compare_trajectories(
         ax.set(xlabel="step (20 ms each)", ylabel=ylabel, title=ylabel.split(" (")[0])
         if ylim:
             ax.set_ylim(*ylim)
-        ax.legend(fontsize=8); ax.grid(alpha=0.3)
+        ax.legend(fontsize=8)
+        ax.grid(alpha=0.3)
 
     task_id = base.get("task_id") or tr.get("task_id") or "?"
     seed    = base.get("seed") if base.get("seed") is not None else tr.get("seed")
