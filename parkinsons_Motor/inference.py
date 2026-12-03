@@ -380,7 +380,7 @@ async def run_task(env: ParkinsonsMotorEnv, client: OpenAI, task_id: str) -> tup
             )
 
             if not done and REQUEST_SLEEP_SECONDS > 0:
-                time.sleep(REQUEST_SLEEP_SECONDS)
+                await asyncio.sleep(REQUEST_SLEEP_SECONDS)
 
             if done:
                 grader_score = obs_dict.get("grader_score", -1.0)
@@ -422,7 +422,7 @@ async def main() -> None:
             all_scores[task_id] = score
             all_success[task_id] = success
             if idx < len(TASKS) - 1 and TASK_SLEEP_SECONDS > 0:
-                time.sleep(TASK_SLEEP_SECONDS)
+                await asyncio.sleep(TASK_SLEEP_SECONDS)
     finally:
         try:
             await env.close()
