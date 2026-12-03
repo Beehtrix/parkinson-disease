@@ -747,7 +747,7 @@ def _write_report(summary: Dict[str, Any]) -> None:
 
 async def main() -> None:
     print(f"\n{'='*60}", flush=True)
-    print(f"Parkinson's DBS Environment - LLM Baseline Run", flush=True)
+    print("Parkinson's DBS Environment - LLM Baseline Run", flush=True)
     print(f"Provider: {LLM_PROVIDER}", flush=True)
     print(f"Model  : {MODEL_NAME}", flush=True)
     print(f"Server : {LOCAL_SERVER_URL}", flush=True)

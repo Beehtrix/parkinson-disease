@@ -1,10 +1,13 @@
 """Scenario definitions for the benchmark task suite.
 
-Public tasks (easy/medium/hard) live in their own modules. This file collects:
+Public tasks (easy/medium/hard) live in their own modules. This file defines:
   * Friendly aliases for the public tasks (legacy IDs).
-  * Expert / extended tasks: fragile_patient, refractory_patient,
-    personalization_generalization, exercise_bout, medication_interaction,
-    nocturnal_transition, surgical_followup.
+  * Expert tasks: fragile_patient, refractory_patient and
+    personalization_generalization.
+
+The other expert tasks (exercise_bout, medication_interaction,
+nocturnal_transition, surgical_followup) live in their own modules; all tasks
+are collected in :mod:`.registry`.
 
 Each expert task is opt-in via its task_id and exercises a different real
 clinical scenario. They share the public action/observation spaces so any
@@ -13,12 +16,8 @@ agent that runs on the public tasks can be evaluated here directly.
 
 from .base import DBSTask
 from .easy import TASK_EASY
-from .exercise_bout import TASK_EXERCISE_BOUT
 from .hard import TASK_HARD
-from .medication_interaction import TASK_MEDICATION_INTERACTION
 from .medium import TASK_MEDIUM
-from .nocturnal_transition import TASK_NOCTURNAL_TRANSITION
-from .surgical_followup import TASK_SURGICAL_FOLLOWUP
 
 
 # Legacy aliases.

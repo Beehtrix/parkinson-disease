@@ -15,14 +15,12 @@ Usage:
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import numpy as np
 
 REPO_ROOT   = Path(__file__).resolve().parents[1]
@@ -500,7 +498,7 @@ def plot_score_distribution(data: list[dict]) -> None:
 # =============================================================================
 
 def main(use_mock: bool = False) -> None:
-    print(f"\nModel Benchmark Plotter")
+    print("\nModel Benchmark Plotter")
     print(f"  Summary JSON : {SUMMARY_JSON}")
     print(f"  Output dir   : {PLOTS_DIR}")
 

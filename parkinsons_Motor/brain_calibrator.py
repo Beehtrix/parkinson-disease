@@ -369,19 +369,19 @@ def get_window_idx(brain_state: CalibratedBrainState, idx: int) -> WindowFeature
 
 if __name__ == "__main__":
     bs = calibrate(verbose=True)
-    print(f"\nPhysiological reference points:")
+    print("\nPhysiological reference points:")
     print(f"  healthy_force     : {bs.healthy_force_mn:.0f} mN  (max observed = 100% healthy)")
     print(f"  predbs_force      : {bs.predbs_force_mn:.0f} mN  (Parkinson's without DBS = {bs.predbs_force_mn/bs.healthy_force_mn*100:.0f}% of healthy)")
     print(f"  tremor_arv_max    : {bs.tremor_arv_max:.2f} mV")
     print(f"  beta_arv_max      : {bs.beta_arv_max:.6f} mV")
-    print(f"\nBaseline (pre-DBS) normalized state:")
+    print("\nBaseline (pre-DBS) normalized state:")
     print(f"  tremor severity   : {bs.baseline_tremor_arv:.3f}  (0=none, 1=severe)")
     print(f"  beta oscillation  : {bs.baseline_beta_arv:.4f}  (0=suppressed, 1=peak PD)")
-    print(f"\nFull closed-loop trajectory  [t | tremor | beta | DBS_amp | force_preserved | severity | beta_suppression]:")
+    print("\nFull closed-loop trajectory  [t | tremor | beta | DBS_amp | force_preserved | severity | beta_suppression]:")
     print(f"  {'t(s)':>5}  {'tremor':>6}  {'beta':>6}  {'dbs(mA)':>7}  {'force%':>7}  {'severity':>8}  {'beta_sup':>8}")
     for w in bs.timeline[::10]:
         print(f"  {w.t_s:>5.2f}  {w.tremor_arv:>6.3f}  {w.beta_arv:>6.3f}  {w.dbs_amplitude_ma:>7.3f}  {w.force_preserved*100:>6.1f}%  {w.disease_severity:>8.3f}  {w.beta_suppression:>8.3f}")
-    print(f"\nDBS entrainment (param sweep):")
+    print("\nDBS entrainment (param sweep):")
     for amp in [0.0, 0.5, 1.0, 2.0, 3.0]:
         ent = query_dbs_effect(bs, amp, 0.13)
         print(f"  {amp:.1f}mA / 0.13ms -> {ent*100:.0f}% entrained")

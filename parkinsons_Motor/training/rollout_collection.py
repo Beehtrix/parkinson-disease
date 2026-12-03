@@ -31,7 +31,7 @@ import logging
 import random
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, Optional, Sequence
 
 from .evaluation import EvaluationSuite
 from .trajectory import DBSTrajectory, DBSTrajectoryDataset

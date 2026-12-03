@@ -1,6 +1,6 @@
 """Parkinsons Motor Environment Client."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
