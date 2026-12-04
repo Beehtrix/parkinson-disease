@@ -29,6 +29,8 @@ The DeepMind specification-gaming post directly shaped the 15-attack audit table
 
 ## 3. Full bibliography
 
+BibTeX for the verified entries: [`references.bib`](./references.bib).
+
 **Software**
 
 1. John-E-Fleming. *Parkinsons_Motor_Network_Model* - https://github.com/John-E-Fleming/Parkinsons_Motor_Network_Model
