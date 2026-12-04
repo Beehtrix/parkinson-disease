@@ -28,7 +28,7 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 
 [![HF Space](https://img.shields.io/badge/HuggingFace-Space-blue)](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) [![Model](https://img.shields.io/badge/HuggingFace-Model-orange)](https://huggingface.co/virustechhacks/dbs-grpo-qwen3-4b) [![WandB](https://img.shields.io/badge/WandB-Training_Logs-yellow)](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) [![YouTube](https://img.shields.io/badge/YouTube-Demo-red)](https://youtu.be/ocF6SzPHexE) [![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green)](https://github.com/meta-pytorch/OpenEnv) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[Intended use](#intended-use-and-medical-disclaimer) · [Installation](#installation) · [The Problem](#the-problem) · [What This Is](#what-this-is) · [How It Works](#how-it-works) · [Tasks](#tasks) · [Training](#training) · [Results](#results) · [Quick Start](#quick-start) · [Docs](#docs)
+[Intended use](#intended-use-and-medical-disclaimer) · [Installation](#installation) · [The Problem](#the-problem) · [What This Is](#what-this-is) · [How It Works](#how-it-works) · [Tasks](#tasks) · [Training](#training) · [Results](#results) · [Quick Start](#quick-start) · [Docs](#docs) · [Cite](#how-to-cite)
 
 ---
 
@@ -366,6 +366,37 @@ MotorAssistEnv gives such policies a safe, seed-deterministic place to be develo
 | [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | 25-source annotated bibliography |
 | [blog.md](./docs/BLOG.md) | The human story - written for anyone, not just researchers |
 | [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
+
+---
+
+## How to cite
+
+If you use MotorAssistEnv in your research, please cite it, together with the Fleming et al. (2023)
+model it is calibrated on. GitHub's **"Cite this repository"** button gives the same metadata
+from [`CITATION.cff`](./CITATION.cff); all references are in [`docs/references.bib`](./docs/references.bib).
+
+```bibtex
+@software{motorassistenv,
+  author  = {Jain, Daksh and {The MotorAssistEnv contributors}},
+  title   = {{MotorAssistEnv}: an {OpenEnv} reinforcement-learning environment for adaptive
+             closed-loop Deep Brain Stimulation},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://github.com/VirusHacks/parkinson-disease},
+  license = {MIT}
+}
+
+@article{fleming2023multivariable,
+  author  = {Fleming, John E and Senneff, Sageanne and Lowery, Madeleine M},
+  title   = {Multivariable closed-loop control of deep brain stimulation for Parkinson's disease},
+  journal = {Journal of Neural Engineering},
+  volume  = {20},
+  number  = {5},
+  pages   = {056029},
+  year    = {2023},
+  doi     = {10.1088/1741-2552/acfbfa}
+}
+```
 
 ---
 
