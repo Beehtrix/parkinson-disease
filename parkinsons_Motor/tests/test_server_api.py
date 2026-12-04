@@ -20,6 +20,16 @@ def test_health(client) -> None:
     assert response.json() == {"status": "healthy"}
 
 
+def test_metadata_describes_this_environment(client) -> None:
+    from importlib.metadata import version
+
+    metadata = client.get("/metadata").json()
+    assert metadata["name"] == "MotorAssistEnv"
+    assert metadata["version"] == version("openenv-parkinsons_Motor")
+    assert "Deep Brain Stimulation" in metadata["description"]
+    assert metadata["documentation_url"].startswith("https://github.com/")
+
+
 def test_schema_describes_action_and_observation(client) -> None:
     schema = client.get("/schema").json()
     action_fields = set(schema["action"]["properties"])

@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import random
 from collections import deque
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 from uuid import uuid4
 
 from openenv.core.env_server.interfaces import Environment
-from openenv.core.env_server.types import State
+from openenv.core.env_server.types import EnvironmentMetadata, State
 
 try:
     from ..core.calibration import CalibratedBrainState, calibrate, get_window_idx, query_dbs_effect
@@ -669,6 +670,25 @@ class ParkinsonsMotorEnvironment(Environment):
     # ------------------------------------------------------------------
     # environment interface
     # ------------------------------------------------------------------
+
+    def get_metadata(self) -> EnvironmentMetadata:
+        """Describe the environment for OpenEnv's ``/metadata`` endpoint."""
+        try:
+            package_version = version("openenv-parkinsons_Motor")
+        except PackageNotFoundError:  # running from a source tree without installing
+            package_version = None
+        return EnvironmentMetadata(
+            name="MotorAssistEnv",
+            description=(
+                "Adaptive closed-loop Deep Brain Stimulation for Parkinson's disease: the agent "
+                "sets DBS amplitude, pulse width and frequency every 20 ms to suppress beta and "
+                "tremor biomarkers within a side-effect budget. Calibrated to the Fleming et al. "
+                "(2023) motor network model. Research simulator, not a medical device."
+            ),
+            version=package_version,
+            author="The MotorAssistEnv contributors",
+            documentation_url="https://github.com/VirusHacks/parkinson-disease",
+        )
 
     def reset(
         self,
