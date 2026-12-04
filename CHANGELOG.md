@@ -37,6 +37,7 @@ graders or reported results is called out explicitly.
 - Unused root shims `parkinsons_Motor/eval_suite.py` and `parkinsons_Motor/tremor_policy_search.py`.
   Use `python -m parkinsons_Motor.evaluation.eval_suite` / `.tremor_policy_search`.
 - Dead legacy viewer sources and an inert nested workflow.
+- `parkinsons_Motor.tasks.dbs_tasks`, an unused re-export module; import from `parkinsons_Motor.tasks`.
 
 ### Security
 - Repository history was rewritten before the public release to remove a leaked API key, machine-specific tool settings, hackathon-only material and unused simulation
