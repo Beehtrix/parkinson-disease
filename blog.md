@@ -178,7 +178,7 @@ Everything is live and open.
 | 📈 **Training logs** | [wandb.ai/daksh-jain24-spit/parkinsons-motor-env](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) |
 | 💻 **GitHub** | [github.com/VirusHacks/parkinson-disease](https://github.com/VirusHacks/parkinson-disease/) |
 | 📊 **Full results** | [Results.md](./Results.md) |
-| 🔬 **Reward design** | [REWARD_DESIGN.md](./REWARD_DESIGN.md) |
+| 🔬 **Reward design** | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) |
 
 You can run the benchmark against your own model with a single script. You can extend the environment with new patient profiles, new crisis events, or new task objectives. The full documentation covers every reward term, every exploit-block, every state variable.
 

@@ -1,0 +1,26 @@
+# MotorAssistEnv documentation
+
+Start with the [project README](../README.md) for an overview, installation and a quick start.
+
+## How the environment works
+
+| Document | What it covers |
+|---|---|
+| [PROBLEM.md](./PROBLEM.md) | The clinical problem: why adaptive, closed-loop DBS needs a learned controller |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | How the code is organised: calibration, dynamics, events, tasks, graders, server |
+| [CALIBRATION.md](./CALIBRATION.md) | How the Fleming et al. (2023) simulation outputs become the environment's ground truth |
+| [STATE_ACTION_SPACE.md](./STATE_ACTION_SPACE.md) | Every observation field and action parameter, with units and ranges |
+| [TASKS.md](./TASKS.md) | The ten tasks: patient profiles, events, episode lengths, success thresholds |
+| [REWARD_DESIGN.md](./REWARD_DESIGN.md) | Reward terms, their clinical motivation, and the reward-hacking audit |
+
+## Evaluation and research context
+
+| Document | What it covers |
+|---|---|
+| [BENCHMARK_GRADE.md](./BENCHMARK_GRADE.md) | Why the environment is designed as a benchmark: held-out cases, difficulty ladder, baselines |
+| [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md) | Annotated bibliography: source models, clinical literature, related RL-for-DBS work |
+| [CONTEXT.md](./CONTEXT.md) | Short project brief |
+
+Saved results and how each was produced: [`outputs/README.md`](../outputs/README.md).
+Data provenance and licensing of the Fleming model data:
+[`parkinsons_Motor/fleming-model-based-brain/README.md`](../parkinsons_Motor/fleming-model-based-brain/README.md).

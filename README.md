@@ -44,7 +44,7 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 | 💻 GitHub source | [github.com/VirusHacks/parkinson-disease](https://github.com/VirusHacks/parkinson-disease/) |
 | 📝 Blog post | [blog.md](./blog.md) |
 | 📊 Full results & training narrative | [Results.md](./Results.md) |
-| 🔬 Reward design + exploit-block audit | [REWARD_DESIGN.md](./REWARD_DESIGN.md) |
+| 🔬 Reward design + exploit-block audit | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) |
 
 ## Intended use and medical disclaimer
 
@@ -199,7 +199,7 @@ Every reward term maps to a clinical measurement from a published study:
 
 **The reward cannot be gamed.** We tested 15 adversarial strategies - zero stimulation, constant maximum amplitude, front-loading early steps, sensor-fooling, memorising trajectories - and every single one is explicitly blocked. The only way to score well is to actually treat the patient.
 
-> Full reward formula, per-task weight tables, and all 15 exploit-blocks: [REWARD_DESIGN.md](./REWARD_DESIGN.md)
+> Full reward formula, per-task weight tables, and all 15 exploit-blocks: [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md)
 
 ---
 
@@ -340,10 +340,10 @@ MotorAssistEnv gives such policies a safe, seed-deterministic place to be develo
 | Document | What's inside |
 |---|---|
 | [Results.md](./Results.md) | Full training story - baseline tests, SFT, GRPO runs, plots, scores |
-| [REWARD_DESIGN.md](./REWARD_DESIGN.md) | Every reward term with clinical citations, exploit-block audit |
-| [TASKS.md](./TASKS.md) | All 10 tasks, parameters, difficulty proof |
-| [STATE_ACTION_SPACE.md](./STATE_ACTION_SPACE.md) | All 30 observation fields, 4 action knobs, patient profiles |
-| [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md) | 25-source annotated bibliography |
+| [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) | Every reward term with clinical citations, exploit-block audit |
+| [TASKS.md](./docs/TASKS.md) | All 10 tasks, parameters, difficulty proof |
+| [STATE_ACTION_SPACE.md](./docs/STATE_ACTION_SPACE.md) | All 30 observation fields, 4 action knobs, patient profiles |
+| [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | 25-source annotated bibliography |
 | [blog.md](./blog.md) | The human story - written for anyone, not just researchers |
 | [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
 
@@ -351,7 +351,7 @@ MotorAssistEnv gives such policies a safe, seed-deterministic place to be develo
 
 ## Acknowledgements
 
-MotorAssistEnv started as a submission to the OpenEnv Hackathon India 2026 (Theme 3.1, World Modeling / Professional Tasks). Its biophysical calibration builds on the Parkinson's motor network model of Fleming et al. (2023); see [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md).
+MotorAssistEnv started as a submission to the OpenEnv Hackathon India 2026 (Theme 3.1, World Modeling / Professional Tasks). Its biophysical calibration builds on the Parkinson's motor network model of Fleming et al. (2023); see [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md).
 
 ---
 
