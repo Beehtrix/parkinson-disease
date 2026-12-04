@@ -10,6 +10,8 @@ from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
+from scipy import stats
+
 from parkinsons_Motor.core.models import ParkinsonsMotorAction
 from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
 
@@ -152,12 +154,29 @@ def run_episode(
 
 
 def summarize_scores(scores: Iterable[float]) -> dict[str, float]:
+    """Summary statistics across seeds.
+
+    ``std`` is the population standard deviation (kept for compatibility);
+    ``sample_std`` and the two-sided 95% Student-t confidence interval of the
+    mean are what results should be reported with.
+    """
     values = list(scores)
     if not values:
-        return {"mean": 0.0, "std": 0.0, "min": 0.0, "max": 0.0}
+        return {
+            "n": 0, "mean": 0.0, "std": 0.0, "sample_std": 0.0,
+            "ci95_low": 0.0, "ci95_high": 0.0, "min": 0.0, "max": 0.0,
+        }  # fmt: skip
+    n = len(values)
+    mean = statistics.mean(values)
+    sample_std = statistics.stdev(values) if n > 1 else 0.0
+    half_width = stats.t.ppf(0.975, n - 1) * sample_std / n**0.5 if n > 1 else 0.0
     return {
-        "mean": statistics.mean(values),
+        "n": n,
+        "mean": mean,
         "std": statistics.pstdev(values),
+        "sample_std": sample_std,
+        "ci95_low": mean - half_width,
+        "ci95_high": mean + half_width,
         "min": min(values),
         "max": max(values),
     }
@@ -165,8 +184,8 @@ def summarize_scores(scores: Iterable[float]) -> dict[str, float]:
 
 def format_summary(summary: dict[str, float]) -> str:
     return (
-        f"{summary['mean']:.3f} +- {summary['std']:.3f} "
-        f"(min={summary['min']:.3f}, max={summary['max']:.3f})"
+        f"{summary['mean']:.3f} [95% CI {summary['ci95_low']:.3f}, {summary['ci95_high']:.3f}] "
+        f"(n={summary['n']}, min={summary['min']:.3f}, max={summary['max']:.3f})"
     )
 
 
