@@ -100,7 +100,7 @@ A completely separate frontend to showcase the AI's impact visually.
 The environment returns a **dense per-step reward** during interaction (`reward=0.68`). However, success is judged by a **sparse grader score** at the end of the episode (`grader_score=0.92`). This allows for smooth gradient updates while preserving objective benchmark evaluation.
 
 ### 4.2 Why Not Just Use MyoSuite for RL?
-MyoSuite calculates computationally heavy musculoskeletal physics. Training an RL agent inside it takes days. Since we already have the ground-truth `muscle_force` calculated by the Fleming neuroscience simulation, we use the raw math for the RL backend (instantaneous steps) and use MyoSuite solely as a visual "puppet" for human demonstrations.
+MyoSuite calculates computationally heavy musculoskeletal physics. Training an RL agent inside it takes days. Since we already have the ground-truth `muscle_force` calculated by the Fleming neuroscience simulation, we use the raw math for the RL backend (instantaneous steps) and use MyoSuite solely as a visual "puppet" for human demonstrations. An early version of the project did train an agent to control the MyoSuite arm directly while fighting synthetic tremor; it was replaced by this split because the physics made training too slow and the scientific substance was in the neural simulation.
 
 ### 4.3 Anti-Hacking Mechanisms
 - The simulation timeline advances deterministically. An agent cannot "pause" time.
