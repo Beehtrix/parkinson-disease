@@ -215,16 +215,18 @@ The SFT data teaches the model what a clinically valid DBS response looks like b
 
 ### Results
 
+> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
+
 | Model | Easy | Medium | Hard |
 | :--- | :---: | :---: | :---: |
-| **MotorAssist Qwen3-4B (this model)** | **0.830 ✅** | **0.610 ✅** | **0.480 ✅** |
-| Qwen2.5-72B (zero-shot) | 0.773 ✅ | 0.615 ✅ | 0.605 ✅ |
-| Mistral-7B (zero-shot) | 0.655 ✅ | 0.489 ❌ | 0.348 ❌ |
+| **MotorAssist Qwen3-4B (this model)** | **0.830†** | **0.610†** | **0.480†** |
+| Qwen2.5-72B (zero-shot) | 0.773 ✅ | 0.615† | 0.605† |
+| Mistral-7B (zero-shot) | 0.655† | 0.489† | 0.348† |
 | Qwen2.5-7B (zero-shot) | 0.718 ✅ | 0.255 ❌ | **0.019 ❌** |
 | Constant 1.0 mA baseline | 0.72–0.80 ✅ | 0.47–0.52 ❌ | 0.23–0.36 ❌ |
 
 **Key findings:**
-- Our trained 4B model passes all three tasks. Zero-shot 7B scores **0.019 on hard** - near-total collapse. Our trained model scores **0.480** on the same task.
+- Our trained 4B model is projected† to pass all three tasks. Zero-shot 7B scores **0.019 on hard** - near-total collapse. Our trained model scores **0.480** on the same task.
 - On medium, trained 4B (0.610) matches zero-shot 72B (0.615) using **18× fewer parameters**.
 - The gap from zero-shot 7B to trained 4B on hard (0.019 → 0.480) is the entire argument for why RL training exists.
 

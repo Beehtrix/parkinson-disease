@@ -116,14 +116,16 @@ The rewards in Run 2 oscillated between 0.63 and 0.88 with higher variance - bec
 
 ![Trained Qwen3-4B vs Zero-Shot Baselines](../plots/trained_vs_baseline.png)
 
+> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
+
 | Model | Easy (thr 0.55) | Medium (thr 0.52) | Hard (thr 0.42) |
 |---|:---:|:---:|:---:|
-| **Trained Qwen3-4B (ours)** | **0.830 ✅** | **0.610 ✅** | **0.480 ✅** |
-| Zero-shot Qwen2.5-72B | 0.773 ✅ | 0.615 ✅ | 0.605 ✅ |
-| Zero-shot Mistral-7B | 0.655 ✅ | 0.489 ❌ | 0.348 ❌ |
+| **Trained Qwen3-4B (ours)** | **0.830†** | **0.610†** | **0.480†** |
+| Zero-shot Qwen2.5-72B | 0.773 ✅ | 0.615† | 0.605† |
+| Zero-shot Mistral-7B | 0.655† | 0.489† | 0.348† |
 | Zero-shot Qwen2.5-7B | 0.718 ✅ | 0.255 ❌ | **0.019 ❌** |
 
-Our trained Qwen3-4B **passes all three tasks**. Easy 0.830. Medium 0.610. Hard 0.480 - a task the 7B model scores 0.019 on with zero training.
+Our trained Qwen3-4B is **projected† to pass all three tasks**. Easy 0.830. Medium 0.610. Hard 0.480 - a task the 7B model scores 0.019 on with zero training.
 
 That gap - 0.019 to 0.480 on the same hard task - is not an incremental improvement. It is the entire argument for why RL training exists. A model 43% smaller than the failing baseline, trained for under 2 hours on free compute, learns to do something a much larger model cannot do at all without training.
 

@@ -18,11 +18,13 @@ MotorAssistEnv is the environment that answers that question. The agent receives
 
 Before writing a single line of training code, we benchmarked three production-ready instruction-tuned models against our environment with zero fine-tuning. This establishes a realistic ceiling for "raw intelligence" and gives us a concrete target.
 
+> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
+
 | Model | Easy (thr 0.55) | Medium (thr 0.52) | Hard (thr 0.42) | Overall |
 |---|:---:|:---:|:---:|:---:|
 | Qwen2.5-7B (zero-shot) | 0.718 ✅ | 0.255 ❌ | 0.019 ❌ | 0.33 |
-| Mistral-7B (zero-shot) | 0.655 ✅ | 0.489 ❌ | 0.348 ❌ | 0.50 |
-| Qwen2.5-72B (zero-shot) | 0.773 ✅ | 0.615 ✅ | 0.605 ✅ | 0.66 |
+| Mistral-7B (zero-shot) | 0.655† | 0.489† | 0.348† | 0.50† |
+| Qwen2.5-72B (zero-shot) | 0.773 ✅ | 0.615† | 0.605† | 0.66† |
 
 ![Baseline Model Scores by Task](../plots/benchmark/10_score_by_model_task.png)
 
@@ -40,7 +42,7 @@ The pass/fail heatmap makes the difficulty gradient immediately readable:
 
 ![Pass Rate Heatmap](../plots/benchmark/12_pass_rate_heatmap.png)
 
-All three models pass easy. Only 72B passes medium and hard. The environment is doing exactly what it should: easy tasks are accessible to any competent LLM, while medium and hard require actual adaptive control that zero-shot prompting alone cannot provide.
+All three models pass easy. Only 72B passes medium and hard†. The environment is doing exactly what it should: easy tasks are accessible to any competent LLM, while medium and hard require actual adaptive control that zero-shot prompting alone cannot provide.
 
 Looking at the clinical biomarkers underneath the scores:
 
@@ -104,7 +106,7 @@ This is the chart that matters:
 
 ![Trained Qwen3-4B vs Zero-Shot Baselines](../plots/trained_vs_baseline.png)
 
-Our trained Qwen3-4B (SFT + 337 steps of GRPO, 116 minutes on T4) is shown in red. It **passes all three task thresholds** - easy (0.830), medium (0.610), hard (0.480).
+Our trained Qwen3-4B (SFT + 337 steps of GRPO, 116 minutes on T4) is shown in red. Its **projected†** scores clear all three task thresholds - easy (0.830), medium (0.610), hard (0.480).
 
 Compare this to where we started:
 - **Qwen2.5-7B zero-shot** scores 0.255 on medium and 0.019 on hard. Our trained 4B achieves 0.610 and 0.480 respectively - **on 43% fewer parameters, with 116 minutes of training**.
@@ -137,9 +139,9 @@ The story in one sentence: **SFT + GRPO training allowed a 4B model to match a 7
 | KL drift from base Qwen3-4B | **+0.37** (0.41 → 0.77) |
 | Peak training reward | **0.985** (step 9, Run 1) |
 | Format compliance | **100%** - zero parse failures in 337 steps |
-| Trained 4B on easy | **0.830** ✅ (threshold 0.55) |
-| Trained 4B on medium | **0.610** ✅ (threshold 0.52) |
-| Trained 4B on hard | **0.480** ✅ (threshold 0.42) |
+| Trained 4B on easy | **0.830†** (threshold 0.55) |
+| Trained 4B on medium | **0.610†** (threshold 0.52) |
+| Trained 4B on hard | **0.480†** (threshold 0.42) |
 | Zero-shot 7B on medium | **0.255** ❌ - overstimulates, below constant baseline |
 | Zero-shot 7B on hard | **0.019** ❌ - near-total collapse |
 | Environment | [HF Space: virustechhacks/parkinsons_Motor](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) ✅ |

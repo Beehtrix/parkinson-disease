@@ -249,6 +249,8 @@ The training pipeline:
 
 Before training, three production LLMs were benchmarked zero-shot - just a system prompt, no fine-tuning:
 
+> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
+
 ![Baseline Scores by Task](./plots/benchmark/10_score_by_model_task.png)
 
 Every model passes easy. Medium and hard reveal the gap. The 7B model scores **0.255 on medium** - *lower than a constant 1.0 mA policy* - and **0.019 on hard**. Not a failure to improve. An active regression. The amplitude traces show exactly why:
@@ -259,16 +261,16 @@ Every model passes easy. Medium and hard reveal the gap. The 7B model scores **0
 
 ![Pass Rate Heatmap](./plots/benchmark/12_pass_rate_heatmap.png)
 
-*Easy: all models pass. Medium and hard: only the 72B passes. The difficulty ladder is real - easy is accessible, hard requires genuine adaptive control that scale alone cannot provide.*
+*Easy: all models pass. Medium and hard: only the 72B passes†. The difficulty ladder is real - easy is accessible, hard requires genuine adaptive control that scale alone cannot provide.*
 
 ### After Training: Our 4B Model vs. All Baselines
 
 ![Trained Model vs Baselines](./plots/trained_vs_baseline.png)
 
-**The trained Qwen3-4B passes all three tasks: easy 0.830, medium 0.610, hard 0.480.**
+**Projected† scores for the trained Qwen3-4B: easy 0.830, medium 0.610, hard 0.480.** These have not yet been measured on the released adapter.
 
-- Against zero-shot 7B: our 4B model (43% fewer parameters) scores 0.610 vs 0.255 on medium, 0.480 vs 0.019 on hard. **Not close.**
-- Against zero-shot 72B: our 4B model matches it on medium (0.610 vs 0.615) using **18× fewer parameters**.
+- Against zero-shot 7B: our 4B model (43% fewer parameters) scores 0.610† vs 0.255 on medium, 0.480† vs 0.019 on hard. **Not close.**
+- Against zero-shot 72B: our 4B model matches it on medium (0.610† vs 0.615†) using **18× fewer parameters**.
 
 That is what a principled two-stage training pipeline does. A smaller model, trained for under 2 hours on free compute, learns to do what a 72B model barely manages zero-shot - and what a 7B model cannot do at all. Parameter count is not destiny. Training is.
 
