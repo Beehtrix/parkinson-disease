@@ -5,7 +5,7 @@ Connects to the locally-running FastAPI server (localhost:8000), runs the
 LLM through all 3 tasks, and emits the required OpenEnv stdout format.
 
 Usage:
-    uv run --project parkinsons_Motor python run_local_inference.py
+    uv run --project parkinsons_Motor python scripts/run_local_inference.py
 
 Reads OpenAI or Hugging Face router settings from `.env` or the environment.
 When the config clearly points at the HF router, `auto` mode will prefer
