@@ -2,9 +2,9 @@
 
 ## 1. What is the agent looking at, and what can it touch?
 
-At every 20 ms timestep, the agent reads a 30-dimensional observation of the patient and writes back a 4-dimensional action. The four actions shape the brain stimulator - amplitude, pulse width, and pulse frequency - plus the voluntary movement the patient is attempting. The 30 observation fields cover what the patient's brain is doing, what their body is doing, what the device is doing, and where in the episode they are.
+At every 20 ms timestep, the agent reads a 33-field observation of the patient and writes back a 4-dimensional action. The four actions shape the brain stimulator - amplitude, pulse width, and pulse frequency - plus the voluntary movement the patient is attempting. The 33 observation fields cover what the patient's brain is doing, what their body is doing, what the device is doing, which clinical events are active, and where in the episode they are.
 
-Every observation field corresponds to a real signal a closed-loop DBS system would actually have access to - LFP power bands and impedance from the implanted device (Medtronic RC+S, Abbott Infinity, and Boston Scientific Vercise Genus all expose these), augmented with surface EMG from a wearable patch (Rosa 2015; Swann 2018). Nothing is invented for the benchmark.
+The physiological and device fields correspond to real signals a closed-loop DBS system would actually have access to - LFP power bands and impedance from the implanted device (Medtronic RC+S, Abbott Infinity, and Boston Scientific Vercise Genus all expose these), augmented with surface EMG from a wearable patch (Rosa 2015; Swann 2018). The episode-metadata fields (G) are bookkeeping rather than sensor readings, and the event schedule (H) is information a real device would not have.
 
 ## 2. What four things can the agent control?
 
@@ -103,6 +103,21 @@ Thirty numbers across seven groups covering brain oscillation, muscle output, de
 | `task_id` | Active task name | e.g. `easy`, `hard`, `exercise_bout`. |
 | `grader_score` | Final episode score | Returns `−1.0` until the episode terminates, then [0, 1]. |
 | `episode_success` | Pass/fail flag | `True` if `grader_score >= task.success_threshold`. |
+| `grader_components` | Per-component grader scores | Empty until the episode ends; then force, beta, tremor, tracking, safety, smoothness, efficiency, terminal stability, recovery and overall. |
+
+**H. Clinical events**
+
+| Field | Signal | Meaning |
+|---|---|---|
+| `active_events` | Events active this step | Event types currently affecting the patient, e.g. `dyskinesia_spike`, `off_med_crisis`. |
+| `event_schedule_summary` | The episode's full event plan | Every scheduled event with its `start_step`, `end_step` and `intensity`, available **from reset onwards**. |
+
+> **Note on `event_schedule_summary`.** This field reveals *future* events to the agent: an
+> agent can know at step 0 that an off-medication crisis will start at step 45. A real DBS
+> device has no such foresight, so unlike the other fields this one does not correspond to a
+> signal available in practice. The bundled LLM prompts don't include it, but any agent that
+> reads raw observations can use it. Whether to hide it is an open question (see the tracking
+> issue); results should state whether agents used it.
 
 ## 4. How does the action become the observation?
 

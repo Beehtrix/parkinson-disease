@@ -344,7 +344,7 @@ MotorAssistEnv gives such policies a safe, seed-deterministic place to be develo
 | [Results.md](./docs/RESULTS.md) | Full training story - baseline tests, SFT, GRPO runs, plots, scores |
 | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) | Every reward term with clinical citations, exploit-block audit |
 | [TASKS.md](./docs/TASKS.md) | All 10 tasks, parameters, difficulty proof |
-| [STATE_ACTION_SPACE.md](./docs/STATE_ACTION_SPACE.md) | All 30 observation fields, 4 action knobs, patient profiles |
+| [STATE_ACTION_SPACE.md](./docs/STATE_ACTION_SPACE.md) | All 33 observation fields, 4 action knobs, patient profiles |
 | [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | 25-source annotated bibliography |
 | [blog.md](./docs/BLOG.md) | The human story - written for anyone, not just researchers |
 | [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
