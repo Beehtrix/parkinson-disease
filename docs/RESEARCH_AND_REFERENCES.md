@@ -16,7 +16,7 @@ Everything MotorAssistEnv is built on: the biophysical models we calibrated agai
 ## 2. Where each source grounds the codebase
 
 **Biophysical calibration** (`core/calibration.py`, `fleming-model-based-brain/`)
-The Fleming 2023 model provides the 100-step physiological anchor (t = 10.02–12.02 s), normalisation bounds, and the 12×15 DBS entrainment surface. The 2020 model establishes why beta-band suppression is the right primary target.
+The Fleming 2023 model provides the 100-step physiological anchor (t = 10.02–12.00 s), normalisation bounds, and the 12×15 DBS entrainment surface. The 2020 model establishes why beta-band suppression is the right primary target.
 
 **3D viewer** (`static/myosuite_demo/`, `server/app.py`)
 The MyoSuite demo is a WebAssembly-based 3D musculoskeletal arm that runs in the browser with no plugins. We ship it directly inside the repo, mount it at `GET /viewer`, and connect it live to the OpenEnv backend - so every tick, `tremor_arv` from the running environment gets translated into proportional arm jitter. When the agent applies good DBS and tremor drops, the arm visibly steadies. It is a direct window into what the numbers mean for a real patient.
