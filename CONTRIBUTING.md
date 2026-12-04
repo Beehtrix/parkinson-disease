@@ -29,6 +29,7 @@ git lfs pull
 
 cd parkinsons_Motor
 uv sync --extra dev        # creates parkinsons_Motor/.venv
+# add --extra analysis for the plotting scripts and training dashboards
 cd ..
 ```
 

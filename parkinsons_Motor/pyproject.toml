@@ -52,6 +52,13 @@ Changelog = "https://github.com/VirusHacks/parkinson-disease/blob/main/CHANGELOG
 "Hugging Face Space" = "https://huggingface.co/spaces/virustechhacks/parkinsons_Motor"
 
 [project.optional-dependencies]
+# Plotting and analysis: training dashboards (training/plots.py) and scripts/plot_*.py.
+# GRPO training additionally needs torch, transformers, TRL and Unsloth matching your
+# CUDA setup; notebooks/colab_train_parkinson_assist.ipynb installs them.
+analysis = [
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+]
 dev = [
     "pytest>=8.0.0",
     "pytest-cov>=4.0.0",
