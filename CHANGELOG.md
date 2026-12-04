@@ -23,6 +23,11 @@ graders or reported results is called out explicitly.
 - The README describes the project rather than the hackathon. Unsupported clinical claims were
   rephrased.
 
+- **Results:** `outputs/benchmark/benchmark_eval.*` regenerated with the current environment. The
+  previous report came from an earlier version of the tasks and graders and used legacy task ids.
+  Every policy's score changed (e.g. `hard`/`no_dbs` 0.512 → 0.047; `easy`/`safety_aware` now 0/4
+  successes instead of 4/4). Reports now record the commit they were generated from.
+
 ### Fixed
 - Benchmark and plotting scripts in `scripts/` resolved the repository root to `scripts/`, so
   they read `.env` and wrote outputs in the wrong place.

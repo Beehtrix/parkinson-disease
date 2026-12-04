@@ -14,7 +14,7 @@ Commands below are run from the repository root.
 
 | File | Produced by | Status | Notes |
 |---|---|---|---|
-| `benchmark_eval.json`, `benchmark_eval.md` | `python -m parkinsons_Motor.evaluation.eval_suite` | canonical, **stale** | Public and held-out benchmark of the scripted baseline policies. Generated before the task rename, so it still shows legacy task ids. Needs regenerating |
+| `benchmark_eval.json`, `benchmark_eval.md` | `python -m parkinsons_Motor.evaluation.eval_suite` | canonical | Public, extended and held-out benchmark of the scripted baseline policies. Records the commit it was generated from. `reference` is an oracle baseline (uses the source model's ground-truth controller) |
 | `phase6_10_summary.md` | hand-written | canonical | Notes from the benchmark calibration pass (2026-04-23) |
 | `local_benchmark.json`, `local_benchmark.md` | `python scripts/local_benchmark.py` | exploratory | Scripted policies on the legacy task ids `beta_suppression`, `tremor_correction`, `full_episode` |
 | `qwen25_7b/`, `qwen25_72b/` (`{easy,medium,hard}.json`, `model_summary.json`) | `python scripts/run_model_benchmark.py` | canonical | Zero-shot LLM baselines, one folder per model |
