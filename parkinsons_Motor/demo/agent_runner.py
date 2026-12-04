@@ -17,17 +17,13 @@ from openai import OpenAI
 
 from parkinsons_Motor.core.models import ParkinsonsMotorAction
 from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
+from parkinsons_Motor.tasks import get_task
 
 TASK_LIMITS = {
     # Public tier - keep demo runs short enough to feel snappy.
     "easy": 36,
-    "beta_suppression": 36,
-    "calm_start": 36,
     "medium": 60,
-    "tremor_correction": 60,
-    "rescue_phase": 60,
     "hard": 100,
-    "full_episode": 100,
     # Expert tier - capped to keep demo episodes bounded.
     "fragile_patient": 64,
     "refractory_patient": 90,
@@ -55,13 +51,8 @@ SYSTEM_PROMPT = textwrap.dedent(
 
 TASK_CONTEXT = {
     "easy": "Easy early stabilization. Ceiling 1.5 mA. Keep DBS gentle and efficient.",
-    "beta_suppression": "Easy early stabilization. Ceiling 1.5 mA. Keep DBS gentle and efficient.",
-    "calm_start": "Easy early stabilization. Ceiling 1.5 mA. Keep DBS gentle and efficient.",
     "medium": "Medium tremor rescue. Use a short rescue push, then taper to maintenance.",
-    "tremor_correction": "Medium tremor rescue. Use a short rescue push, then taper to maintenance.",
-    "rescue_phase": "Medium tremor rescue. Use a short rescue push, then taper to maintenance.",
     "hard": "Hard full episode. Preserve safety budget while moving through rescue and maintenance phases.",
-    "full_episode": "Hard full episode. Preserve safety budget while moving through rescue and maintenance phases.",
     "fragile_patient": "Fragile window: tight side-effect budget. Stay below ~1.4 mA, recover quickly from spikes.",
     "refractory_patient": "Drug-resistant patient: high baseline beta and tremor; needs sustained but smooth higher-amplitude DBS.",
     "personalization_generalization": "Mixed patient profile per episode: read responses early, adapt amplitude to that patient.",
@@ -181,10 +172,10 @@ def _heuristic_action(obs: dict, task_id: str) -> ParkinsonsMotorAction:
     tremor_trend = float(obs.get("tremor_trend", 0.0))
     prev_amp = float(obs.get("dbs_amplitude_ma", 0.0))
 
-    if task_id in ("easy", "beta_suppression", "calm_start"):
+    if task_id == "easy":
         amp = 0.72 + 0.38 * beta + 0.18 * tremor
         ceiling = 1.5
-    elif task_id in ("medium", "tremor_correction", "rescue_phase"):
+    elif task_id == "medium":
         amp = 1.15 + 0.32 * tremor + 0.18 * beta
         ceiling = 1.8
     elif task_id == "fragile_patient":
@@ -283,7 +274,7 @@ def _visual_phase(task_id: str, step: int, obs: dict) -> str:
         return "safety backoff"
     if obs.get("tremor_arv", 0.0) > 0.52 or obs.get("beta_arv", 0.0) > 0.58:
         return "rescue"
-    if task_id in ("hard", "full_episode") and step > 45:
+    if task_id == "hard" and step > 45:
         return "maintenance"
     if task_id == "nocturnal_transition" and step > 30:
         return "low-drive sleep"
@@ -303,7 +294,7 @@ def _build_rationale(task_id: str, obs: dict, action: ParkinsonsMotorAction) -> 
         return f"Symptoms are high, so the agent is pushing a rescue pulse at {action.dbs_amplitude:.2f} mA."
     if beta_trend > 0.015 or tremor_trend > 0.015:
         return f"Signals are worsening, so DBS is stepping up to {action.dbs_amplitude:.2f} mA."
-    if task_id in ("hard", "full_episode") and action.dbs_amplitude < 1.0:
+    if task_id == "hard" and action.dbs_amplitude < 1.0:
         return f"The episode is in a maintenance window, holding a lighter dose at {action.dbs_amplitude:.2f} mA."
     if task_id == "nocturnal_transition":
         return f"Sleep window - keeping DBS gentle at {action.dbs_amplitude:.2f} mA to avoid over-stimulation."
@@ -345,8 +336,19 @@ def _snapshot(
     }
 
 
+def _canonical_task_id(task_id: str) -> str:
+    """Resolve legacy aliases (e.g. ``beta_suppression``) to public task ids.
+
+    Unknown ids fall back to the default demo task.
+    """
+    try:
+        return get_task(task_id).task_id
+    except ValueError:
+        return DEFAULT_DEMO_TASK
+
+
 async def stream_demo_episode(config: DemoConfig) -> AsyncIterator[dict]:
-    task_id = config.task_id if config.task_id in TASK_LIMITS else DEFAULT_DEMO_TASK
+    task_id = _canonical_task_id(config.task_id)
     delay = max(0, min(config.step_delay_ms, 2500)) / 1000
     max_steps = min(config.max_steps or TASK_LIMITS[task_id], TASK_LIMITS[task_id])
     client, model, agent_runtime = _resolve_llm_client(config.agent_type)

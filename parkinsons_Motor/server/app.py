@@ -113,7 +113,7 @@ async def _prewarm_calibration() -> None:
 
 
 class ViewerDemoStartRequest(BaseModel):
-    task_id: str = Field(default="beta_suppression")
+    task_id: str = Field(default="easy")
     agent_type: str = Field(default="auto")
     step_delay_ms: int = Field(default=450, ge=0, le=2500)
     max_steps: int | None = Field(default=None, ge=1, le=100)

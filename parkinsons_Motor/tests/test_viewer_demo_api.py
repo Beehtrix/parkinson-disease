@@ -62,3 +62,20 @@ def test_unknown_session(client) -> None:
 )
 def test_start_validates_its_parameters(client, payload) -> None:
     assert client.post("/viewer/api/demo/start", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "alias, public_id", [("beta_suppression", "easy"), ("rescue_phase", "medium")]
+)
+def test_legacy_task_ids_run_the_public_task(client, alias: str, public_id: str) -> None:
+    session_id = client.post(
+        "/viewer/api/demo/start", json={"task_id": alias, "step_delay_ms": 0, "max_steps": 2}
+    ).json()["session_id"]
+    assert read_events(client, session_id)[-1][1]["task_id"] == public_id
+
+
+def test_unknown_task_falls_back_to_the_default_demo_task(client) -> None:
+    session_id = client.post(
+        "/viewer/api/demo/start", json={"task_id": "bogus", "step_delay_ms": 0, "max_steps": 1}
+    ).json()["session_id"]
+    assert read_events(client, session_id)[-1][1]["task_id"] == "hard"
