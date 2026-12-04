@@ -373,7 +373,7 @@ Full index: [`docs/README.md`](./docs/README.md).
 | [BLOG.md](./docs/BLOG.md) | Non-technical write-up |
 | [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
 
-Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md) · Changes: [CHANGELOG.md](./CHANGELOG.md) ·
+Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md) · Roadmap: [ROADMAP.md](./ROADMAP.md) · Changes: [CHANGELOG.md](./CHANGELOG.md) ·
 Security: [SECURITY.md](./SECURITY.md) · Third-party material: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
 
 ---

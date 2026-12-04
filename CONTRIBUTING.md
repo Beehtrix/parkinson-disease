@@ -11,7 +11,8 @@ By taking part you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
 - **Question the science.** If a modelling assumption, reward term or reported number looks
   wrong, open a *Research question or validity concern*. These are among the most valuable
   contributions to a research benchmark.
-- **Pick up an issue** labelled `good first issue` or `help wanted`. Comment first so nobody
+- **Pick up an issue** labelled `good first issue` or `help wanted`, or one of the priorities in
+  [ROADMAP.md](./ROADMAP.md). Comment first so nobody
   duplicates work.
 - **Security problems** go through [SECURITY.md](./SECURITY.md), never public issues.
 
