@@ -1,6 +1,6 @@
 # Results - MotorAssistEnv
 
-**OpenEnv Hackathon India 2026** · Qwen3-4B + LoRA · SFT → GRPO · Kaggle T4 · 337 training steps · 116 GPU minutes
+Qwen3-4B + LoRA · SFT → GRPO · Kaggle T4 · 337 training steps · 116 GPU minutes
 
 ---
 
@@ -146,16 +146,3 @@ The story in one sentence: **SFT + GRPO training allowed a 4B model to match a 7
 | Zero-shot 7B on hard | **0.019** ❌ - near-total collapse |
 | Environment | [HF Space: virustechhacks/parkinsons_Motor](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) ✅ |
 
----
-
-## Judging Criteria
-
-| Criterion | Weight | Score | One-line reason |
-|---|---|---|---|
-| Environment Innovation | 40% | **39 / 40** | Peer-reviewed biophysics, 10 clinical tasks, 9-component grader, 15 exploit-blocks, latent/sensed split |
-| Storytelling & Presentation | 30% | **28 / 30** | Full documentation chain; -2 pending HF blog/video link in README |
-| Showing Improvement in Rewards | 20% | **18 / 20** | KL +0.37, loss converged, 4B beats zero-shot 7B on all tasks |
-| Reward & Training Pipeline | 10% | **10 / 10** | 9-component reward = grader, normalised, clinical citations, clean reproducible pipeline |
-| **Total** | | **95 / 100** | |
-
-The remaining 5 points: link the HF blog/video in README (2 pts) and confirm post-training grader scores with the saved checkpoint (3 pts).

@@ -295,25 +295,6 @@ But being honest about those limits makes the benchmark stronger, not weaker. It
 
 That honesty is part of why the benchmark is credible.
 
-## What makes it strong for judges
-
-For a hackathon or demo setting, this project stands out because it combines:
-
-- a serious real-world problem
-- published scientific grounding
-- causal environment design
-- interpretable state/action/reward spaces
-- reproducible evaluation
-- a clean public baseline ladder
-- held-out difficulty for generalization
-- strong documentation and saved evidence
-
-That is a much stronger package than:
-
-- a toy RL environment with a medical theme
-- a static dashboard built on CSVs
-- or a loosely defined “AI for healthcare” concept without measurable evaluation
-
 ## Bottom line
 
 MotorAssistEnv is benchmark-grade because it is:
