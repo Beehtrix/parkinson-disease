@@ -44,7 +44,8 @@ All produced by `python scripts/run_local_inference.py`. The file name comes fro
 | `reward.csv` | GRPO training (TRL `trainer.state.log_history`) | training log | **Run 1 only**: 67 steps |
 | `output_table.txt` | GRPO training console output | training log | Run 1 console/HTML log |
 
-The Run 2 log (270 steps) referenced in `Results.md` isn't committed yet.
+Per-step logs and configs of the two WandB-tracked GRPO runs (including Run 2, 270 steps) are in
+[`training/`](./training/README.md). `reward.csv` matches neither of them.
 
 ## Not stored here
 
