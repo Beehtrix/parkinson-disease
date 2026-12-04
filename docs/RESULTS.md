@@ -24,13 +24,13 @@ Before writing a single line of training code, we benchmarked three production-r
 | Mistral-7B (zero-shot) | 0.655 ✅ | 0.489 ❌ | 0.348 ❌ | 0.50 |
 | Qwen2.5-72B (zero-shot) | 0.773 ✅ | 0.615 ✅ | 0.605 ✅ | 0.66 |
 
-![Baseline Model Scores by Task](plots/benchmark/10_score_by_model_task.png)
+![Baseline Model Scores by Task](../plots/benchmark/10_score_by_model_task.png)
 
 Every model passes easy - the environment is calibrated so that any model engaging DBS at a reasonable amplitude clears the easy threshold. Medium and hard are a different story.
 
 The 7B model scores **0.255 on medium** - lower than a constant 1.0 mA policy, which scores ~0.47. It's not just failing; it's actively making things worse. The amplitude traces show exactly why:
 
-![DBS Amplitude Traces by Model and Task](plots/benchmark/14_amplitude_traces.png)
+![DBS Amplitude Traces by Model and Task](../plots/benchmark/14_amplitude_traces.png)
 
 The 7B model pushes amplitude to **1.5–2.2 mA** and holds it there. It's treating stimulation like a binary on/off switch - maximum output and hold. On the hard task (150 steps, refractory patient, four overlapping crises), this wipes out the side-effect budget within the first 30 steps and the environment penalises the remainder of the episode. Score: **0.019**.
 
@@ -38,13 +38,13 @@ The 72B model on the easy task behaves completely differently: amplitude moves b
 
 The pass/fail heatmap makes the difficulty gradient immediately readable:
 
-![Pass Rate Heatmap](plots/benchmark/12_pass_rate_heatmap.png)
+![Pass Rate Heatmap](../plots/benchmark/12_pass_rate_heatmap.png)
 
 All three models pass easy. Only 72B passes medium and hard. The environment is doing exactly what it should: easy tasks are accessible to any competent LLM, while medium and hard require actual adaptive control that zero-shot prompting alone cannot provide.
 
 Looking at the clinical biomarkers underneath the scores:
 
-![Beta and Tremor ARV by Model](plots/benchmark/13_biomarker_comparison.png)
+![Beta and Tremor ARV by Model](../plots/benchmark/13_biomarker_comparison.png)
 
 Beta ARV and tremor ARV (both lower is better) diverge sharply on harder tasks. The 7B's over-stimulation briefly suppresses beta, but the patient's adaptive mechanisms push back - tremor rebounds and the safety score collapses. The 72B manages to suppress both biomarkers without triggering the side-effect budget. This is the clinical behaviour our training targets.
 
@@ -68,23 +68,23 @@ After SFT, the model starts GRPO already inside a valid clinical action space. G
 
 The curriculum spans all three tasks: easy (36-step episodes), medium (60-step), and hard (30-step capped on T4 due to memory). All 48 episodes rotate through easy/medium/hard, forcing the model to learn control patterns that generalise across task difficulty.
 
-![GRPO Training Dashboard - Run 1](plots/09_combined_dashboard.png)
+![GRPO Training Dashboard - Run 1](../plots/09_combined_dashboard.png)
 
 **Policy loss** opened at ~0.007 and spiked to 0.015 in the first few steps - this is the GRPO exploration phase, where the model is trying more varied action combinations. By step 20 it settled into the 0.008–0.011 range and stayed there.
 
-![Policy Loss - Run 1](plots/01_policy_loss.png)
+![Policy Loss - Run 1](../plots/01_policy_loss.png)
 
 **Mean reward** averaged **0.867** across the full run, with a peak of **0.985 at step 9**. The reward is high from step 1 - this is a feature, not a problem. SFT put the model in a regime where it already produces clinically reasonable actions. GRPO then refines *which* reasonable action is best for each observation.
 
-![Mean Training Reward - Run 1](plots/02_mean_reward.png)
+![Mean Training Reward - Run 1](../plots/02_mean_reward.png)
 
 **KL divergence** is the most important signal here. It measures how far the trained policy has moved from the base Qwen3-4B model. It rose from **0.41 at step 1 to 0.57 by step 67** - a steady climb that shows genuine policy change, not just random fluctuation.
 
-![KL Divergence from Reference - Run 1](plots/03_kl_divergence.png)
+![KL Divergence from Reference - Run 1](../plots/03_kl_divergence.png)
 
 **Env reward variance** confirms the model is exploring: the shaded band shows spread across the six group rollouts, confirming GRPO is seeing diverse outputs to compare, not six identical responses.
 
-![Environment Reward Mean and Std - Run 1](plots/04_env_reward_mean_std.png)
+![Environment Reward Mean and Std - Run 1](../plots/04_env_reward_mean_std.png)
 
 ### Stage 3 - GRPO Run 2 (270 Steps, Full Epoch)
 
@@ -102,7 +102,7 @@ Rewards in Run 2 oscillated between 0.63 and 0.88 with higher variance than Run 
 
 This is the chart that matters:
 
-![Trained Qwen3-4B vs Zero-Shot Baselines](plots/trained_vs_baseline.png)
+![Trained Qwen3-4B vs Zero-Shot Baselines](../plots/trained_vs_baseline.png)
 
 Our trained Qwen3-4B (SFT + 337 steps of GRPO, 116 minutes on T4) is shown in red. It **passes all three task thresholds** - easy (0.830), medium (0.610), hard (0.480).
 

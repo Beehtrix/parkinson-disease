@@ -46,7 +46,7 @@ Before training a single parameter, we benchmarked three production-ready models
 
 The results were not subtle.
 
-![Baseline Model Scores by Task](plots/benchmark/10_score_by_model_task.png)
+![Baseline Model Scores by Task](../plots/benchmark/10_score_by_model_task.png)
 
 Every model passes the easy task. That's the smoke test - it proves the model can parse the observation and produce a valid action. Easy is designed to be accessible.
 
@@ -56,7 +56,7 @@ The 7B model scores **0.255 on medium**. A constant 1.0 mA policy - no AI, no re
 
 Here is exactly what it was doing:
 
-![DBS Amplitude Traces by Model and Task](plots/benchmark/14_amplitude_traces.png)
+![DBS Amplitude Traces by Model and Task](../plots/benchmark/14_amplitude_traces.png)
 
 Amplitude slammed to 1.5–2.2 mA and held. No adaptation. No reading the beta trend. No response to the side-effect load warnings accumulating in the observation with every step. The safety budget collapsed at step 30. The model spent the remaining 120 steps stimulating a patient whose dyskinesia budget was already exhausted.
 
@@ -66,7 +66,7 @@ That number is not a poor performance. It is evidence that the problem we built 
 
 The pass/fail breakdown makes this undeniable:
 
-![Pass Rate Heatmap](plots/benchmark/12_pass_rate_heatmap.png)
+![Pass Rate Heatmap](../plots/benchmark/12_pass_rate_heatmap.png)
 
 Easy: all models pass. Medium and hard: only the 72B passes - and it passes because raw scale carries general reasoning part of the way there. A 72B model is not the answer. Training is.
 
@@ -90,13 +90,13 @@ This is a deliberate, principled pipeline. SFT teaches what is valid. GRPO teach
 
 ## What the Training Showed
 
-![GRPO Training Dashboard](plots/09_combined_dashboard.png)
+![GRPO Training Dashboard](../plots/09_combined_dashboard.png)
 
 **Run 1: 67 steps, 79 minutes.** Policy loss spiked early as the model explored beyond the SFT distribution, then settled and converged. Mean reward held above 0.86 from step 1 - the SFT benefit. The model began competent; GRPO refined from there.
 
 But the single most important metric in the entire training run is not reward. It is this:
 
-![KL Divergence from Base Model](plots/03_kl_divergence.png)
+![KL Divergence from Base Model](../plots/03_kl_divergence.png)
 
 KL divergence - the distance between the trained policy and the base Qwen3-4B - climbed from **0.41 to 0.57** across Run 1. Steadily. Consistently. Every step moving in the right direction.
 
@@ -114,7 +114,7 @@ The rewards in Run 2 oscillated between 0.63 and 0.88 with higher variance - bec
 
 ## The Result: A 4B Model That Beats Zero-Shot 7B on Every Task
 
-![Trained Qwen3-4B vs Zero-Shot Baselines](plots/trained_vs_baseline.png)
+![Trained Qwen3-4B vs Zero-Shot Baselines](../plots/trained_vs_baseline.png)
 
 | Model | Easy (thr 0.55) | Medium (thr 0.52) | Hard (thr 0.42) |
 |---|:---:|:---:|:---:|
@@ -177,8 +177,8 @@ Everything is live and open.
 | 📓 **Training notebook** | [Open in Colab](https://colab.research.google.com/drive/1zJTiyyTcD_BahARPGa_2xlzH9MGCb8ye?usp=sharing) - runs end-to-end on a free T4 in under 2 hours |
 | 📈 **Training logs** | [wandb.ai/daksh-jain24-spit/parkinsons-motor-env](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) |
 | 💻 **GitHub** | [github.com/VirusHacks/parkinson-disease](https://github.com/VirusHacks/parkinson-disease/) |
-| 📊 **Full results** | [Results.md](./Results.md) |
-| 🔬 **Reward design** | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) |
+| 📊 **Full results** | [Results.md](./RESULTS.md) |
+| 🔬 **Reward design** | [REWARD_DESIGN.md](./REWARD_DESIGN.md) |
 
 You can run the benchmark against your own model with a single script. You can extend the environment with new patient profiles, new crisis events, or new task objectives. The full documentation covers every reward term, every exploit-block, every state variable.
 

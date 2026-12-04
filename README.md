@@ -42,8 +42,8 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 | 📓 Training notebook (Google Colab) | [Open in Colab](https://colab.research.google.com/drive/1zJTiyyTcD_BahARPGa_2xlzH9MGCb8ye?usp=sharing) |
 | 📈 Training logs (WandB) | [wandb.ai/daksh-jain24-spit/parkinsons-motor-env](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) |
 | 💻 GitHub source | [github.com/VirusHacks/parkinson-disease](https://github.com/VirusHacks/parkinson-disease/) |
-| 📝 Blog post | [blog.md](./blog.md) |
-| 📊 Full results & training narrative | [Results.md](./Results.md) |
+| 📝 Blog post | [blog.md](./docs/BLOG.md) |
+| 📊 Full results & training narrative | [Results.md](./docs/RESULTS.md) |
 | 🔬 Reward design + exploit-block audit | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) |
 
 ## Intended use and medical disclaimer
@@ -272,7 +272,7 @@ Every model passes easy. Medium and hard reveal the gap. The 7B model scores **0
 
 That is what a principled two-stage training pipeline does. A smaller model, trained for under 2 hours on free compute, learns to do what a 72B model barely manages zero-shot - and what a 7B model cannot do at all. Parameter count is not destiny. Training is.
 
-> Full training narrative with all plots: [Results.md](./Results.md)
+> Full training narrative with all plots: [Results.md](./docs/RESULTS.md)
 
 ---
 
@@ -339,12 +339,12 @@ MotorAssistEnv gives such policies a safe, seed-deterministic place to be develo
 
 | Document | What's inside |
 |---|---|
-| [Results.md](./Results.md) | Full training story - baseline tests, SFT, GRPO runs, plots, scores |
+| [Results.md](./docs/RESULTS.md) | Full training story - baseline tests, SFT, GRPO runs, plots, scores |
 | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) | Every reward term with clinical citations, exploit-block audit |
 | [TASKS.md](./docs/TASKS.md) | All 10 tasks, parameters, difficulty proof |
 | [STATE_ACTION_SPACE.md](./docs/STATE_ACTION_SPACE.md) | All 30 observation fields, 4 action knobs, patient profiles |
 | [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | 25-source annotated bibliography |
-| [blog.md](./blog.md) | The human story - written for anyone, not just researchers |
+| [blog.md](./docs/BLOG.md) | The human story - written for anyone, not just researchers |
 | [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
 
 ---

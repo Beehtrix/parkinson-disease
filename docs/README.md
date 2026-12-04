@@ -21,6 +21,14 @@ Start with the [project README](../README.md) for an overview, installation and 
 | [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md) | Annotated bibliography: source models, clinical literature, related RL-for-DBS work |
 | [CONTEXT.md](./CONTEXT.md) | Short project brief |
 
+## Results and write-ups
+
+| Document | What it covers |
+|---|---|
+| [RESULTS.md](./RESULTS.md) | Training narrative: zero-shot baselines, SFT, GRPO runs, plots and scores |
+| [MODEL.md](./MODEL.md) | Copy of the model card for the released LoRA adapter (`virustechhacks/dbs-grpo-qwen3-4b`) |
+| [BLOG.md](./BLOG.md) | Non-technical write-up of the project |
+
 Saved results and how each was produced: [`outputs/README.md`](../outputs/README.md).
 Data provenance and licensing of the Fleming model data:
 [`parkinsons_Motor/fleming-model-based-brain/README.md`](../parkinsons_Motor/fleming-model-based-brain/README.md).
