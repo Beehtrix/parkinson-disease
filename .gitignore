@@ -55,3 +55,6 @@ npm-debug.log*
 # Local AI-assistant settings (machine-specific)
 .claude/settings.local.json
 
+
+# Synthetic layout-testing figures (scripts/plot_model_benchmark.py --mock)
+plots/benchmark/mock/

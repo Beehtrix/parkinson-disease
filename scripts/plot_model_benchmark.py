@@ -5,11 +5,13 @@ Reads outputs/benchmark/summary.json (written by run_model_benchmark.py)
 and generates 8 comparison plots to plots/benchmark/.
 
 Can also be run with --mock to generate plots with synthetic data for
-layout testing before the real benchmark finishes.
+layout testing. Mock figures go to plots/benchmark/mock/ and are stamped
+"SYNTHETIC DATA"; they must never be used as results.
 
 Usage:
   python plot_model_benchmark.py            # reads real results
-  python plot_model_benchmark.py --mock     # synthetic demo data
+  python plot_model_benchmark.py --strict   # refuse entries without per-step data
+  python plot_model_benchmark.py --mock     # synthetic demo data (layout testing only)
 """
 
 from __future__ import annotations
@@ -60,11 +62,20 @@ plt.rcParams.update(
 SUBTITLE = "Qwen2.5-7B / Qwen2.5-72B / Mistral-7B  |  MotorAssistEnv (easy/medium/hard)"
 
 
+MOCK_MODE = False
+
+
 def save(name: str) -> None:
-    path = PLOTS_DIR / name
-    plt.savefig(path, dpi=150, bbox_inches="tight")
+    out_dir = PLOTS_DIR / "mock" if MOCK_MODE else PLOTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if MOCK_MODE:
+        plt.gcf().text(
+            0.5, 0.5, "SYNTHETIC DATA - NOT RESULTS", fontsize=28, color="red", alpha=0.25,
+            ha="center", va="center", rotation=30,
+        )  # fmt: skip
+    plt.savefig(out_dir / name, dpi=150, bbox_inches="tight")
     plt.close()
-    print(f"  saved: plots/benchmark/{name}")
+    print(f"  saved: {(out_dir / name).relative_to(REPO_ROOT)}")
 
 
 # ── Mock data (used when --mock flag is passed or summary.json missing) ────────
@@ -162,13 +173,33 @@ def _mock_data() -> list[dict]:
 
 
 def load_data(use_mock: bool = False) -> list[dict]:
-    if use_mock or not SUMMARY_JSON.exists():
-        print(
-            "  [INFO] Using mock/synthetic data (pass real data via outputs/benchmark/summary.json)"
-        )
+    if use_mock:
+        print("  [MOCK] Using synthetic data; figures go to plots/benchmark/mock/")
         return _mock_data()
+    if not SUMMARY_JSON.exists():
+        sys.exit(
+            f"{SUMMARY_JSON} not found. Run scripts/run_model_benchmark.py first "
+            "(or pass --mock for synthetic layout-testing figures)."
+        )
     data = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
     return data if isinstance(data, list) else [data]
+
+
+def entries_without_traces(data: list[dict]) -> list[str]:
+    """Model/task entries whose rollouts have no per-step data (not produced by a real run)."""
+    missing = []
+    for model in data:
+        per_task = model.get("per_task", {})
+        items = (
+            per_task.items()
+            if isinstance(per_task, dict)
+            else ((t.get("task_id"), t) for t in per_task)
+        )
+        for task_id, block in items:
+            rollouts = block.get("rollouts", [])
+            if rollouts and all(not r.get("rewards") for r in rollouts):
+                missing.append(f"{model['model_display_name']} / {task_id}")
+    return missing
 
 
 # ── Plot helpers ───────────────────────────────────────────────────────────────
@@ -570,12 +601,22 @@ def plot_score_distribution(data: list[dict]) -> None:
 # =============================================================================
 
 
-def main(use_mock: bool = False) -> None:
+def main(use_mock: bool = False, strict: bool = False) -> None:
+    global MOCK_MODE
+    MOCK_MODE = use_mock
     print("\nModel Benchmark Plotter")
     print(f"  Summary JSON : {SUMMARY_JSON}")
-    print(f"  Output dir   : {PLOTS_DIR}")
+    print(f"  Output dir   : {PLOTS_DIR / 'mock' if use_mock else PLOTS_DIR}")
 
     data = load_data(use_mock=use_mock)
+    if not use_mock:
+        untraced = entries_without_traces(data)
+        if untraced:
+            print("\n  [WARNING] entries with no per-step data (not backed by a run, see #60):")
+            for entry in untraced:
+                print(f"    - {entry}")
+            if strict:
+                sys.exit("refusing to plot entries without per-step data (--strict)")
 
     print(f"\n  Loaded results for {len(data)} model(s):")
     for mr in data:
@@ -595,5 +636,4 @@ def main(use_mock: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    mock = "--mock" in sys.argv
-    main(use_mock=mock)
+    main(use_mock="--mock" in sys.argv, strict="--strict" in sys.argv)
