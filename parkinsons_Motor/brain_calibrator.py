@@ -269,7 +269,7 @@ def calibrate(verbose: bool = False) -> CalibratedBrainState:
         dbs_pw = _interp_nearest(dbs_amp_t, dbs_pw_v, t_s) if len(dbs_pw_v) > 0 else 0.06
 
         # Scheduler
-        sch_cls = int(round(_interp_nearest(sched_t, sched_cls, t_s))) if len(sched_t) > 0 else 1
+        sch_cls = round(_interp_nearest(sched_t, sched_cls, t_s)) if len(sched_t) > 0 else 1
         sch_out = _interp_nearest(sched_t, sched_out, t_s) if len(sched_t) > 0 else 0.0
 
         # Beta controller

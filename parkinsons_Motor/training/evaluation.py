@@ -22,6 +22,7 @@ over a heterogeneous set of metrics without unpacking dataclasses.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -274,7 +275,7 @@ class EvaluationSuite:
         deltas: list[float] = []
         for t in ds.trajectories:
             amps = t.amplitudes()
-            for prev, cur in zip(amps[:-1], amps[1:]):
+            for prev, cur in itertools.pairwise(amps):
                 deltas.append(abs(cur - prev))
         return _mean(deltas)
 

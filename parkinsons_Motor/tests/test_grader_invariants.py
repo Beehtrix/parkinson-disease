@@ -52,7 +52,7 @@ def episode(request):
 
 def test_components_are_in_unit_interval(episode) -> None:
     _, _, details = episode
-    for name in COMPONENTS + ("therapeutic_engagement", "pre_penalty_score", "overall_score"):
+    for name in (*COMPONENTS, "therapeutic_engagement", "pre_penalty_score", "overall_score"):
         assert 0.0 <= details[name] <= 1.0, name
 
 

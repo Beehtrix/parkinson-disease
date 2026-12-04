@@ -29,7 +29,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from parkinsons_Motor.tasks import get_task  # noqa: E402
+from parkinsons_Motor.tasks import get_task
 
 SUMMARY_JSON = REPO_ROOT / "outputs" / "benchmark" / "summary.json"
 PLOTS_DIR = REPO_ROOT / "plots" / "benchmark"

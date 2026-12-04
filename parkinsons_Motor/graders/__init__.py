@@ -20,6 +20,7 @@ from .medium_grader import grade_medium
 from .scenario_graders import grade_scenario
 
 __all__ = [
+    "GRADER_REGISTRY",
     "beta_score",
     "compute_component_details",
     "compute_score",
@@ -27,11 +28,10 @@ __all__ = [
     "efficiency_score",
     "force_score",
     "grade_easy",
-    "grade_medium",
-    "grade_hard",
     "grade_expert",
+    "grade_hard",
+    "grade_medium",
     "grade_scenario",
-    "GRADER_REGISTRY",
     "is_success",
     "recovery_score",
     "safety_score",

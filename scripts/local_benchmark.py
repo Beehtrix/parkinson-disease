@@ -250,7 +250,7 @@ def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _bar(score: float, width: int = 20) -> str:
-    filled = int(round(score * width))
+    filled = round(score * width)
     return "#" * filled + "-" * (width - filled)
 
 

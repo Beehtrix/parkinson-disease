@@ -488,9 +488,9 @@ def save_training_plots(
 
 
 __all__ = [
+    "compare_trajectories",
+    "plot_baseline_vs_trained",
     "plot_training_dashboard",
     "plot_training_loss",
-    "plot_baseline_vs_trained",
-    "compare_trajectories",
     "save_training_plots",
 ]

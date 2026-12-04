@@ -22,7 +22,7 @@ import contextlib
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -193,7 +193,7 @@ def _test_apply_chat_template_thinking_off() -> None:
     import parkinsons_Motor.train as train
 
     class _TokSupports:
-        seen: dict = {}
+        seen: ClassVar[dict] = {}  # records kwargs across calls
 
         def apply_chat_template(self, msgs, tokenize=True, add_generation_prompt=False, **kw):
             _TokSupports.seen = dict(kw)

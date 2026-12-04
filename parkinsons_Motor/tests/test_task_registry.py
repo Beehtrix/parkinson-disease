@@ -33,7 +33,7 @@ def test_alias_episode_is_identical_to_public_episode(alias: str, public_id: str
                 )
             )
             rewards.append(obs.reward)
-        return rewards + [obs.grader_score]
+        return [*rewards, obs.grader_score]
 
     assert run(alias) == run(public_id)
 

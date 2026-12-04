@@ -422,12 +422,12 @@ def make_replay_reward_fn(
 
     def reward_fn(
         completions: Sequence[Any],
-        prompts: Sequence[Any] | None = None,  # noqa: ARG001 - TRL passes this
-        completion_ids: Sequence[Any] | None = None,  # noqa: ARG001
+        prompts: Sequence[Any] | None = None,
+        completion_ids: Sequence[Any] | None = None,
         task_id: Sequence[str] | None = None,
         seed: Sequence[int] | None = None,
         history_actions: Sequence[str] | None = None,
-        step_idx: Sequence[int] | None = None,  # noqa: ARG001
+        step_idx: Sequence[int] | None = None,
         **_extra: Any,
     ) -> list[float]:
         n = len(completions)

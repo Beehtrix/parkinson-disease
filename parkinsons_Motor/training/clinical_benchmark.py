@@ -275,4 +275,4 @@ def compare_to_literature(
     return out
 
 
-__all__ = ["compare_to_literature", "CLINICAL_TARGETS", "LiteratureTarget"]
+__all__ = ["CLINICAL_TARGETS", "LiteratureTarget", "compare_to_literature"]

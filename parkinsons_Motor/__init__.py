@@ -11,6 +11,6 @@ from .core.models import ParkinsonsMotorAction, ParkinsonsMotorObservation
 
 __all__ = [
     "ParkinsonsMotorAction",
-    "ParkinsonsMotorObservation",
     "ParkinsonsMotorEnv",
+    "ParkinsonsMotorObservation",
 ]

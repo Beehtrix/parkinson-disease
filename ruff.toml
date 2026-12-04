@@ -9,8 +9,10 @@ extend-exclude = [
 
 [lint]
 # pycodestyle errors, pyflakes and bugbear. More rule families are enabled in follow-ups.
-select = ["E4", "E7", "E9", "F", "B", "I", "UP", "ASYNC", "C4", "PIE", "SIM"]
+select = ["E4", "E7", "E9", "F", "B", "I", "UP", "ASYNC", "C4", "PIE", "SIM", "RUF"]
 ignore = [
+    "RUF001", "RUF002", "RUF003",  # ×, –, β etc. are intentional scientific notation
+    "RUF022",  # some __all__ lists are deliberately grouped by topic with comments
     "C408",  # dict(key=value) reads better than a literal in the environment's config tables
     "B905",  # zip(strict=...) would change behaviour; enable once call sites are reviewed
 ]
