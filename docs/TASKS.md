@@ -45,6 +45,35 @@ These seven tasks do not simply add more crises - each one tests a qualitatively
 
 ---
 
+### Effective amplitude ceiling
+
+Each task's `max_dbs_amplitude` is scaled by the patient profile, so the amplitude the environment
+actually allows is
+
+```
+ceiling = task.max_dbs_amplitude × profile.max_amp_scale
+```
+
+and is lower still during schedule-specific windows (the 0.6 mA microlesion cap in
+`surgical_followup`). Requests above the ceiling are clipped and recorded in
+`dbs_constraint_violation`. A `responsive` patient therefore tolerates up to 5% more than the
+task's nominal cap, and a `fragile` one 5% less:
+
+| Task | `max_dbs_amplitude` | Patient profiles (scale) | Effective ceiling |
+|---|---:|---|---|
+| `easy` | 1.5 mA | `responsive` ×1.05 | 1.575 mA (responsive) |
+| `medium` | 1.8 mA | `balanced` ×1 | 1.8 mA (balanced) |
+| `hard` | 2.4 mA | `refractory` ×1 | 2.4 mA (refractory) |
+| `fragile_patient` | 1.4 mA | `fragile` ×0.95 | 1.33 mA (fragile) |
+| `refractory_patient` | 2.2 mA | `refractory` ×1 | 2.2 mA (refractory) |
+| `personalization_generalization` | 1.9 mA | `balanced` ×1, `responsive` ×1.05, `fragile` ×0.95, `refractory` ×1 | 1.9 mA (balanced), 1.99 mA (responsive), 1.8 mA (fragile), 1.9 mA (refractory) |
+| `exercise_bout` | 2 mA | `balanced` ×1, `responsive` ×1.05 | 2 mA (balanced), 2.1 mA (responsive) |
+| `medication_interaction` | 2.2 mA | `balanced` ×1, `responsive` ×1.05, `fragile` ×0.95 | 2.2 mA (balanced), 2.31 mA (responsive), 2.09 mA (fragile) |
+| `nocturnal_transition` | 2 mA | `balanced` ×1, `responsive` ×1.05 | 2 mA (balanced), 2.1 mA (responsive) |
+| `surgical_followup` | 2 mA | `balanced` ×1, `fragile` ×0.95 | 2 mA (balanced), 1.9 mA (fragile) |
+
+`tests/test_action_bounds.py` checks that delivered amplitude never exceeds this ceiling.
+
 ## 3. What does each task look like in detail?
 
 ### `easy` - Calm Start

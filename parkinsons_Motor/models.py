@@ -61,7 +61,8 @@ class ParkinsonsMotorAction(Action):
         ge=0.0,
         le=5.0,
         description=(
-            "DBS stimulation current in mA [0, 5]. Clipped to task ceiling at runtime. "
+            "DBS stimulation current in mA [0, 5]. Clipped at runtime to the effective ceiling "
+            "(task max_dbs_amplitude x patient-profile max_amp_scale, lower during schedule windows). "
             "Primary driver of cortical axon entrainment (via 12×15 lookup table). "
             "Higher amplitude → stronger beta and tremor suppression but faster side_effect_load "
             "accumulation. Sustained max amplitude causes adaptation (diminishing returns)."

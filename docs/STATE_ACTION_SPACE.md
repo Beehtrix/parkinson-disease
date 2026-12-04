@@ -14,7 +14,7 @@ Three of the four control the brain stimulator itself - how strong the pulse is,
 
 | Action field | Range | Role | Clinical meaning |
 |---|---|---|---|
-| `dbs_amplitude` | 0–5 mA | Stimulation strength | Primary driver of axon recruitment and beta suppression. Task ceiling enforced at runtime. |
+| `dbs_amplitude` | 0–5 mA | Stimulation strength | Primary driver of axon recruitment and beta suppression. Clipped at runtime to the effective ceiling: task maximum × patient-profile scale, lower during schedule windows (see [TASKS.md](./TASKS.md#effective-amplitude-ceiling)). |
 | `dbs_pulse_width` | 0.06–0.20 ms | Pulse duration | Wider pulses recruit axons beyond the target nucleus volume. |
 | `dbs_frequency` | 60–185 Hz | Pulse-train rate | Beta suppression peaks at ~130 Hz; lower preferentially helps tremor; higher adds side effects. |
 
