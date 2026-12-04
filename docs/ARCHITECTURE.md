@@ -110,42 +110,48 @@ MyoSuite calculates computationally heavy musculoskeletal physics. Training an R
 
 ## 5. Metrics Tracked
 
-- `force_preserved`: Primary proxy for patient mobility.
-- `beta_arv`: The pathological driver the agent must suppress.
-- `side_effect_load`: The penalty boundary.
-- `grader_score`: The objective Hackathon validation proxy.
+- `force_preserved`: primary proxy for patient mobility.
+- `beta_arv`: the pathological driver the agent must suppress.
+- `side_effect_load`: the safety budget.
+- `grader_score`: the episode's benchmark score in [0, 1], computed deterministically by the
+  task's grader at the end of the episode.
 
 ---
 
 ## 6. Codebase Layout
 
 ```text
-parkinsons_Motor/
-|- core/
-|  |- calibration.py
-|  |- models.py
-|  `- patient_profiles.py
-|- tasks/
-|  |- base.py
-|  |- scenarios.py
-|  `- registry.py
-|- graders/
-|  |- components.py
-|  |- rules.py
-|  `- dbs_graders.py
-|- evaluation/
-|  |- eval_suite.py
-|  `- tremor_policy_search.py
-|- tests/
-|  |- smoke_test.py
-|  `- test_remote.py
-|- server/
-`- static/
+parkinsons_Motor/                  the environment package (also the Hugging Face Space build context)
+|- models.py, client.py            action/observation models and the WebSocket client
+|- brain_calibrator.py             loads the Fleming model data into the calibrated timeline
+|- patient_profiles.py             the four patient profiles
+|- core/                           stable import surface: models, calibration, events, profiles
+|  `- events.py                    stochastic clinical events and schedules
+|- tasks/                          task definitions (easy/medium/hard + expert) and the registry
+|- graders/                        component scores, gates, hard-failure rules, task graders
+|- server/                         OpenEnv FastAPI app, environment dynamics, /viewer routes
+|- demo/                           the viewer's live agent demo (LLM or local heuristic)
+|- evaluation/                     scripted-baseline benchmark and tremor policy search
+|- training/, train.py             GRPO training pipeline, rollouts, plots, LLM evaluation
+|- inference.py                    reference LLM agent for the HTTP/WebSocket API
+|- fleming-model-based-brain/      Fleming et al. (2023) data (GPL-3.0, see its README)
+|- static/myosuite_demo/           vendored 3D viewer (third-party, see THIRD_PARTY_NOTICES.md)
+`- tests/                          pytest suite (see below)
+
+scripts/                           benchmarks, plotting, data provenance (scripts/data/)
+notebooks/                         Colab GRPO training notebook
+outputs/                           saved results, each indexed in outputs/README.md
+docs/                              documentation (index: docs/README.md)
 ```
 
-This split keeps the repo presentable:
-- `core/` contains benchmark logic primitives
-- `tasks/` contains scenario definitions and lookup
-- `graders/` contains deterministic evaluation math
-- `evaluation/` contains benchmark/report generation code
-- `tests/` contains validation entrypoints
+The tests cover, among other things:
+- determinism: the same task and seed give an identical episode
+- golden scores: the reference results are pinned, so any change in dynamics shows up
+- calibration against the raw Fleming data
+- grader invariants
+- clinical events and patient profiles
+- the HTTP, WebSocket and client APIs
+- privileged-data leakage
+- consistency between the docs and the code
+
+Run them with `cd parkinsons_Motor && uv run pytest`.
