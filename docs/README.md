@@ -19,6 +19,7 @@ Start with the [project README](../README.md) for an overview, installation and 
 |---|---|
 | [BENCHMARK_GRADE.md](./BENCHMARK_GRADE.md) | Why the environment is designed as a benchmark: held-out cases, difficulty ladder, baselines |
 | [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md) | Annotated bibliography: source models, clinical literature, related RL-for-DBS work |
+| [LIMITATIONS.md](./LIMITATIONS.md) | What the simulator and the reported results do **not** establish: read before citing results |
 | [CONTEXT.md](./CONTEXT.md) | Short project brief |
 
 ## Results and write-ups
