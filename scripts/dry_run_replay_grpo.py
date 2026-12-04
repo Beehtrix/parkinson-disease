@@ -26,6 +26,7 @@ Usage:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
@@ -265,10 +266,8 @@ def _test_package_reexport() -> None:
 
 def main() -> int:
     os.environ.setdefault("PYTHONIOENCODING", "utf-8")
-    try:
+    with contextlib.suppress(Exception):
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    except Exception:
-        pass
 
     print(
         textwrap.dedent("""

@@ -194,12 +194,11 @@ def _find_balanced_json(text: str) -> str | None:
             if depth == 0:
                 start = i
             depth += 1
-        elif ch == "}":
-            if depth > 0:
-                depth -= 1
-                if depth == 0 and start >= 0:
-                    last = text[start : i + 1]
-                    start = -1
+        elif ch == "}" and depth > 0:
+            depth -= 1
+            if depth == 0 and start >= 0:
+                last = text[start : i + 1]
+                start = -1
     return last
 
 

@@ -55,9 +55,8 @@ def hard_failure_penalty(
         penalty += 0.04
     if task.task_id in {"medium", "hard"} and details["safety_score"] == 0.0:
         penalty += 0.10
-    if task.task_id in {"medium", "hard"}:
-        if mean_constraint_violation(trajectory) > 0.20:
-            penalty += 0.08
+    if task.task_id in {"medium", "hard"} and mean_constraint_violation(trajectory) > 0.20:
+        penalty += 0.08
 
     # ---- Public tasks ----------------------------------------------------
     if task.task_id == "easy":

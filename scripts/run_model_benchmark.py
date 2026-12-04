@@ -23,6 +23,7 @@ Override env vars:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import csv
 import json
 import os
@@ -36,10 +37,8 @@ from typing import Any
 for _s in ("stdout", "stderr"):
     _stream = getattr(sys, _s, None)
     if _stream and hasattr(_stream, "reconfigure"):
-        try:
+        with contextlib.suppress(Exception):
             _stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
 
 from openai import OpenAI
 

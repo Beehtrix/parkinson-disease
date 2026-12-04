@@ -31,6 +31,7 @@ Environment variables:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import sys
@@ -44,10 +45,8 @@ from typing import Any
 for _stream_name in ("stdout", "stderr"):
     _stream = getattr(sys, _stream_name, None)
     if _stream is not None and hasattr(_stream, "reconfigure"):
-        try:
+        with contextlib.suppress(Exception):
             _stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
 
 from openai import OpenAI
 
@@ -654,7 +653,7 @@ def _aggregate_per_task(
         graded = [r["score_details"] for r in runs if r.get("score_details")]
         component_means: dict[str, float] = {}
         if graded:
-            keys = sorted({k for d in graded for k in d.keys()})
+            keys = sorted({k for d in graded for k in d})
             for k in keys:
                 vals = [d.get(k, 0.0) for d in graded]
                 component_means[k] = sum(vals) / len(vals)

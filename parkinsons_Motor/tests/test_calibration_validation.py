@@ -47,7 +47,8 @@ def test_entrainment_surface_matches_the_published_sweep(state) -> None:
     ent = np.loadtxt(calibrator._PARK_SEN / "Collaterals_Entrained_values.txt", delimiter=",")
     assert state.dbs_entrainment.shape == (12, 15)
     np.testing.assert_allclose(state.dbs_entrainment, ent / 100.0)  # percent -> fraction
-    assert 0.0 <= state.dbs_entrainment.min() and state.dbs_entrainment.max() <= 1.0
+    assert state.dbs_entrainment.min() >= 0.0
+    assert state.dbs_entrainment.max() <= 1.0
 
 
 def test_sweep_axes_match_the_action_space_bounds(state) -> None:

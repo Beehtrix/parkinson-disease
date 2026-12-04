@@ -18,6 +18,7 @@ Run from repo root:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import sys
 import time
 from pathlib import Path
@@ -129,10 +130,8 @@ async def _main_async() -> None:
         )
     finally:
         hb.cancel()
-        try:
+        with contextlib.suppress(asyncio.CancelledError):
             await hb
-        except asyncio.CancelledError:
-            pass
 
     elapsed = time.perf_counter() - t0
 
