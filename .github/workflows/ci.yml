@@ -54,8 +54,10 @@ jobs:
           cache-dependency-glob: parkinsons_Motor/uv.lock
       - name: Install (locked)
         run: uv sync --locked --extra dev
-      - name: Run tests
-        run: uv run pytest
+      - name: Run tests with coverage
+        run: >-
+          uv run pytest --cov --cov-report=term-missing:skip-covered
+          --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY"
 
   docker:
     name: Docker image (Hugging Face Space)
