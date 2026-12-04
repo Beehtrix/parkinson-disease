@@ -233,12 +233,7 @@ def plot_baseline_vs_trained(
 
     base_by_task = {r["task_id"]: r for r in baseline_results}
     trained_by_task = {r["task_id"]: r for r in trained_results}
-    tasks = [t for t in (list(base_by_task.keys()) + list(trained_by_task.keys()))]
-    seen: list[str] = []
-    for t in tasks:
-        if t not in seen:
-            seen.append(t)
-    tasks = seen
+    tasks = list(dict.fromkeys([*base_by_task, *trained_by_task]))  # union, first-seen order
 
     base_means = [float(base_by_task.get(t, {}).get("mean_score", 0.0)) for t in tasks]
     base_stds = [float(base_by_task.get(t, {}).get("std_score", 0.0)) for t in tasks]
