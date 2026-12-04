@@ -28,7 +28,7 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 
 [![HF Space](https://img.shields.io/badge/HuggingFace-Space-blue)](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) [![Model](https://img.shields.io/badge/HuggingFace-Model-orange)](https://huggingface.co/virustechhacks/dbs-grpo-qwen3-4b) [![WandB](https://img.shields.io/badge/WandB-Training_Logs-yellow)](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) [![YouTube](https://img.shields.io/badge/YouTube-Demo-red)](https://youtu.be/ocF6SzPHexE) [![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green)](https://github.com/meta-pytorch/OpenEnv) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[Intended use](#intended-use-and-medical-disclaimer) · [The Problem](#the-problem) · [What This Is](#what-this-is) · [How It Works](#how-it-works) · [Tasks](#tasks) · [Training](#training) · [Results](#results) · [Quick Start](#quick-start) · [Docs](#docs)
+[Intended use](#intended-use-and-medical-disclaimer) · [Installation](#installation) · [The Problem](#the-problem) · [What This Is](#what-this-is) · [How It Works](#how-it-works) · [Tasks](#tasks) · [Training](#training) · [Results](#results) · [Quick Start](#quick-start) · [Docs](#docs)
 
 ---
 
@@ -278,9 +278,27 @@ That is what a principled two-stage training pipeline does. A smaller model, tra
 
 ---
 
+## Installation
+
+Requirements: Python ≥ 3.10, [uv](https://docs.astral.sh/uv/) and [Git LFS](https://git-lfs.com)
+(the calibration data is stored in LFS; without it the environment can't load).
+
+```bash
+git lfs install
+git clone https://github.com/VirusHacks/parkinson-disease.git
+cd parkinson-disease
+git lfs pull
+cd parkinsons_Motor
+uv sync --extra dev        # environment, server and test dependencies
+uv run pytest              # optional: run the test suite
+```
+
+Add `--extra analysis` for the plotting scripts. GRPO training needs a GPU stack (torch, TRL,
+Unsloth), which the training notebook installs.
+
 ## Quick Start
 
-**Run the environment**
+**Run the environment** (from the repository root)
 
 ```bash
 uv run --project parkinsons_Motor server
