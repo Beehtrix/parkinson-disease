@@ -80,7 +80,7 @@ Two events fire stochastically: a **second deterioration wave** (55% probability
 
 Fails if the agent plays it safe and lets tremor stay uncontrolled, pins the amplitude high until safety collapses around step 35, or misses the second deterioration wave entirely.
 
-A constant 1.0 mA policy scores 0.47–0.52 (fails most seeds). A good reactive agent reaches 0.58–0.70.
+A constant 1.0 mA policy scores 0.47–0.52 (fails most seeds). The zero-shot Qwen2.5-72B agent scores 0.50–0.54 in the committed runs.
 
 ---
 
@@ -264,21 +264,21 @@ We didn't pick numbers that "feel right." We ran the simplest possible policy - 
 
 Yes. The simple constant-dose policy was run 5 times on each task. Easy always beats medium, medium always beats hard, and hard never passes - so the difficulty labels are real, not aspirational.
 
-Constant 1.0 mA / 0.13 ms / 130 Hz / `motor_command = target` across 5 seeds:
+Constant 1.0 mA / 0.13 ms / 130 Hz / `motor_command = target` across 5 seeds (11, 42, 99, 7, 33); `tests/test_docs_tasks_table.py` recomputes this table:
 
-| Task | s1 | s2 | s3 | s4 | s5 | Min | Threshold | Passes? |
+| Task | seed 11 | seed 42 | seed 99 | seed 7 | seed 33 | Min | Threshold | Passes? |
 |---|---:|---:|---:|---:|---:|---:|---:|:---:|
 | `easy` | 0.724 | 0.731 | 0.804 | 0.739 | 0.744 | **0.72** | 0.55 | Always |
 | `medium` | 0.485 | 0.470 | 0.518 | 0.476 | 0.509 | **0.47** | 0.52 | Never |
-| `hard` | 0.358 | 0.231 | 0.338 | 0.252 | 0.329 | **0.23** | 0.42 | Never |
+| `hard` | 0.309 | 0.186 | 0.286 | 0.207 | 0.281 | **0.19** | 0.42 | Never |
 
-A reactive LLM agent (Qwen2.5-72B, no training) does measurably better - but the hard task is still out of reach by design.
+A zero-shot LLM agent (Qwen2.5-72B, no training) does better on easy and reaches the medium threshold on one seed, but the hard task stays out of reach. LLM numbers are from the committed runs in `outputs/benchmark/qwen25_72b/` (seeds 0–2).
 
-| Task | Constant baseline | Reactive LLM (72B) | Threshold | Gap to close |
+| Task | Constant baseline | Zero-shot Qwen2.5-72B | Threshold | Gap to close |
 |---|---:|---:|---:|---:|
-| `easy` | 0.72–0.80 | 0.78–0.88 | 0.55 | Already passing |
-| `medium` | 0.47–0.52 | 0.58–0.70 | 0.52 | LLM clears with correct rescue |
-| `hard` | 0.23–0.36 | 0.48–0.62 | 0.42 | **~0.06–0.20 remaining** |
+| `easy` | 0.72–0.80 | 0.75–0.82 | 0.55 | Already passing |
+| `medium` | 0.47–0.52 | 0.50–0.54 | 0.52 | Borderline (1 of 3 seeds passes) |
+| `hard` | 0.19–0.31 | 0.27–0.31 | 0.42 | **~0.11–0.15 remaining** |
 
 ---
 
