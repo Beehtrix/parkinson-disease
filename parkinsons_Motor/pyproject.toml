@@ -11,7 +11,26 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openenv-parkinsons_Motor"
 version = "0.1.0"
-description = "Parkinsons Motor environment for OpenEnv"
+description = "MotorAssistEnv: an OpenEnv reinforcement-learning environment for adaptive closed-loop Deep Brain Stimulation in Parkinson's disease (research simulator, not a medical device)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "The MotorAssistEnv contributors" }]
+keywords = [
+    "reinforcement-learning", "openenv", "deep-brain-stimulation", "parkinsons-disease",
+    "closed-loop-control", "benchmark", "llm-agents",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
 requires-python = ">=3.10"
 dependencies = [
     # Core OpenEnv runtime (provides FastAPI server + HTTP client types)
@@ -23,6 +42,14 @@ dependencies = [
     "scipy>=1.11.0",
     "openai>=2.32.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/VirusHacks/parkinson-disease"
+Documentation = "https://github.com/VirusHacks/parkinson-disease/tree/main/docs"
+Repository = "https://github.com/VirusHacks/parkinson-disease"
+Issues = "https://github.com/VirusHacks/parkinson-disease/issues"
+Changelog = "https://github.com/VirusHacks/parkinson-disease/blob/main/CHANGELOG.md"
+"Hugging Face Space" = "https://huggingface.co/spaces/virustechhacks/parkinsons_Motor"
 
 [project.optional-dependencies]
 dev = [
