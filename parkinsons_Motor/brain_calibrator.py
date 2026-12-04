@@ -28,6 +28,7 @@ ground-truth Parkinson dynamics for the RL environment.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -38,6 +39,8 @@ import numpy as np
 _HERE = Path(__file__).resolve().parent
 _PARK_SEN = _HERE / "fleming-model-based-brain"
 _RESULTS = _PARK_SEN / "Model_Results"
+
+logger = logging.getLogger(__name__)
 
 _LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/"
 
@@ -142,15 +145,15 @@ def _csv(name: str) -> np.ndarray | None:
     """Load a single-column CSV. Memory-efficient to prevent OOM on HuggingFace."""
     p = _RESULTS / (name + ".csv")
     if not p.exists():
-        print(f"[calibrator] File not found: {p}", flush=True)
+        logger.warning("calibration file not found: %s", p)
         return None
     _raise_if_lfs_pointer(p)
     try:
-        print(f"[calibrator] Loading {p.name} ({p.stat().st_size / 1e6:.2f} MB)...", flush=True)
+        logger.debug("loading %s (%.2f MB)", p.name, p.stat().st_size / 1e6)
         with open(p) as f:
             return np.array([float(line) for line in f if line.strip()], dtype=np.float32)
-    except Exception as e:
-        print(f"[calibrator] Error loading {p.name}: {e}", flush=True)
+    except (OSError, ValueError) as e:
+        logger.error("could not load calibration file %s: %s", p.name, e)
         return None
 
 
@@ -210,9 +213,9 @@ def calibrate(verbose: bool = False) -> CalibratedBrainState:
         state.dbs_entrainment = ent
         state.dbs_amplitudes_ma = amps
         state.dbs_pulse_widths_ms = pws
-    except Exception as e:
-        if verbose:
-            print(f"[calibrator] DBS lookup failed: {e}")
+    except (OSError, ValueError) as e:
+        # Without the entrainment surface DBS has no modelled effect; always surface this.
+        logger.warning("DBS parameter lookup could not be loaded: %s", e)
 
     # ── load CSV signals ──────────────────────────────────────────────────────
     motor_t = _csv_safe("Motor_Symptom_Sample_Times")  # (100,) seconds
@@ -243,8 +246,7 @@ def calibrate(verbose: bool = False) -> CalibratedBrainState:
 
     n = len(motor_t)
     if n == 0:
-        if verbose:
-            print("[calibrator] No Motor_Symptom_Sample_Times found")
+        logger.error("no Motor_Symptom_Sample_Times found; calibration is empty")
         return state
 
     # ── normalization bounds ──────────────────────────────────────────────────
@@ -335,15 +337,17 @@ def calibrate(verbose: bool = False) -> CalibratedBrainState:
     nonzero_force = [w.force_amplitude for w in all_windows if w.force_amplitude > 0]
     state.baseline_force = float(np.median(nonzero_force)) if nonzero_force else 0.0
 
-    if verbose:
-        print(
-            f"[calibrator] {len(state.timeline)} windows loaded from CSVs | "
-            f"tremor={state.baseline_tremor_arv:.3f} "
-            f"beta={state.baseline_beta_arv:.4f} "
-            f"sEMG={state.baseline_semg_arv:.3f} "
-            f"DBS_median={state.baseline_dbs_amplitude:.3f}mA "
-            f"force_median={state.baseline_force:.1f}"
-        )
+    logger.log(
+        logging.INFO if verbose else logging.DEBUG,
+        "%d calibration windows loaded | tremor=%.3f beta=%.4f sEMG=%.3f "
+        "DBS_median=%.3fmA force_median=%.1f",
+        len(state.timeline),
+        state.baseline_tremor_arv,
+        state.baseline_beta_arv,
+        state.baseline_semg_arv,
+        state.baseline_dbs_amplitude,
+        state.baseline_force,
+    )
 
     return state
 
@@ -418,6 +422,7 @@ def get_window_idx(brain_state: CalibratedBrainState, idx: int) -> WindowFeature
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     bs = calibrate(verbose=True)
     print("\nPhysiological reference points:")
     print(f"  healthy_force     : {bs.healthy_force_mn:.0f} mN  (max observed = 100% healthy)")
