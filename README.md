@@ -297,7 +297,7 @@ obs = env.reset(task_id="hard", seed=42)
 for _ in range(obs.metadata["episode_steps"]):
     action = ParkinsonsMotorAction(
         dbs_amplitude=1.2,
-        dbs_pulse_width=130,
+        dbs_pulse_width=0.13,   # ms (130 µs); valid range 0.06–0.20
         dbs_frequency=130.0,
         motor_command=obs.target_output,
     )
