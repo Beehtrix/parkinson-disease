@@ -39,6 +39,7 @@ try:
     from parkinsons_Motor.server.parkinsons_Motor_environment import (
         ParkinsonsMotorEnvironment,
     )
+    from parkinsons_Motor.tasks import get_task
 except ImportError as e:
     print(f"[ERROR] Could not import environment: {e}")
     print("Run with:  uv run --project parkinsons_Motor python local_benchmark.py")
@@ -170,10 +171,11 @@ POLICIES: dict[str, Callable] = {
     "adaptive": policy_adaptive,
 }
 
+# Success thresholds come from the task registry, the same values the environment's
+# grader uses (legacy ids such as beta_suppression resolve to their public tasks).
 SUCCESS_THRESHOLD = {
-    "beta_suppression": 0.54,
-    "tremor_correction": 0.32,
-    "full_episode": 0.60,
+    task_id: get_task(task_id).success_threshold
+    for task_id in ("beta_suppression", "tremor_correction", "full_episode")
 }
 
 # ── episode runner ─────────────────────────────────────────────────────────────

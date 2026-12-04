@@ -26,17 +26,16 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from ..tasks import get_task
+
 # ``Trajectory`` is needed only for isinstance checks in compare_trajectories;
 # import it lazily inside that function to avoid a circular dependency on
 # ``parkinsons_Motor.train`` at module-load time.
 
-# Default success thresholds for each curriculum task. These match the
-# ``success_threshold`` values published in TASKS.md and are used as guide
-# lines on the dashboards.
+# Success thresholds for the curriculum tasks, drawn as guide lines on the
+# dashboards. Read from the task registry so they can never drift from grading.
 _TASK_THRESHOLDS: dict[str, float] = {
-    "easy": 0.55,
-    "medium": 0.52,
-    "hard": 0.42,
+    task_id: get_task(task_id).success_threshold for task_id in ("easy", "medium", "hard")
 }
 
 

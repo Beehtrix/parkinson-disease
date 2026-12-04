@@ -26,6 +26,8 @@ import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 
+from parkinsons_Motor.tasks import get_task
+
 # ── CLI args ──────────────────────────────────────────────────────────────────
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -58,7 +60,7 @@ TRAINED_KEY = f"{TRAINED_LABEL}\n(ours)"
 ALL_MODELS = {**BASELINES, TRAINED_KEY: TRAINED}
 
 TASKS = ["easy", "medium", "hard"]
-THRESHOLDS = {"easy": 0.55, "medium": 0.52, "hard": 0.42}
+THRESHOLDS = {t: get_task(t).success_threshold for t in ("easy", "medium", "hard")}
 TASK_LABELS = ["Easy\n(36 steps)", "Medium\n(60 steps)", "Hard\n(150 steps)"]
 
 COLORS = {

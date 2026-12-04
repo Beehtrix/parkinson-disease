@@ -25,6 +25,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from parkinsons_Motor.tasks import get_task  # noqa: E402
+
 SUMMARY_JSON = REPO_ROOT / "outputs" / "benchmark" / "summary.json"
 PLOTS_DIR = REPO_ROOT / "plots" / "benchmark"
 PLOTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -36,7 +40,7 @@ MODEL_COLORS = {
     "Mistral-7B": "#55A868",
 }
 TASK_COLORS = {"easy": "#2CA02C", "medium": "#FF7F0E", "hard": "#D62728"}
-TASK_THRESHOLDS = {"easy": 0.55, "medium": 0.52, "hard": 0.42}
+TASK_THRESHOLDS = {t: get_task(t).success_threshold for t in ("easy", "medium", "hard")}
 
 plt.rcParams.update(
     {
