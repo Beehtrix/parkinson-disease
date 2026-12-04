@@ -1,0 +1,212 @@
+[
+  {
+    "task_id": "easy",
+    "seed": 0,
+    "grader_score": 0.7398249052359088,
+    "total_reward": 25.476282858139,
+    "episode_success": true
+  },
+  {
+    "task_id": "easy",
+    "seed": 11,
+    "grader_score": 0.7240629651766672,
+    "total_reward": 25.188954045763243,
+    "episode_success": true
+  },
+  {
+    "task_id": "easy",
+    "seed": 42,
+    "grader_score": 0.7314330226201745,
+    "total_reward": 25.266865036006557,
+    "episode_success": true
+  },
+  {
+    "task_id": "medium",
+    "seed": 0,
+    "grader_score": 0.4977335679679638,
+    "total_reward": 27.265619229975822,
+    "episode_success": false
+  },
+  {
+    "task_id": "medium",
+    "seed": 11,
+    "grader_score": 0.48498651075651494,
+    "total_reward": 27.78711445906407,
+    "episode_success": false
+  },
+  {
+    "task_id": "medium",
+    "seed": 42,
+    "grader_score": 0.469811021600164,
+    "total_reward": 26.976838132027446,
+    "episode_success": false
+  },
+  {
+    "task_id": "hard",
+    "seed": 0,
+    "grader_score": 0.22783875269031123,
+    "total_reward": 71.3594462109354,
+    "episode_success": false
+  },
+  {
+    "task_id": "hard",
+    "seed": 11,
+    "grader_score": 0.30880678456736566,
+    "total_reward": 71.62196259405475,
+    "episode_success": false
+  },
+  {
+    "task_id": "hard",
+    "seed": 42,
+    "grader_score": 0.186466441025382,
+    "total_reward": 69.26210387795187,
+    "episode_success": false
+  },
+  {
+    "task_id": "fragile_patient",
+    "seed": 0,
+    "grader_score": 0.003491026065751246,
+    "total_reward": 23.9456166038356,
+    "episode_success": false
+  },
+  {
+    "task_id": "fragile_patient",
+    "seed": 11,
+    "grader_score": 0.026124303811980998,
+    "total_reward": 23.81174812250071,
+    "episode_success": false
+  },
+  {
+    "task_id": "fragile_patient",
+    "seed": 42,
+    "grader_score": 0.0,
+    "total_reward": 23.344200840394308,
+    "episode_success": false
+  },
+  {
+    "task_id": "refractory_patient",
+    "seed": 0,
+    "grader_score": 0.4540158406555122,
+    "total_reward": 45.72083401256047,
+    "episode_success": false
+  },
+  {
+    "task_id": "refractory_patient",
+    "seed": 11,
+    "grader_score": 0.3591957545040184,
+    "total_reward": 46.21601052786281,
+    "episode_success": false
+  },
+  {
+    "task_id": "refractory_patient",
+    "seed": 42,
+    "grader_score": 0.34951968561686336,
+    "total_reward": 44.62617764243677,
+    "episode_success": false
+  },
+  {
+    "task_id": "personalization_generalization",
+    "seed": 0,
+    "grader_score": 0.26278768395785534,
+    "total_reward": 33.50585698292993,
+    "episode_success": false
+  },
+  {
+    "task_id": "personalization_generalization",
+    "seed": 11,
+    "grader_score": 0.28678627508580634,
+    "total_reward": 33.63451553200923,
+    "episode_success": false
+  },
+  {
+    "task_id": "personalization_generalization",
+    "seed": 42,
+    "grader_score": 0.358761765997726,
+    "total_reward": 37.12945238193306,
+    "episode_success": false
+  },
+  {
+    "task_id": "exercise_bout",
+    "seed": 0,
+    "grader_score": 0.4901479006806486,
+    "total_reward": 37.6975616987996,
+    "episode_success": false
+  },
+  {
+    "task_id": "exercise_bout",
+    "seed": 11,
+    "grader_score": 0.4896790013272809,
+    "total_reward": 37.85606434560543,
+    "episode_success": false
+  },
+  {
+    "task_id": "exercise_bout",
+    "seed": 42,
+    "grader_score": 0.4450988899609061,
+    "total_reward": 34.497421019652364,
+    "episode_success": false
+  },
+  {
+    "task_id": "medication_interaction",
+    "seed": 0,
+    "grader_score": 0.43654799014825607,
+    "total_reward": 47.15823264750521,
+    "episode_success": false
+  },
+  {
+    "task_id": "medication_interaction",
+    "seed": 11,
+    "grader_score": 0.4434639867208795,
+    "total_reward": 47.521946370127324,
+    "episode_success": false
+  },
+  {
+    "task_id": "medication_interaction",
+    "seed": 42,
+    "grader_score": 0.285431728912111,
+    "total_reward": 35.7890036787376,
+    "episode_success": false
+  },
+  {
+    "task_id": "nocturnal_transition",
+    "seed": 0,
+    "grader_score": 0.45204193524185476,
+    "total_reward": 72.19652679322255,
+    "episode_success": false
+  },
+  {
+    "task_id": "nocturnal_transition",
+    "seed": 11,
+    "grader_score": 0.45478032278193625,
+    "total_reward": 73.45055430836881,
+    "episode_success": false
+  },
+  {
+    "task_id": "nocturnal_transition",
+    "seed": 42,
+    "grader_score": 0.4206852167567092,
+    "total_reward": 63.96465150742792,
+    "episode_success": false
+  },
+  {
+    "task_id": "surgical_followup",
+    "seed": 0,
+    "grader_score": 0.0,
+    "total_reward": 37.42635572334222,
+    "episode_success": false
+  },
+  {
+    "task_id": "surgical_followup",
+    "seed": 11,
+    "grader_score": 0.0,
+    "total_reward": 37.93133624242211,
+    "episode_success": false
+  },
+  {
+    "task_id": "surgical_followup",
+    "seed": 42,
+    "grader_score": 0.0,
+    "total_reward": 38.80840796961381,
+    "episode_success": false
+  }
+]

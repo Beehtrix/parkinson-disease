@@ -77,6 +77,8 @@ environment dynamics, calibration, events, rewards, graders or task definitions:
 - say so in the pull request and give before/after numbers for the affected tasks and seeds,
 - update or regenerate the affected files in `outputs/` and any doc that quotes them
   (see [`outputs/README.md`](./outputs/README.md)),
+- regenerate the golden scores with `python -m parkinsons_Motor.tests.golden` (the
+  `test_golden_scores` test fails until you do) and explain the change,
 - add a line to the `Unreleased` section of [CHANGELOG.md](./CHANGELOG.md).
 
 The environment is deterministic for a given task and seed, so before/after comparisons are
