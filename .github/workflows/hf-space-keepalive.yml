@@ -20,6 +20,9 @@ on:
     - cron: "0 */6 * * *"
   workflow_dispatch: {}
 
+# The job only calls the Space's public /health endpoint; it needs no repository access.
+permissions: {}
+
 concurrency:
   group: hf-space-keepalive
   cancel-in-progress: true
