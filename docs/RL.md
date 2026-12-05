@@ -1,0 +1,76 @@
+# Training with standard RL libraries
+
+MotorAssistEnv ships a [Gymnasium](https://gymnasium.farama.org) interface, so PPO, SAC and other
+standard algorithms can train on it without an LLM. It runs the environment in-process.
+
+## Install
+
+```bash
+cd parkinsons_Motor
+uv sync --extra rl          # or: pip install "openenv-parkinsons_Motor[rl]"
+```
+
+## Use
+
+```python
+import gymnasium as gym
+import parkinsons_Motor.gym_env  # registers MotorAssist/<task>-v0 for all 10 tasks
+
+env = gym.make("MotorAssist/medium-v0", reward_mode="dense+terminal", rescale_actions=True)
+obs, info = env.reset(seed=1000)
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+```
+
+To run another task or patient profile in the same environment, pass it to `reset`:
+`env.reset(seed=0, options={"task_id": "hard", "patient_profile_id": "fragile"})`.
+
+## Spaces
+
+**Action:** `Box(4)`. The four parameters are motor command [-1, 1], amplitude [0, 5] mA, pulse
+width [0.06, 0.20] ms and frequency [60, 185] Hz. Out-of-range actions are clipped. With
+`rescale_actions=True` the space is [-1, 1]^4 and is mapped onto these bounds, which is what most
+algorithms expect. Gymnasium's checker warns about the unscaled space, so use the rescaled one.
+
+**Observation:** `Box(27)`, `float32`. These are the 26 numeric fields in `gym_env.OBS_FIELDS`,
+then the episode progress (step / episode length). `force_amplitude` is divided by 1e5; the
+other fields are already of order 1. See [STATE_ACTION_SPACE.md](./STATE_ACTION_SPACE.md) for
+what each field means.
+
+Some fields are left out on purpose:
+
+| Left out | Why |
+|---|---|
+| `metadata` | Holds the hidden ground-truth amplitude, which only oracle baselines may read |
+| `event_schedule_summary` | Reveals future clinical events ([#129](https://github.com/VirusHacks/parkinson-disease/issues/129)) |
+| `active_events` | A list of strings, not a number; an encoding is a possible extension |
+| `grader_score`, `episode_success`, `grader_components`, `reward`, `done` | Outputs of the step, not inputs |
+
+## Episodes and reward
+
+Episodes have a fixed length per task: easy 36 steps, medium 60, hard 150 (see
+[TASKS.md](./TASKS.md)). `terminated` is `True` on the last step and `truncated` is always
+`False`. The grader scores only the whole episode, so the score is available on the last step,
+in `info["grader_score"]`.
+
+| `reward_mode` | Reward |
+|---|---|
+| `"dense"` (default) | The environment's per-step reward. The released adapter was trained on this one-step signal ([MODEL.md](./MODEL.md)). |
+| `"dense+terminal"` | The per-step reward plus the grader score on the last step |
+| `"terminal"` | The grader score on the last step, 0 otherwise |
+
+The [leaderboard](./LEADERBOARD.md) ranks by the grader score, not by the summed reward.
+
+## Seeds
+
+`reset(seed=s)` gives the same episode as `run_episode(policy, task, seed=s)` and the evaluator.
+The leaderboard evaluates on seeds 0-9, so **train on other seeds** (for example 1000 and up) to
+avoid fitting the evaluation episodes. Without a seed, the wrapper draws one from its own
+generator, so a wrapper seeded once gives a reproducible sequence of episodes.
+
+## Before reporting a result
+
+- **Easy is exploitable.** Six degenerate policies pass it
+  ([REWARD_DESIGN.md §6](./REWARD_DESIGN.md)). Report medium and hard first.
+- **The 1.2 mA cut-off.** A policy that settles at about 1.2 mA on easy can gain or lose a 0.14
+  penalty from rounding ([#229](https://github.com/VirusHacks/parkinson-disease/issues/229)).
+- Report the seeds, the reward mode, the number of environment steps and the wall-clock time.

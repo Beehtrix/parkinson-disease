@@ -293,7 +293,8 @@ uv sync --extra dev        # environment, server and test dependencies
 uv run pytest              # optional: run the test suite
 ```
 
-Add `--extra analysis` for the plotting scripts. GRPO training needs a GPU stack (torch, TRL,
+Add `--extra analysis` for the plotting scripts and `--extra rl` for the Gymnasium interface
+([docs/RL.md](docs/RL.md)). GRPO training needs a GPU stack (torch, TRL,
 Unsloth), which the training notebook installs.
 
 ## Quick Start
@@ -366,6 +367,7 @@ Full index: [`docs/README.md`](./docs/README.md).
 | [STATE_ACTION_SPACE.md](./docs/STATE_ACTION_SPACE.md) | All 33 observation fields, the 4 action parameters, patient profiles |
 | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) | Every reward term with clinical citations, exploit-block audit |
 | [CALIBRATION.md](./docs/CALIBRATION.md) | How the Fleming simulation becomes the environment's ground truth |
+| [RL.md](./docs/RL.md) | Train PPO/SAC and other standard RL algorithms through the Gymnasium interface |
 | [LIMITATIONS.md](./docs/LIMITATIONS.md) | What the simulator and the reported results do **not** establish |
 | [RESULTS.md](./docs/RESULTS.md) | Training narrative: baselines, SFT, GRPO runs (see the status note on unverified numbers) |
 | [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | Annotated bibliography ([BibTeX](./docs/references.bib)) |

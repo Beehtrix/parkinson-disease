@@ -59,7 +59,12 @@ analysis = [
     "matplotlib>=3.7",
     "pandas>=2.0",
 ]
+# Gymnasium interface for standard RL libraries (gym_env.py, docs/RL.md).
+rl = [
+    "gymnasium>=1.0",
+]
 dev = [
+    "gymnasium>=1.0",
     "pytest>=8.0.0",
     "pytest-cov>=4.0.0",
     "hypothesis>=6.100",
