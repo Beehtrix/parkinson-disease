@@ -62,6 +62,7 @@ Tests marked `network` talk to the live Hugging Face Space. They're skipped unle
 
 ## Making a change
 
+Docs live in `docs/` and are published as a site; preview it with `make docs`.
 Adding a policy, a patient profile or a task? [docs/EXTENDING.md](docs/EXTENDING.md) walks
 through each, including how to put a policy on the leaderboard.
 

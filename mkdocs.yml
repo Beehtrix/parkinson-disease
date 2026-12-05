@@ -1,0 +1,41 @@
+# Documentation site, built from docs/ and published to GitHub Pages by .github/workflows/docs.yml.
+# Preview locally: uvx --with mkdocs-material mkdocs serve
+site_name: MotorAssistEnv
+site_description: A reinforcement-learning environment for adaptive deep brain stimulation in Parkinson's disease
+repo_url: https://github.com/VirusHacks/parkinson-disease
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+nav:
+  - Home: README.md
+  - The benchmark:
+      - Problem: PROBLEM.md
+      - Tasks: TASKS.md
+      - State and action space: STATE_ACTION_SPACE.md
+      - Reward design: REWARD_DESIGN.md
+      - Calibration: CALIBRATION.md
+      - Benchmark grade: BENCHMARK_GRADE.md
+      - Glossary: GLOSSARY.md
+  - Using it:
+      - Training with RL libraries: RL.md
+      - Extending: EXTENDING.md
+      - Evaluating the adapter: EVALUATING_THE_ADAPTER.md
+  - Results:
+      - Leaderboard: LEADERBOARD.md
+      - Results: RESULTS.md
+      - Limitations: LIMITATIONS.md
+      - Model card: MODEL.md
+      - Blog: BLOG.md
+  - Architecture: ARCHITECTURE.md
+  - References: RESEARCH_AND_REFERENCES.md
+hooks:
+  - scripts/mkdocs_hooks.py

@@ -1,6 +1,6 @@
 # Common development tasks. Run `make help` to list them.
 .DEFAULT_GOAL := help
-.PHONY: help install test coverage lint format serve benchmark golden hooks
+.PHONY: help install test coverage lint format serve benchmark golden hooks docs
 
 UV := uv
 PKG := parkinsons_Motor
@@ -38,3 +38,6 @@ golden:  ## Regenerate golden scores (only for intentional changes to results)
 
 hooks:  ## Install the pre-commit hooks
 	$(UV)x pre-commit install
+
+docs:  ## Preview the documentation site on http://localhost:8000
+	NO_MKDOCS_2_WARNING=1 uvx --with mkdocs-material==9.7.6 mkdocs serve
