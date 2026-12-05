@@ -61,6 +61,22 @@ items link to their tracking issues.
 - **Inconsistent training logs.** Training-run provenance has open inconsistencies: one committed
   log matches neither tracked run, and the documented schedule differs from the logged one
   ([#58](https://github.com/VirusHacks/parkinson-disease/issues/58)).
+- **Hard was never evaluated.** The training notebook's evaluation cell played hard for 30 of its
+  150 steps. Episodes are graded only when they end, so that evaluation could only report 0.0
+  for hard, whatever the model did ([#213](https://github.com/VirusHacks/parkinson-disease/issues/213)). The reported hard score can't have come
+  from it.
+- **What the released adapter was trained on.** The adapter's WandB logs record the replay
+  reward of `training/replay_grpo.py`. On that path the training prompts are states from
+  heuristic rollouts, by default only the **first 20 steps** of each episode
+  (`max_steps_per_episode`), and the reward is the environment's **one-step reward**, not the
+  episode grader. The value used for the logged runs isn't recorded. The committed notebook
+  trains differently, with multi-turn rollouts and hard capped at 30 steps, so it doesn't
+  reproduce the logged runs ([#58](https://github.com/VirusHacks/parkinson-disease/issues/58)).
+- **First paired measurements.** On easy seeds 101 and 202, the same model with the adapter
+  disabled scored higher than with it (0.755 and 0.832 against 0.740 and 0.735), and produced no
+  unparseable actions where the adapter produced 7 and 6. Two seeds establish nothing on their
+  own. The protocol and a script for the full comparison are in
+  [EVALUATING_THE_ADAPTER.md](./EVALUATING_THE_ADAPTER.md).
 - **Variable LLM inference.** Some saved LLM inference runs were unseeded, and repeated runs with
   the same seed differ because of sampling ([#59](https://github.com/VirusHacks/parkinson-disease/issues/59)).
 

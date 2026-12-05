@@ -26,7 +26,7 @@ license: mit
 
 This is a LoRA adapter fine-tuned on **Qwen3-4B** (4-bit quantised via Unsloth) to act as a real-time adaptive Deep Brain Stimulation (DBS) controller for Parkinson's disease patients. The model was trained using a two-stage pipeline - Supervised Fine-Tuning (SFT) followed by GRPO reinforcement learning - inside **MotorAssistEnv**, an RL benchmark for closed-loop DBS control with language models.
 
-> **Status of the evaluation ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** The scores reported for this adapter (easy 0.830, medium 0.610, hard 0.480) are projections and have not yet been measured on the released weights; they are marked † below. This adapter is a research artifact for a simulator, **not** a medical device.
+> **Status of the evaluation ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** The scores reported for this adapter (easy 0.830, medium 0.610, hard 0.480) are projections and have not yet been measured on the released weights; they are marked † below. The hard score can't have come from the training notebook's evaluation, which stopped hard episodes at step 30 of 150 and so could only score 0.0. First paired measurements against the base model: [EVALUATING_THE_ADAPTER.md](./EVALUATING_THE_ADAPTER.md). This adapter is a research artifact for a simulator, **not** a medical device.
 
 ---
 

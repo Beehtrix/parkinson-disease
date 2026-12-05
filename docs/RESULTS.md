@@ -18,7 +18,7 @@ MotorAssistEnv is the environment that answers that question. The agent receives
 
 Before writing a single line of training code, we benchmarked three production-ready instruction-tuned models against our environment with zero fine-tuning. This establishes a realistic ceiling for "raw intelligence" and gives us a concrete target.
 
-> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
+> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The hard score in particular can't have come from the notebook's evaluation, which stopped hard episodes at step 30 of 150 and so could only score 0.0 ([#213](https://github.com/VirusHacks/parkinson-disease/issues/213)). First paired measurements of the adapter against its base model: [EVALUATING_THE_ADAPTER.md](./EVALUATING_THE_ADAPTER.md). The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
 
 | Model | Easy (thr 0.55) | Medium (thr 0.52) | Hard (thr 0.42) | Overall |
 |---|:---:|:---:|:---:|:---:|
@@ -68,7 +68,7 @@ After SFT, the model starts GRPO already inside a valid clinical action space. G
 
 **Setup:** Qwen3-4B 4-bit base + LoRA rank 16, 33M trainable parameters of 4B (0.81%). Batch size 6 per device × 4 gradient accumulation = 24 effective. Group size 6 - six rollouts per prompt so GRPO can compute meaningful relative advantages. Kaggle T4, approximately **79 minutes**.
 
-The curriculum spans all three tasks: easy (36-step episodes), medium (60-step), and hard (30-step capped on T4 due to memory). All 48 episodes rotate through easy/medium/hard, forcing the model to learn control patterns that generalise across task difficulty.
+The curriculum spans all three tasks: easy (36-step episodes), medium (60-step), and hard (30-step capped on T4 due to memory). A capped episode never reaches the grader, so in this setup hard episodes earn no grader reward (see [LIMITATIONS.md](./LIMITATIONS.md#3-status-of-reported-llm-results)). All 48 episodes rotate through easy/medium/hard, forcing the model to learn control patterns that generalise across task difficulty.
 
 ![GRPO Training Dashboard - Run 1](../plots/09_combined_dashboard.png)
 

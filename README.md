@@ -267,7 +267,7 @@ Every model passes easy. Medium and hard reveal the gap. The 7B model scores **0
 
 ![Trained Model vs Baselines](./plots/trained_vs_baseline.png)
 
-**Projected† scores for the trained Qwen3-4B: easy 0.830, medium 0.610, hard 0.480.** These have not yet been measured on the released adapter.
+**Projected† scores for the trained Qwen3-4B: easy 0.830, medium 0.610, hard 0.480.** These have not yet been measured on the released adapter; the first paired measurements against its base model, and the script for the full comparison, are in [docs/EVALUATING_THE_ADAPTER.md](docs/EVALUATING_THE_ADAPTER.md).
 
 - Against zero-shot 7B: our 4B model (43% fewer parameters) scores 0.610† vs 0.255 on medium, 0.480† vs 0.019 on hard. **Not close.**
 - Against zero-shot 72B: our 4B model matches it on medium (0.610† vs 0.615†) using **18× fewer parameters**.
