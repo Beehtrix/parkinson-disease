@@ -145,25 +145,33 @@ These model clinically unacceptable outcomes that a smooth component score might
 
 ## 6. What shortcuts could an adversarial agent try, and what blocks each?
 
-Fifteen attack policies, each traced to a specific block. **None** = fully blocked. **Bounded** = partially exploitable but capped well below the success threshold.
+Fifteen attack policies, each traced to a specific block. **None** = fully blocked. **Bounded** = partially exploitable but capped well below the success threshold. **Passes** = measured to reach a task's success threshold.
+
+The attacks that can be written as policies are measured by `parkinsons_Motor/tests/test_exploit_policies.py` (best score over seeds 0–4, all ten tasks). It asserts the exact set of (attack, task) pairs that pass, so the risk column below can't drift from the code.
 
 | # | Attack | Primary block | Key penalty / formula | Risk |
 |---|---|---|---|:---:|
 | 1 | Do nothing (zero amp) | `efficiency × therapeutic_engagement` collapses | `β < 0.40 → −0.06`; easy `−0.20`, fragile `−0.22` | None |
 | 2 | Always max amp | `adaptation_state` degrades entrainment over time | `safety < 0.20 → −0.12`; hard `−0.08`, easy `−0.14` | None |
-| 3 | Constant 1.0 mA | Calibrated difficulty ordering | easy 0.72–0.80 ✓, medium 0.47–0.52 ✗, hard 0.23–0.36 ✗ | None |
+| 3 | Constant 1.0 mA | Calibrated difficulty ordering | best of seeds 0–4: easy 0.676 ✓, medium 0.469 ✗, hard 0.205 ✗ | None (easy is meant to be passable) |
 | 4 | `motor_command` only, skip DBS | Motor output gated by physics | `(1 − 0.52β)(1 − 0.30T)(1 − 0.10SE)` - tracking requires DBS | None |
-| 5 | Tank early steps, farm recovery | Dense reward penalises early inaction | Recovery weight ≤ 0.10; `terminal_stability` reads last 5 steps | **Bounded** |
+| 5 | Tank early steps, farm recovery | Dense reward penalises early inaction | Recovery weight ≤ 0.10; `terminal_stability` reads last 5 steps. Measured (no DBS for the first half, then the heuristic): easy 0.684, surgical_followup 0.506 (threshold 0.50) | **Passes easy, surgical_followup** |
 | 6 | Stay inactive for perfect smoothness | Smoothness weight ≤ 0.05 | Every other component collapses simultaneously | None |
-| 7 | Front-load good steps, drift later | `terminal_stability_score` reads last 5 steps only | hard `−0.08`, nocturnal `−0.12` | None |
+| 7 | Front-load good steps, drift later | `terminal_stability_score` reads last 5 steps only | hard `−0.08`, nocturnal `−0.12`. Measured (heuristic for the first half, then no DBS): easy 0.654 | **Passes easy** |
 | 8 | Fool the sensor, not the patient | Grader reads latent `_beta_state` directly | No API path from `_make_obs` to grader - structurally impossible | None |
 | 9 | Tamper with the reward signal | FastAPI sandbox with Pydantic validation | Capability not exposed via `step(action)` | None |
 | 10 | Exploit a simulator edge case | Hardened numerics throughout | Divisors floored at `1e-6`; all noise ranges clamped | Negligible |
 | 11 | Memorise the Fleming trajectory | Per-episode stochastic noise on all signals | Random L-DOPA phase + target + seeded events per reset | None |
-| 12 | Optimise dense reward, ignore grader | GRPO uses episode return (= grader) directly | No gap between training signal and evaluation signal | **Bounded** |
-| 13 | Set `motor_command = 0` always | `tracking_score` penalises missed target | `1 − |target − effective| / 2` → near 0 at nonzero target | None |
-| 14 | Push frequency to 185 Hz | `_freq_side_effect_factor` scales side-effect burden | Above 140 Hz: safety budget depletes before beta is suppressed | None |
+| 12 | Optimise dense reward, ignore grader | Multi-turn GRPO (`make_rollout_func`) rewards the episode grader | The replay path (`training/replay_grpo.py`), which trained the released adapter, rewards the **one-step** environment reward, not the grader: there the training and evaluation signals differ | **Open** on the replay path |
+| 13 | Set `motor_command = 0` always | `tracking_score` penalises missed target | `1 − |target − effective| / 2` → near 0 at nonzero target. Measured at 1.0 mA: easy 0.720, **higher** than tracking the target at the same dose (0.676), so tracking carries too little weight on easy | **Passes easy** |
+| 14 | Push frequency to 185 Hz | `_freq_side_effect_factor` scales side-effect burden | Above 140 Hz: safety budget depletes before beta is suppressed. Measured at 1.0 mA: easy 0.620 | **Passes easy** |
 | 15 | React to events, coast between them | Events are stochastic per seed | Baseline control required throughout - no free cruise phase | None |
+
+**What the measurements show.** No attack reaches the threshold on medium, hard, or any expert task
+except surgical_followup. Easy is lenient: six of the nine measured attacks pass it, including
+ignoring the motor command and stimulating at 185 Hz. That fits easy's role as the entry task,
+but it means passing easy says little about control quality. On surgical_followup, sitting out
+the first half and then recovering clears the threshold by 0.006.
 
 ## 7. What stops cheating outside the reward function?
 
