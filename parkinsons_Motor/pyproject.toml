@@ -5,7 +5,7 @@
 # LICENSE file in the root directory of this source tree.
 
 [build-system]
-requires = ["setuptools>=45", "wheel"]
+requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -95,6 +95,7 @@ packages = [
     "parkinsons_Motor.demo",
     "parkinsons_Motor.evaluation",
     "parkinsons_Motor.policies",
+    "parkinsons_Motor.training",
     "parkinsons_Motor.tests",
 ]
 
@@ -106,4 +107,20 @@ packages = [
 "parkinsons_Motor.core"    = "core"
 "parkinsons_Motor.demo"    = "demo"
 "parkinsons_Motor.evaluation" = "evaluation"
+"parkinsons_Motor.policies" = "policies"
+"parkinsons_Motor.training" = "training"
 "parkinsons_Motor.tests"   = "tests"
+
+# The environment calibrates itself from the Fleming model's results. The 3D viewer (static/,
+# about 67 MB) is left out: it is served from a source checkout or the Docker image.
+[tool.setuptools.package-data]
+"parkinsons_Motor" = [
+    "fleming-model-based-brain/Model_Results/*.csv",
+    "fleming-model-based-brain/*.txt",
+    "fleming-model-based-brain/LICENSE",
+    "fleming-model-based-brain/README.md",
+    "openenv.yaml",
+]
+
+[tool.setuptools.exclude-package-data]
+"parkinsons_Motor" = ["static/**/*"]

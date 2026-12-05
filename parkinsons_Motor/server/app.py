@@ -68,9 +68,11 @@ app = create_app(
     max_concurrent_envs=32,  # increase this number to allow more concurrent WebSocket sessions
 )
 
-# Mount static assets and expose MyoSuite demo at /viewer
+# Mount static assets and expose MyoSuite demo at /viewer. The pip package leaves the viewer
+# out, so the API still starts without it.
 _static_dir = Path(__file__).parent.parent / "static"
-app.mount("/static", StaticFiles(directory=str(_static_dir)), name="static")
+if _static_dir.is_dir():
+    app.mount("/static", StaticFiles(directory=str(_static_dir)), name="static")
 
 
 _viewer_html_path = _static_dir / "myosuite_demo" / "index.html"
