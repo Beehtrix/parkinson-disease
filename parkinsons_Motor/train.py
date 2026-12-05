@@ -565,8 +565,13 @@ async def rollout_episode_async(
     max_prompt_length: int = 1024,
     fallback_to_heuristic_on_invalid: bool = False,
     enable_thinking: bool = False,
+    generate: Callable[..., tuple[str, Any, Any]] | None = None,
 ) -> Trajectory:
     """Play one full episode against a remote ParkinsonsMotorEnv (async).
+
+    ``generate`` replaces :func:`llm_generate` (same signature and return
+    value), for example to batch prompts from concurrent episodes. It runs in
+    a worker thread, so it may block.
 
     ``max_turns=None`` plays the task's full length. A smaller cap truncates the
     episode: ``Trajectory.truncated`` is set and ``grader_score`` stays 0.0.
@@ -602,7 +607,7 @@ async def rollout_episode_async(
             # within ~20 s and the server closes with code 1011. Hand the
             # generation to a worker thread so the loop stays responsive.
             text, p_ids, c_ids = await asyncio.to_thread(
-                llm_generate,
+                generate or llm_generate,
                 model,
                 tokenizer,
                 prompt,

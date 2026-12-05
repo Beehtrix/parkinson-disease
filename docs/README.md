@@ -28,6 +28,7 @@ Start with the [project README](../README.md) for an overview, installation and 
 | Document | What it covers |
 |---|---|
 | [RESULTS.md](./RESULTS.md) | Training narrative: zero-shot baselines, SFT, GRPO runs, plots and scores |
+| [EVALUATING_THE_ADAPTER.md](./EVALUATING_THE_ADAPTER.md) | How to measure the adapter against its base model: protocol, commands, cost, partial results |
 | [MODEL.md](./MODEL.md) | Copy of the model card for the released LoRA adapter (`virustechhacks/dbs-grpo-qwen3-4b`) |
 | [BLOG.md](./BLOG.md) | Non-technical write-up of the project |
 
