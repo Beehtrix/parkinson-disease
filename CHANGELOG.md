@@ -79,7 +79,7 @@ These entries change or qualify published numbers.
 - A documentation site built from `docs/` and published to GitHub Pages (`make docs` previews it).
 
 ### Changed
-- Documentation moved into `docs/`. The hackathon brief and self-assessment were removed. The
+- Documentation moved into `docs/`. The original project brief and self-assessment were removed. The
   README, Space card, notebook, model card and architecture docs were corrected.
 - The Fleming downsampling tool moved to `scripts/data/` and no longer overwrites its input.
 - Scripts read success thresholds from the task registry. `local_benchmark.py` used different
@@ -117,13 +117,13 @@ These entries change or qualify published numbers.
 
 ### Security
 - Repository history was rewritten before the public release to remove a leaked API key (since
-  revoked), machine-specific tool settings, hackathon-only material and unused simulation
+  revoked), machine-specific tool settings, event-specific material and unused simulation
   outputs. Contributors with older clones should re-clone.
 - Workflows use least-privilege tokens and SHA-pinned actions.
 
 ## [0.1.0] - 2026-04-30
 
-Initial version developed for the OpenEnv Hackathon India 2026: environment, ten tasks,
+Initial version: environment, ten tasks,
 graders, GRPO training pipeline, evaluation scripts and 3D viewer.
 
 [Unreleased]: https://github.com/VirusHacks/parkinson-disease/compare/v0.2.0...HEAD

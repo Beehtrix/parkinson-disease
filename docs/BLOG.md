@@ -1,6 +1,6 @@
-# We Built the First RL Benchmark for Brain Implant Control 
+# An RL Benchmark for Adaptive Brain-Implant Control 
 
-*OpenEnv Hackathon India 2026 · MotorAssistEnv · Qwen3-4B + LoRA + GRPO*
+*MotorAssistEnv · Qwen3-4B + LoRA + GRPO*
 
 ---
 
@@ -155,13 +155,13 @@ MotorAssistEnv is the benchmark that makes this trainable, measurable, and repro
 
 ---
 
-## This Is Bigger Than a Hackathon
+## Why It Matters
 
-There are 10 million people worldwide living with Parkinson's disease. Adaptive DBS - devices that continuously adjust stimulation to the patient's real-time brain state - has been proven in clinical trials to reduce side effects and improve motor outcomes compared to fixed stimulation. The hardware exists. The sensing exists. The firmware to run the intelligent policy does not.
+There are 10 million people worldwide living with Parkinson's disease. Adaptive DBS - devices that continuously adjust stimulation to the patient's real-time brain state - has been shown in clinical studies to reduce side effects and improve motor outcomes compared to fixed stimulation. The hardware exists. The sensing exists. The firmware to run the intelligent policy does not.
 
 MotorAssistEnv is the simulation-first benchmark that makes it possible to train that policy before it ever touches a patient. What an agent learns here - to suppress beta oscillations through the same biophysical mechanisms as the real model, to stay inside a side-effect budget grounded in real clinical measurements, to adapt across patient profiles and disease states - is not arbitrary. It is the beginning of a real answer.
 
-We built this in a weekend on free compute. No proprietary data. No hospital access. Just peer-reviewed science, an open framework, and the conviction that this problem deserved to be solved.
+It runs on free compute and needs no proprietary data or hospital access: only published science and an open framework.
 
 **The policy that adaptive DBS needs - the one that keeps patients well between visits, the one that learns their brain and adjusts in real time - we believe can be trained. We built the environment to do it. This is that environment.**
 
@@ -186,6 +186,6 @@ You can run the benchmark against your own model with a single script. You can e
 
 ---
 
-*Built for the OpenEnv Hackathon India 2026 - on the conviction that the most important frontier for AI in medicine is not diagnosis or image reading, but real-time adaptive control of the devices that are already inside patients.*
+*MotorAssistEnv is built on the conviction that the most important frontier for AI in medicine is not diagnosis or image reading, but real-time adaptive control of the devices that are already inside patients.*
 
 *[HF Space](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) · [Model](https://huggingface.co/virustechhacks/dbs-grpo-qwen3-4b) · [Video](https://youtu.be/ocF6SzPHexE) · [Colab](https://colab.research.google.com/drive/1zJTiyyTcD_BahARPGa_2xlzH9MGCb8ye?usp=sharing) · [WandB](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) · [GitHub](https://github.com/VirusHacks/parkinson-disease/)*

@@ -1,7 +1,7 @@
 """Training utilities for the Parkinson's-Motor closed-loop DBS environment.
 
-This package mirrors the architecture used by the OpenEnv-Hackathon
-bio-experiment winner ([mhtruong1031/OpenENV-Hackathon] ``training/``).
+This package follows the layout of a comparable OpenEnv training setup
+([mhtruong1031/OpenENV-Hackathon] ``training/``).
 Each module is a single responsibility:
 
   * :mod:`parkinsons_Motor.training.replay_grpo`        - single-turn GRPO

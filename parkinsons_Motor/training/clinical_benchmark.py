@@ -1,6 +1,6 @@
 """Clinical-literature benchmarks for adaptive DBS.
 
-The bio-experiment hackathon winner ([mhtruong1031/OpenENV-Hackathon])
+A comparable OpenEnv project ([mhtruong1031/OpenENV-Hackathon])
 shipped a ``literature_benchmark.py`` that compared the agent's simulated
 findings against curated paper findings. We do the analogous thing for
 adaptive DBS, anchored on a small set of well-established clinical studies:
@@ -27,7 +27,7 @@ against these reference values and emits a small set of
 :class:`MetricResult` objects for the README.
 
 This is a **deliberately curated, transparent benchmark** - we list each
-reference target inline so judges can verify the numbers against the
+reference target inline so readers can verify the numbers against the
 papers.  No paper-text NLP, no fuzzy matching: just structured comparisons
 the reviewer can audit.
 """

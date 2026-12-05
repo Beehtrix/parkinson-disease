@@ -284,14 +284,14 @@ def apply_chat_template(
         mid-thinking, the JSON never lands, ``parse_action`` returns ``None``,
         every group member uses the same fallback action, GRPO advantages
         collapse to zero, and ``clipped_ratio`` stays at 1.0 forever.
-      - The bio-experiment hackathon **winner** ([mhtruong1031/OpenENV-Hackathon])
+      - A comparable OpenEnv training setup ([mhtruong1031/OpenENV-Hackathon])
         used ``MAX_COMPLETION_TOKENS=160`` for the same reason - short, JSON-only
         completions are the only way GRPO's group-relative advantages stay
         well-conditioned with a 4B model.
 
     Pass ``enable_thinking=True`` explicitly when you want to **demo** the
-    chain-of-thought behavior (e.g. in the sample-trajectory eval cell - so
-    judges can see the reward mechanism punishing reasoning-hack attempts).
+    chain-of-thought behavior (e.g. in the sample-trajectory eval cell - to
+    see the reward mechanism punishing reasoning-hack attempts).
 
     Qwen3 templates accept ``enable_thinking`` as a kwarg; we silently fall
     back for tokenizers (Qwen2, Llama, ...) that don't.
@@ -579,7 +579,7 @@ async def rollout_episode_async(
     ``enable_thinking`` defaults to ``False`` so Qwen3-4B emits the JSON
     action directly instead of burning the entire budget on a ``<think>``
     block. Flip it on for evaluation / demo runs where you want to show
-    the chain-of-thought to judges.
+    the chain-of-thought.
     """
     max_turns = resolve_max_turns(task_id, max_turns)
     traj = Trajectory(task_id=task_id, seed=seed)
@@ -959,7 +959,7 @@ def make_rollout_func(
 #
 # These two surfaces (plotting + LLM-driven evaluation) live in dedicated
 # modules inside the parkinsons_Motor.training subpackage now, mirroring
-# the architecture used by the OpenEnv-Hackathon bio-experiment winner
+# the architecture of a comparable OpenEnv training setup
 # ([mhtruong1031/OpenENV-Hackathon] training/). The functions are
 # re-exported here so the existing `from parkinsons_Motor.train import …`
 # block in the notebook keeps working without modification.

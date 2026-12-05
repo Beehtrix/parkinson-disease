@@ -99,7 +99,7 @@ invalid-action penalty.
 Why the format bonus is small: GRPO converges faster when most of the signal
 comes from the *task* reward, not from a constant format prior. A 0.2 bonus is
 enough to make a parsed-but-bad action strictly better than a parse failure
-without dominating the gradient. The bio-experiment hackathon winner used a
+without dominating the gradient. A comparable OpenEnv training setup used a
 similar mix (small format bonus, large env-shaped reward).
 """
 
@@ -217,7 +217,7 @@ def collect_prompt_dataset(
             curriculum used everywhere else in this project.
         episodes_per_task: Number of heuristic episodes per task. The default
             (5) gives ~5 × 20 × 3 = 300 prompts, matching the 200-400 prompt
-            sweet spot the hackathon winners used.
+            range comparable OpenEnv training setups used.
         max_steps_per_episode: Hard cap on per-episode length. Real episodes
             may end earlier via ``obs.done``. Keeping this small (≤ 20) keeps
             replay cost bounded - the reward function replays at most this many

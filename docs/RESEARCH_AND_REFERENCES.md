@@ -9,9 +9,9 @@ Everything MotorAssistEnv is built on: the biophysical models we calibrated agai
 | [Fleming et al. 2023 - Motor Network Model](https://github.com/John-E-Fleming/Parkinsons_Motor_Network_Model) | **Primary calibration source.** Force, tremor, sEMG, beta, and stimulation relationships in MotorAssistEnv trace back to this work. The 12×15 DBS entrainment surface the agent navigates was published in the companion paper. |
 | [Fleming et al. 2020 - Cortical–BG Model](https://github.com/John-E-Fleming/Parkinsons_Cortical_Basal_Ganglia_Network_Model) | Establishes the closed-loop DBS modeling lineage. Motivates beta-band suppression as the primary control target. |
 | [cviaai/RL-DBS](https://github.com/cviaai/RL-DBS) | Closest prior art for RL-based DBS control. Grounds the framing that RL-for-DBS is a legitimate research direction, not a speculative one. |
-| [MyoHub/myosuite_demo](https://github.com/MyoHub/myosuite_demo) + [MuJoCo-WASM](https://github.com/stillonearth/MuJoCo-WASM) | The 3D visualisation layer. When a judge visits `/viewer`, they see a real arm model jitter with tremor and stabilise as the agent applies DBS - the demo is bundled directly into the repo and driven live by `tremor_arv` from the OpenEnv backend. |
+| [MyoHub/myosuite_demo](https://github.com/MyoHub/myosuite_demo) + [MuJoCo-WASM](https://github.com/stillonearth/MuJoCo-WASM) | The 3D visualisation layer. When someone visits `/viewer`, they see a real arm model jitter with tremor and stabilise as the agent applies DBS - the demo is bundled directly into the repo and driven live by `tremor_arv` from the OpenEnv backend. |
 | [DeepMind - Specification gaming](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) | Single biggest influence on the reward-hacking audit and the 15-attack adversarial table in `REWARD_DESIGN.md`. |
-| [meta-pytorch/OpenEnv](https://github.com/meta-pytorch/OpenEnv) | The hackathon's required interface. Everything in this repo is built around its `reset` / `step` contract. |
+| [meta-pytorch/OpenEnv](https://github.com/meta-pytorch/OpenEnv) | The environment interface. Everything in this repo is built around its `reset` / `step` contract. |
 
 ## 2. Where each source grounds the codebase
 

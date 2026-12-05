@@ -132,7 +132,7 @@ def plot_training_loss(
 ) -> Path:
     """Plot loss + reward + KL + grad_norm from ``trainer.state.log_history``.
 
-    Judges explicitly ask for "loss AND reward plots" - the
+    Shows the optimisation side of training. The
     ``training_dashboard`` covers reward decomposition; this one covers the
     optimization side (policy loss, KL anchor, gradient norm).
 
@@ -215,8 +215,7 @@ def plot_baseline_vs_trained(
 ) -> Path:
     """Side-by-side bar chart comparing two ``evaluate_model_suite`` outputs.
 
-    Judges explicitly ask for "multiple runs on the same axes so the comparison
-    is obvious". This is that plot.
+    Puts multiple runs on the same axes so the comparison is direct.
 
     Each input is a list of per-task dicts with at least ``task_id``,
     ``mean_score``, ``std_score`` (the shape ``evaluate_model_suite`` returns).
@@ -333,8 +332,7 @@ def compare_trajectories(
     with ``history`` / ``task_id`` / ``seed`` / ``grader_score`` /
     ``episode_success`` keys (e.g. ``Trajectory.to_dict()`` output).
 
-    Judges explicitly ask for "before/after behavior" as qualitative evidence -
-    this is that plot. We extract amplitude / β / tremor / side-effect-load
+    Qualitative before/after behaviour. We extract amplitude / β / tremor / side-effect-load
     from the ``history`` strings written by ``rollout_episode_async``.
     """
     try:

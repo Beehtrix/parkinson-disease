@@ -1,6 +1,6 @@
 # Why MotorAssistEnv Is Benchmark-Grade
 
-This document explains why MotorAssistEnv is not just a themed simulator or a hackathon demo, but a benchmark-grade environment for adaptive neurostimulation research and agent evaluation.
+This document explains why MotorAssistEnv is a benchmark-grade environment for adaptive neurostimulation research and agent evaluation.
 
 It is written as a companion to the main [README](../README.md), the calibration notes in [CALIBRATION.md](CALIBRATION.md), and the saved benchmark artifacts in:
 

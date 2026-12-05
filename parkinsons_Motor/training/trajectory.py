@@ -11,8 +11,8 @@ in a format that supports:
   - clinical-literature benchmarking (see
     :mod:`parkinsons_Motor.training.clinical_benchmark`)
 
-Mirrors the architecture used by the OpenEnv-Hackathon bio-experiment winner
-([mhtruong1031/OpenENV-Hackathon] ``training/trajectory.py``) so judges see a
+Follows the layout of a comparable OpenEnv training setup
+([mhtruong1031/OpenENV-Hackathon] ``training/trajectory.py``), a
 familiar shape - but specialised for our continuous-control DBS setting
 (amplitude / pulse-width / frequency triple per step) instead of the
 discrete experiment-action enum the bio-env used.
@@ -47,7 +47,7 @@ class DBSTrajectory:
     Compared to the lightweight :class:`parkinsons_Motor.train.Trajectory`
     used by the GRPO rollout (which only carries token IDs + rewards because
     that's all GRPO needs), this version is a **fully serialisable, JSON-safe
-    artifact** suitable for replay, evaluation, calibration, and judge
+    artifact** suitable for replay, evaluation, calibration, and
     inspection.
     """
 
@@ -198,9 +198,8 @@ class DBSTrajectory:
 class DBSTrajectoryDataset:
     """In-memory collection of trajectories with convenience accessors.
 
-    The bio-experiment winner used this same shape to let judges replay any
-    rollout from disk. We export the same surface so reviewers familiar with
-    that submission can use the same patterns.
+    Lets anyone replay any rollout from disk, with the same surface as
+    comparable OpenEnv training setups.
     """
 
     def __init__(self, trajectories: Sequence[DBSTrajectory] | None = None):

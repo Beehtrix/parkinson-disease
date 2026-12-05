@@ -28,7 +28,7 @@ The clinical need behind this is real and unmet:
 - A single DBS programming visit takes one to two hours of clinic time, and most centres can only schedule them every three to six months. Between visits, the patient is stuck with whatever the last programming session left behind, even when those settings have stopped being appropriate.
 - **Adaptive (closed-loop) DBS** is where the field is headed. The vision is a device that listens to the brain continuously and adjusts stimulation on its own, in real time, personalised to the patient's current state. RL is a very natural fit for learning that policy.
 
-### 2.2 Why This Is a Perfect RL Environment
+### 2.2 Why RL Fits DBS Programming
 
 DBS programming is not just a medically important problem - it is structurally one of the most natural sequential decision problems for RL to solve. It has every property that makes RL both *necessary* and *tractable*, and none of the properties that make many RL settings contrived.
 

@@ -1,4 +1,4 @@
-// Judge-facing guided tour. Four popups walk through what each panel does.
+// Guided tour. Four popups walk through what each panel does.
 // Auto-shows on every fresh load *after* all 3D assets have finished
 // downloading (otherwise the spotlight anchors would be missing on slow
 // Hugging Face cold starts). A help bubble bottom-right relaunches it.

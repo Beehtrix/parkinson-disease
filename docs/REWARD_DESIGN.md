@@ -192,7 +192,7 @@ The latent-vs-sensed split mirrors clinical reality: real DBS devices read noisy
 
 ## 8. What design principles is this built on?
 
-Lessons from DeepMind's *Specification gaming* post and the OpenEnv hackathon guide, mapped to concrete pieces of MotorAssistEnv.
+Lessons from DeepMind's *Specification gaming* post, mapped to concrete pieces of MotorAssistEnv.
 
 | Principle | Implemented as |
 |---|---|

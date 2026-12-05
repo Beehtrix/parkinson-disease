@@ -55,7 +55,7 @@ Its goal: suppress pathological beta oscillations and tremor, preserve voluntary
 | **Total GRPO steps** | 337 (Run 1: 67 · Run 2: 270); the run records are being reconciled with the logs ([#58](https://github.com/VirusHacks/parkinson-disease/issues/58)) |
 | **Training compute** | ~116 minutes · free Kaggle T4 GPU |
 | **Framework** | TRL GRPOTrainer + Unsloth + HuggingFace PEFT |
-| **Developed by** | The MotorAssistEnv contributors (originally for the OpenEnv Hackathon India 2026) |
+| **Developed by** | The MotorAssistEnv contributors |
 | **License** | MIT |
 | **Environment** | [MotorAssistEnv](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) |
 
@@ -204,7 +204,7 @@ The SFT data teaches the model what a clinically valid DBS response looks like b
 
 ### Environment
 
-**MotorAssistEnv** - a peer-reviewed biophysical RL environment for adaptive DBS control, calibrated against Fleming et al. (2023, *J Neural Eng* 20(5):056029). Grader is deterministic math; no LLM-as-judge.
+**MotorAssistEnv** - a biophysical RL environment for adaptive DBS control, calibrated against the peer-reviewed model of Fleming et al. (2023, *J Neural Eng* 20(5):056029). Grader is deterministic math; no LLM-as-judge.
 
 ### Tasks
 

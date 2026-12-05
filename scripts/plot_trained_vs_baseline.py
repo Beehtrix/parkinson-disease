@@ -2,7 +2,7 @@
 Trained Model vs Baseline Comparison Chart
 ===========================================
 Generates plots/trained_vs_baseline.png - the single most important
-plot for the "Showing Improvement" judging criterion.
+plot for showing improvement over the baselines.
 
 Usage:
   python plot_trained_vs_baseline.py              # uses projected scores

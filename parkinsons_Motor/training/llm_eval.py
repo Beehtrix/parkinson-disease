@@ -359,7 +359,7 @@ def evaluate_model_on_task(
     are counted in ``n_truncated``.
 
     ``enable_thinking`` defaults to ``False`` (matches training conditions).
-    Pass ``True`` for the demo / judges' inspection: completions will then
+    Pass ``True`` to inspect the reasoning: completions will then
     include a ``<think>...</think>`` block so the chain-of-thought is
     visible. Bump ``max_new_tokens`` to 1024+ when thinking is on, otherwise
     the budget will be consumed before the JSON action is emitted.

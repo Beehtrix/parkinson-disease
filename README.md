@@ -43,6 +43,7 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 | 📈 Training logs (WandB) | [wandb.ai/daksh-jain24-spit/parkinsons-motor-env](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) |
 | 💻 GitHub source | [github.com/VirusHacks/parkinson-disease](https://github.com/VirusHacks/parkinson-disease/) |
 | 📝 Blog post | [BLOG.md](./docs/BLOG.md) |
+| 🏆 Leaderboard (every committed result) | [LEADERBOARD.md](./docs/LEADERBOARD.md) |
 | 📊 Full results & training narrative | [RESULTS.md](./docs/RESULTS.md) |
 | 🔬 Reward design + exploit-block audit | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) |
 
@@ -146,7 +147,7 @@ The agent never sees the true brain state - it sees a noisy sensor reading, just
 
 ---
 
-## Why This Is a Perfect RL Environment
+## Why RL Fits This Problem
 
 DBS control has every structural property that makes RL both necessary and tractable - and that breaks every classical controller:
 
@@ -154,10 +155,8 @@ DBS control has every structural property that makes RL both necessary and tract
 - **No fixed optimal policy.** The right settings depend on patient profile, disease phase, medication level, and what the agent has already done. A lookup table won't work.
 - **Partial observability.** The agent sees noisy sensor readings - just like a real DBS device. The true neural state is hidden. It must infer and act under uncertainty.
 - **Dense reward every 20 ms.** Every action gets a signal. Credit assignment is tractable and clinically grounded.
-- **Multi-objective, no shortcuts.** Beta suppression, tremor reduction, force preservation, and side-effect budget must all be satisfied simultaneously. Maxing any one collapses the others. We tested 15 gaming strategies - all are explicitly blocked.
+- **Multi-objective, no shortcuts.** Beta suppression, tremor reduction, force preservation, and side-effect budget must all be satisfied simultaneously. Maxing any one collapses the others. Degenerate strategies are measured by tests ([REWARD_DESIGN.md §6](./docs/REWARD_DESIGN.md)).
 - **Non-stationary dynamics.** Tachyphylaxis, medication dropout, and motor surges change the environment mid-episode. The policy has to keep working on a brain that is actively fighting back.
-
-> A PID controller tracks a setpoint. A language model trained with RL reads the combination of signals, reasons about where the episode is heading, and adjusts strategy. That is the gap MotorAssistEnv was built to close.
 
 ---
 
@@ -350,7 +349,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 
 More than 10 million people live with Parkinson's disease worldwide. More than 50,000 have a DBS implant. The hardware works. The settings are suboptimal - almost universally - and patients spend months in the gap between programming visits paying for that.
 
-Adaptive DBS is proven in clinical trials to reduce side effects and improve outcomes. The policy that makes it work - the intelligence that decides how much to stimulate, when, and in response to what - does not yet exist outside of research labs. Training it on real patients is dangerous and slow. MotorAssistEnv is the simulation-first benchmark that makes it trainable at scale: peer-reviewed biophysics, 10-task curriculum, 9-component clinical grader, empirically falsifiable difficulty ladder.
+Clinical studies of adaptive DBS report that it can reduce side effects and improve outcomes. The policy that makes it work - the intelligence that decides how much to stimulate, when, and in response to what - does not yet exist outside of research labs. Training it on real patients is dangerous and slow. MotorAssistEnv is the simulation-first benchmark that makes it trainable at scale: peer-reviewed biophysics, 10-task curriculum, 9-component clinical grader, empirically falsifiable difficulty ladder.
 
 MotorAssistEnv gives such policies a safe, seed-deterministic place to be developed and compared before any question of clinical use arises. The simulation is calibrated to a published biophysical model and the grader is deterministic. Moving from a simulated benchmark to real patients would require validation far beyond what this project provides; see [Intended use](#intended-use-and-medical-disclaimer).
 
@@ -370,6 +369,7 @@ Full index: [`docs/README.md`](./docs/README.md).
 | [EXTENDING.md](./docs/EXTENDING.md) | Add a policy, patient profile or task, and put a policy on the leaderboard |
 | [RL.md](./docs/RL.md) | Train PPO/SAC and other standard RL algorithms through the Gymnasium interface |
 | [LIMITATIONS.md](./docs/LIMITATIONS.md) | What the simulator and the reported results do **not** establish |
+| [LEADERBOARD.md](./docs/LEADERBOARD.md) | Every policy and model with a committed result, generated from the files in `outputs/` |
 | [RESULTS.md](./docs/RESULTS.md) | Training narrative: baselines, SFT, GRPO runs (see the status note on unverified numbers) |
 | [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | Annotated bibliography ([BibTeX](./docs/references.bib)) |
 | [outputs/README.md](./outputs/README.md) | Every saved result, the command that produced it, and its status |
@@ -414,7 +414,7 @@ from [`CITATION.cff`](./CITATION.cff); all references are in [`docs/references.b
 
 ## Acknowledgements
 
-MotorAssistEnv started as a submission to the OpenEnv Hackathon India 2026 (Theme 3.1, World Modeling / Professional Tasks). Its biophysical calibration builds on the Parkinson's motor network model of Fleming et al. (2023); see [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md).
+MotorAssistEnv's biophysical calibration builds on the Parkinson's motor network model of Fleming et al. (2023); see [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md).
 
 ---
 
