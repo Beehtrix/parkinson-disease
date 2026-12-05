@@ -8,7 +8,9 @@ graders or reported results is called out explicitly.
 
 ## [Unreleased]
 
-Open-source readiness work, ahead of making the repository public.
+## [0.2.0] - 2026-12-05
+
+Open-source release: readiness work, evaluation tooling and a Gymnasium interface.
 
 ### Results and reproducibility
 
@@ -69,6 +71,13 @@ These entries change or qualify published numbers.
   - `python -m parkinsons_Motor.evaluation.leaderboard` and `outputs/eval/baselines.*`
   - exploit-policy and property-based (hypothesis) test suites
 
+- A Gymnasium interface (`parkinsons_Motor.gym_env`, `MotorAssist/<task>-v0` for all ten
+  tasks) for standard RL libraries, with an `rl` extra and [docs/RL.md](docs/RL.md).
+  Observations leave out the hidden ground truth and the future-event schedule.
+- [docs/EXTENDING.md](docs/EXTENDING.md): adding a policy (and putting it on the leaderboard),
+  a patient profile or a task.
+- A documentation site built from `docs/` and published to GitHub Pages (`make docs` previews it).
+
 ### Changed
 - Documentation moved into `docs/`. The hackathon brief and self-assessment were removed. The
   README, Space card, notebook, model card and architecture docs were corrected.
@@ -92,6 +101,13 @@ These entries change or qualify published numbers.
 - The client docstring used a non-existent `from_url`.
 - Broken links in the notebook and the model card.
 
+- `reset()` kept the previous episode's stimulation frequency, so the first step of an episode in
+  a reused environment differed from a fresh one. Evaluators that create a fresh environment per
+  episode, including the committed baselines, are unaffected.
+- The built wheel couldn't reset the environment (the calibration data wasn't packaged) or
+  import `parkinsons_Motor.training`, and carried the 67 MB viewer. The wheel now contains the
+  data and leaves the viewer out; the server starts without it.
+
 ### Removed
 - Duplicate root copy of the training notebook. Use `notebooks/colab_train_parkinson_assist.ipynb`.
 - Unused modules: `parkinsons_Motor/eval_suite.py` and `parkinsons_Motor/tremor_policy_search.py`
@@ -110,5 +126,6 @@ These entries change or qualify published numbers.
 Initial version developed for the OpenEnv Hackathon India 2026: environment, ten tasks,
 graders, GRPO training pipeline, evaluation scripts and 3D viewer.
 
-[Unreleased]: https://github.com/VirusHacks/parkinson-disease/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/VirusHacks/parkinson-disease/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/VirusHacks/parkinson-disease/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/VirusHacks/parkinson-disease/releases/tag/v0.1.0

@@ -6,7 +6,8 @@ authors:
   - given-names: Daksh
     family-names: Jain
   - name: "The MotorAssistEnv contributors"
-version: 0.1.0
+version: 0.2.0
+date-released: 2026-12-05
 license: MIT
 repository-code: "https://github.com/VirusHacks/parkinson-disease"
 url: "https://huggingface.co/spaces/virustechhacks/parkinsons_Motor"
