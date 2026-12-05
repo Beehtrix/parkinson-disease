@@ -40,6 +40,9 @@ Check that everything works:
 cd parkinsons_Motor && uv run pytest     # runs every public task end to end
 ```
 
+Common tasks are also available through `make` (run `make help`: `make install`, `make test`,
+`make lint`, `make serve`, …).
+
 Install the git hooks (ruff, YAML/TOML checks, large-file and secret scanning) so problems are
 caught before you commit:
 
