@@ -503,6 +503,7 @@ class Trajectory:
     dense_reward_mean: float = 0.0
     env_error: str | None = None
     n_steps: int = 0
+    truncated: bool = False  # cut short by max_turns: grader_score is not a score
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -516,7 +517,39 @@ class Trajectory:
             "rewards": list(self.rewards),
             "history": list(self.history),
             "env_error": self.env_error,
+            "truncated": self.truncated,
         }
+
+
+def task_length(task_id: str) -> int | None:
+    """Number of steps in ``task_id``'s episode, or ``None`` if the task is unknown here."""
+    from .tasks.registry import get_task
+
+    try:
+        return get_task(task_id).n_steps
+    except ValueError:
+        return None
+
+
+def resolve_max_turns(task_id: str, max_turns: int | None) -> int:
+    """Turn budget for one episode: the task's full length unless a cap is given.
+
+    The grader only scores an episode once it ends, so a cap shorter than the task
+    leaves ``grader_score`` at 0.0 whatever the policy did. That is logged here
+    and recorded as ``Trajectory.truncated``.
+    """
+    length = task_length(task_id)
+    if max_turns is None:
+        if length is None:
+            raise ValueError(f"max_turns is required for unknown task {task_id!r}")
+        return length
+    if length is not None and max_turns < length:
+        logger.warning(
+            "max_turns=%d is shorter than task %r (%d steps): the episode will be truncated "
+            "and its grader_score will be 0.0, not a measured score",
+            max_turns, task_id, length,
+        )  # fmt: skip
+    return max_turns
 
 
 async def rollout_episode_async(
@@ -526,7 +559,7 @@ async def rollout_episode_async(
     task_id: str,
     seed: int | None = None,
     *,
-    max_turns: int = 30,
+    max_turns: int | None = None,
     temperature: float = 0.7,
     max_new_tokens: int = 256,
     max_prompt_length: int = 1024,
@@ -535,11 +568,15 @@ async def rollout_episode_async(
 ) -> Trajectory:
     """Play one full episode against a remote ParkinsonsMotorEnv (async).
 
+    ``max_turns=None`` plays the task's full length. A smaller cap truncates the
+    episode: ``Trajectory.truncated`` is set and ``grader_score`` stays 0.0.
+
     ``enable_thinking`` defaults to ``False`` so Qwen3-4B emits the JSON
     action directly instead of burning the entire budget on a ``<think>``
     block. Flip it on for evaluation / demo runs where you want to show
     the chain-of-thought to judges.
     """
+    max_turns = resolve_max_turns(task_id, max_turns)
     traj = Trajectory(task_id=task_id, seed=seed)
     env = ParkinsonsMotorEnv(base_url=env_url)
     await env.__aenter__()
@@ -550,6 +587,7 @@ async def rollout_episode_async(
             reset_kwargs["seed"] = seed
         result = await env.reset(**reset_kwargs)
         obs = result.observation
+        done = False
 
         for step in range(1, max_turns + 1):
             obs_dict = _obs_to_dict(obs)
@@ -606,9 +644,11 @@ async def rollout_episode_async(
             )
 
             if result.done:
+                done = True
                 traj.grader_score = max(0.0, float(obs_dict.get("grader_score", 0.0)))
                 traj.episode_success = bool(obs_dict.get("episode_success", False))
                 break
+        traj.truncated = not done and traj.env_error is None
         traj.n_steps = len(traj.rewards)
         if traj.rewards:
             traj.dense_reward_mean = sum(traj.rewards) / len(traj.rewards)
@@ -845,7 +885,7 @@ def make_rollout_func(
         for _ in prompts:
             task_id, seed = schedule[cursor[0] % len(schedule)]
             cursor[0] += 1
-            max_turns = max_turns_per_task.get(task_id, 30)
+            max_turns = max_turns_per_task.get(task_id)  # None: the task's full length
             traj = rollout_episode(
                 trainer.model,
                 trainer.processing_class,

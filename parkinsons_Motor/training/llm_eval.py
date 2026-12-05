@@ -346,13 +346,17 @@ def evaluate_model_on_task(
     task_id: str,
     seeds: Sequence[int],
     *,
-    max_turns: int = 30,
+    max_turns: int | None = None,
     temperature: float = 0.0,
     max_new_tokens: int = 256,
     max_prompt_length: int = 1024,
     enable_thinking: bool = False,
 ) -> dict[str, Any]:
     """Run multiple seeds against one task and return aggregated stats.
+
+    ``max_turns=None`` (the default) plays each episode to the task's end. A
+    smaller cap truncates episodes, which then score 0.0 by construction; they
+    are counted in ``n_truncated``.
 
     ``enable_thinking`` defaults to ``False`` (matches training conditions).
     Pass ``True`` for the demo / judges' inspection: completions will then
@@ -364,6 +368,7 @@ def evaluate_model_on_task(
 
     scores: list[float] = []
     successes = 0
+    truncated = 0
     mean_amps: list[float] = []
     raw: list[dict[str, Any]] = []
     for s in seeds:
@@ -381,6 +386,7 @@ def evaluate_model_on_task(
         )
         scores.append(traj.grader_score)
         successes += int(traj.episode_success)
+        truncated += int(traj.truncated)
         amps = [a for a in (_amp_from_history(ln) for ln in traj.history) if a is not None]
         mean_amps.append(sum(amps) / len(amps) if amps else 0.0)
         raw.append(traj.to_dict())
@@ -393,6 +399,7 @@ def evaluate_model_on_task(
         "max_score": max(scores) if scores else 0.0,
         "pass_rate": (successes / len(seeds)) if seeds else 0.0,
         "successes": successes,
+        "n_truncated": truncated,  # episodes cut short by max_turns: their score is 0.0, not measured
         "mean_amp_ma": statistics.mean(mean_amps) if mean_amps else 0.0,
         "rollouts": raw,
     }
@@ -421,7 +428,7 @@ def evaluate_model_suite(
             env_url,
             task_id,
             seeds,
-            max_turns=max_turns_per_task.get(task_id, 30),
+            max_turns=max_turns_per_task.get(task_id),
             temperature=temperature,
             max_new_tokens=max_new_tokens,
             max_prompt_length=max_prompt_length,
