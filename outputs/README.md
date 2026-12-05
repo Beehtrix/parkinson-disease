@@ -20,6 +20,12 @@ Commands below are run from the repository root.
 | `qwen25_7b/`, `qwen25_72b/` (`{easy,medium,hard}.json`, `model_summary.json`) | `python scripts/run_model_benchmark.py` | canonical | Zero-shot LLM baselines, one folder per model |
 | `summary.json` | `python scripts/run_model_benchmark.py` | canonical | All models × tasks. Input to `scripts/plot_model_benchmark.py` → `plots/benchmark/` |
 
+## `eval/`: multi-seed evaluations
+
+| File | Produced by | Status | Notes |
+|---|---|---|---|
+| `baselines.json`, `baselines.csv` | `python -m parkinsons_Motor.evaluation.leaderboard --rerun` (runs `evaluation/evaluate.py`) | canonical | Every scripted policy on easy, medium and hard, seeds 0-9: summaries with 95% confidence intervals, every episode, and the commit it was generated from. Input to `docs/LEADERBOARD.md`; a test checks it reproduces exactly |
+
 ## `search/`: policy search
 
 | File | Produced by | Status | Notes |
