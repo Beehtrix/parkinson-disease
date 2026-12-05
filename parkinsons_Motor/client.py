@@ -17,21 +17,23 @@ class ParkinsonsMotorEnv(EnvClient[ParkinsonsMotorAction, ParkinsonsMotorObserva
     enabling efficient multi-step interactions with lower latency.
     Each client instance has its own dedicated environment session.
 
-    Example - local server:
-        >>> env = ParkinsonsMotorEnv(base_url="http://localhost:8000")
-        >>> result = await env.reset()
-        >>> result = await env.step(ParkinsonsMotorAction(dbs_amplitude=1.0))
-        >>> await env.close()
+    Example - asynchronous (local server started with ``uv run server``):
+        >>> async with ParkinsonsMotorEnv(base_url="http://localhost:8000") as env:
+        ...     result = await env.reset(task_id="medium", seed=0)
+        ...     action = ParkinsonsMotorAction(
+        ...         motor_command=0.2, dbs_amplitude=1.0, dbs_pulse_width=0.13
+        ...     )
+        ...     result = await env.step(action)
 
-    Example - Docker image:
+    Example - synchronous:
+        >>> with ParkinsonsMotorEnv(base_url="http://localhost:8000").sync() as env:
+        ...     result = env.reset(task_id="medium", seed=0)
+
+    Example - the public Hugging Face Space:
+        >>> env = ParkinsonsMotorEnv(base_url="https://virustechhacks-parkinsons-motor.hf.space")
+
+    Example - a local Docker image:
         >>> env = await ParkinsonsMotorEnv.from_docker_image("parkinsons-motor:latest")
-        >>> result = await env.reset()
-        >>> await env.close()
-
-    Example - Hugging Face Space:
-        >>> env = await ParkinsonsMotorEnv.from_url("https://<your-space>.hf.space")
-        >>> result = await env.reset()
-        >>> await env.close()
     """
 
     def _step_payload(self, action: ParkinsonsMotorAction) -> dict[str, Any]:
