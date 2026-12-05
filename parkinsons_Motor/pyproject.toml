@@ -93,6 +93,7 @@ packages = [
     "parkinsons_Motor.core",
     "parkinsons_Motor.demo",
     "parkinsons_Motor.evaluation",
+    "parkinsons_Motor.policies",
     "parkinsons_Motor.tests",
 ]
 
