@@ -80,8 +80,10 @@ At the end of an episode, returns a fixed `[0.0, 1.0]` score.
   - `graders/rules.py` for hard-failure logic
   - `graders/dbs_graders.py` for task-level deterministic score assembly
 
-### 3.5 Evaluation and Test Harness (`evaluation/`, `tests/`)
+### 3.5 Policies, Evaluation and Test Harness (`policies/`, `evaluation/`, `tests/`)
 The benchmark-facing evaluation code is separated from the environment core.
+- `policies/` holds every baseline behind one `Policy` interface (`reset`, `act`, and a `privileged` flag for oracles that read hidden state). `make_policy(name)` builds one and `run_episode` plays it in-process.
+- `evaluation/evaluate.py` runs any policies across tasks and seeds and reports means with 95% confidence intervals, success rates and the commit that produced them: `python -m parkinsons_Motor.evaluation.evaluate --policies heuristic safety_aware --seeds 0-9 --out outputs/eval/run`
 - `evaluation/eval_suite.py` generates the official public and held-out reports in `outputs/benchmark/`
 - `evaluation/tremor_policy_search.py` generates the rescue-policy sweep in `outputs/search/`
 - `tests/smoke_test.py` and `tests/test_remote.py` keep quick validation code out of the package root

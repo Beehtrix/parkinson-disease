@@ -1,0 +1,128 @@
+"""Evaluate any registered policies across tasks and seeds.
+
+    python -m parkinsons_Motor.evaluation.evaluate \\
+        --policies safety_aware heuristic --tasks easy medium hard --seeds 0-9 \\
+        --out outputs/eval/baselines
+
+writes ``<out>.json`` (provenance, configuration, per-task summaries with 95%
+confidence intervals, every episode) and ``<out>.csv`` (one row per episode),
+and prints a Markdown table. Privileged policies are marked as oracles.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+from typing import Any
+
+from parkinsons_Motor.evaluation.eval_suite import provenance, summarize_scores
+from parkinsons_Motor.policies import EpisodeResult, list_policies, make_policy, run_episode
+from parkinsons_Motor.tasks.registry import TASK_REGISTRY
+
+CSV_FIELDS = [
+    "policy", "privileged", "task_id", "seed", "patient_profile_id",
+    "score", "success", "n_steps", "total_reward",
+]  # fmt: skip
+
+
+def parse_seeds(specs: Iterable[str]) -> list[int]:
+    """``["0-4", "10"]`` -> ``[0, 1, 2, 3, 4, 10]``."""
+    seeds: list[int] = []
+    for spec in specs:
+        lo, sep, hi = spec.partition("-")
+        seeds.extend(range(int(lo), int(hi) + 1) if sep else [int(lo)])
+    return seeds
+
+
+def evaluate(
+    policies: Sequence[str],
+    tasks: Sequence[str],
+    seeds: Sequence[int],
+    *,
+    patient_profile_id: str | None = None,
+) -> dict[str, Any]:
+    """Run every (policy, task, seed) episode and summarise per policy and task."""
+    episodes: list[EpisodeResult] = []
+    results: dict[str, dict[str, Any]] = {}
+    for name in policies:
+        privileged = make_policy(name).privileged
+        results[name] = {"privileged": privileged, "tasks": {}}
+        for task_id in tasks:
+            runs = [
+                run_episode(make_policy(name), task_id, seed, patient_profile_id=patient_profile_id)
+                for seed in seeds
+            ]
+            episodes.extend(runs)
+            summary = summarize_scores(r.score for r in runs)
+            summary["success_rate"] = sum(r.success for r in runs) / len(runs)
+            summary["threshold"] = TASK_REGISTRY[task_id].success_threshold
+            results[name]["tasks"][task_id] = summary
+    return {
+        "provenance": provenance(),
+        "config": {
+            "policies": list(policies),
+            "tasks": list(tasks),
+            "seeds": list(seeds),
+            "patient_profile_id": patient_profile_id,
+        },
+        "results": results,
+        "episodes": [e.to_dict() for e in episodes],
+    }
+
+
+def to_markdown(report: dict[str, Any]) -> str:
+    tasks = report["config"]["tasks"]
+    lines = [
+        f"Seeds: {report['config']['seeds']}. Mean score [95% CI], success rate.",
+        "",
+        "| Policy | " + " | ".join(tasks) + " |",
+        "|---" * (len(tasks) + 1) + "|",
+    ]
+    for name, res in report["results"].items():
+        label = f"{name} (oracle)" if res["privileged"] else name
+        cells = [
+            f"{s['mean']:.3f} [{s['ci95_low']:.3f}, {s['ci95_high']:.3f}], {s['success_rate']:.0%}"
+            for s in (res["tasks"][t] for t in tasks)
+        ]
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def write_report(report: dict[str, Any], out: Path) -> tuple[Path, Path]:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    json_path, csv_path = out.with_suffix(".json"), out.with_suffix(".csv")
+    json_path.write_text(json.dumps(report, indent=2) + "\n")
+    with csv_path.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=CSV_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(report["episodes"])
+    return json_path, csv_path
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--policies", nargs="+", default=list_policies(), choices=list_policies())
+    ap.add_argument(
+        "--tasks", nargs="+", default=["easy", "medium", "hard"], choices=list(TASK_REGISTRY)
+    )
+    ap.add_argument("--seeds", nargs="+", default=["0-9"], help="seeds or ranges, e.g. 0-9 42")
+    ap.add_argument(
+        "--patient-profile", default=None, help="patient profile id (default: the task's)"
+    )
+    ap.add_argument("--out", type=Path, default=None, help="write <out>.json and <out>.csv")
+    args = ap.parse_args(argv)
+
+    report = evaluate(
+        args.policies, args.tasks, parse_seeds(args.seeds), patient_profile_id=args.patient_profile
+    )
+    print(to_markdown(report))
+    if args.out:
+        for path in write_report(report, args.out):
+            print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()
