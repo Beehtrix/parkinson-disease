@@ -1,5 +1,7 @@
 """Tests for the benchmark evaluation report."""
 
+import json
+
 import pytest
 
 from parkinsons_Motor.evaluation import eval_suite
@@ -42,3 +44,29 @@ def test_summary_handles_single_and_empty_runs() -> None:
     single = eval_suite.summarize_scores([0.7])
     assert single["ci95_low"] == single["ci95_high"] == pytest.approx(0.7)
     assert eval_suite.summarize_scores([])["n"] == 0
+
+
+def test_full_suite_writes_a_complete_report(tmp_path, monkeypatch) -> None:
+    """Run the whole benchmark (about 4 s) into a temporary directory."""
+    monkeypatch.setattr(eval_suite, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(eval_suite, "JSON_PATH", tmp_path / "benchmark_eval.json")
+    monkeypatch.setattr(eval_suite, "MD_PATH", tmp_path / "benchmark_eval.md")
+
+    eval_suite.main()
+
+    report = json.loads((tmp_path / "benchmark_eval.json").read_text())
+    assert set(report) >= {"public", "extended", "heldout", "public_seeds", "provenance"}
+    for split, tasks in (("public", eval_suite.TASKS), ("extended", eval_suite.EXTENDED_TASKS)):
+        assert set(report[split]) == set(tasks)
+        for task_id in tasks:
+            assert set(report[split][task_id]) == set(eval_suite.POLICIES)
+            for block in report[split][task_id].values():
+                summary = block["summary"]
+                assert summary["n"] == len(eval_suite.PUBLIC_SEEDS)
+                assert summary["ci95_low"] <= summary["mean"] <= summary["ci95_high"]
+                assert 0.0 <= summary["min"] <= summary["max"] <= 1.0
+                assert 0 <= block["successes"] <= block["num_runs"]
+    assert set(report["heldout"]) == set(eval_suite.HELDOUT_CONFIG)
+    markdown = (tmp_path / "benchmark_eval.md").read_text()
+    assert markdown.startswith("# Benchmark Evaluation Report")
+    assert "95% CI" in markdown
