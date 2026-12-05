@@ -75,6 +75,30 @@ Tests marked `network` talk to the live Hugging Face Space. They're skipped unle
 6. Pull requests are **squash-merged** once checks pass and a maintainer approves (see
    [MAINTAINERS.md](./MAINTAINERS.md) for who maintains what and how changes are accepted).
 
+## The test suite
+
+`cd parkinsons_Motor && uv run pytest` (or `make test`) runs about 500 tests in a few seconds.
+If one fails, this table says what it protects:
+
+| Test file | Protects |
+|---|---|
+| `test_golden_scores.py` | **Results.** A fixed policy's scores on every task are pinned. A failure means dynamics, rewards or graders changed; see "Changes that affect results" |
+| `test_determinism.py` | The same task and seed always give an identical episode |
+| `test_calibration_validation.py`, `test_calibrator_data.py` | The calibration reproduces the Fleming model data; clear errors for Git LFS pointer files |
+| `test_grader_invariants.py` | Grader rules: component ranges, engagement formula, gates, penalties |
+| `test_action_bounds.py` | Action validation and the amplitude ceiling |
+| `test_events.py`, `test_patient_profiles.py`, `test_task_registry.py`, `test_manifest.py`, `test_smoke.py` | Events, profiles, task ids and aliases, `openenv.yaml`, every task running end to end |
+| `test_no_privileged_leak.py` | Ground-truth controller data never reaches agents |
+| `test_server_api.py`, `test_client_roundtrip.py`, `test_viewer_demo_api.py` | The HTTP/WebSocket API, the Python client and the viewer demo |
+| `test_eval_suite.py` | The benchmark report: provenance, confidence intervals, a full run |
+| `test_train_*.py`, `test_inference_scoring.py` | Training-time helpers that don't need a GPU, and episode scoring |
+| `test_docs_*.py`, `test_readme_examples.py`, `test_client_docstring.py` | The docs stay true: links resolve, documented fields and tables match the code, examples run |
+| `test_downsample_script.py`, `test_version.py` | Data provenance tooling and the package version |
+| `test_remote.py` | The live Hugging Face Space. Skipped unless you pass `--run-network` |
+
+When you add behaviour, add a test next to the closest existing one. Keep tests offline and fast:
+use the in-process environment, or a local server as in `test_client_roundtrip.py`.
+
 ## Changes that affect results
 
 MotorAssistEnv backs published benchmark and training numbers. If your change alters
