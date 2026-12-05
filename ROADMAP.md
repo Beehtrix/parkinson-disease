@@ -8,7 +8,9 @@ issue; comment there before starting so work isn't duplicated. Items marked
 
 - **Back or replace the unverified LLM results**: evaluate the released adapter and rerun
   Qwen2.5-72B and Mistral-7B on fixed seeds, commit the raw runs, and update the docs
-  ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).
+  ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)). The adapter-vs-base
+  script and protocol are ready ([EVALUATING_THE_ADAPTER.md](./docs/EVALUATING_THE_ADAPTER.md));
+  what's missing is a full run on a GPU.
 - **Reconcile the training-run records** with the logs: KL wording, learning-rate schedule, the
   unexplained 67-step log ([#58](https://github.com/VirusHacks/parkinson-disease/issues/58)).
 - **Seed and fully record LLM inference runs** ([#59](https://github.com/VirusHacks/parkinson-disease/issues/59)).
@@ -23,13 +25,21 @@ issue; comment there before starting so work isn't duplicated. Items marked
   reward variance ([#55](https://github.com/VirusHacks/parkinson-disease/issues/55)).
 - **Re-tune or re-document the `safety_aware` baseline**, which was tuned on an earlier version of
   the environment (see [LIMITATIONS.md](./docs/LIMITATIONS.md)).
+- **Remove the 1.2 mA knife edge** in easy's amplitude penalty, which a common dose sits exactly
+  on ([#229](https://github.com/VirusHacks/parkinson-disease/issues/229)).
+- **Make easy harder to game**: six of nine degenerate policies pass it
+  ([REWARD_DESIGN.md §6](./docs/REWARD_DESIGN.md)).
 - **Confirm two clinical citations** ([#124](https://github.com/VirusHacks/parkinson-disease/issues/124)).
 
 ## 3. Environment and evaluation
 
+- **A conventional RL baseline**: train PPO or SAC through the Gymnasium interface
+  ([RL.md](./docs/RL.md)) and add it to the [leaderboard](./docs/LEADERBOARD.md). Hard matters
+  most: no entry on the board passes it yet, and the best passes medium in a third of episodes.
 - **More baselines**: a PID or model-predictive controller between the scripted policies and the
-  oracle `reference` baseline.
-- **More patient profiles and tasks**, each with a cited clinical rationale (see CONTRIBUTING).
+  oracle `reference` baseline. [EXTENDING.md](./docs/EXTENDING.md) shows how to add one.
+- **More patient profiles and tasks**, each with a cited clinical rationale
+  ([EXTENDING.md](./docs/EXTENDING.md)).
 - **Make the 3D viewer buildable from a clean clone**: document and automate the WebAssembly
   bundle ([#61](https://github.com/VirusHacks/parkinson-disease/issues/61)).
 
