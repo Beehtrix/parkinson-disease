@@ -62,6 +62,9 @@ Tests marked `network` talk to the live Hugging Face Space. They're skipped unle
 
 ## Making a change
 
+Adding a policy, a patient profile or a task? [docs/EXTENDING.md](docs/EXTENDING.md) walks
+through each, including how to put a policy on the leaderboard.
+
 1. **Open or find an issue** describing the problem, unless it's a typo-sized fix.
 2. **Branch from `main`** in your fork. Name it `<type>/<short-description>`, e.g.
    `fix/grader-nan-on-empty-episode`.

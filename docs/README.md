@@ -29,6 +29,7 @@ Start with the [project README](../README.md) for an overview, installation and 
 |---|---|
 | [RESULTS.md](./RESULTS.md) | Training narrative: zero-shot baselines, SFT, GRPO runs, plots and scores |
 | [LEADERBOARD.md](./LEADERBOARD.md) | Every policy and model with a committed result, with 95% confidence intervals (generated) |
+| [EXTENDING.md](./EXTENDING.md) | Adding a policy (and putting it on the leaderboard), a patient profile or a task |
 | [RL.md](./RL.md) | Training with standard RL libraries: the Gymnasium interface, spaces, reward modes, seeds |
 | [EVALUATING_THE_ADAPTER.md](./EVALUATING_THE_ADAPTER.md) | How to measure the adapter against its base model: protocol, commands, cost, partial results |
 | [MODEL.md](./MODEL.md) | Copy of the model card for the released LoRA adapter (`virustechhacks/dbs-grpo-qwen3-4b`) |

@@ -367,6 +367,7 @@ Full index: [`docs/README.md`](./docs/README.md).
 | [STATE_ACTION_SPACE.md](./docs/STATE_ACTION_SPACE.md) | All 33 observation fields, the 4 action parameters, patient profiles |
 | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) | Every reward term with clinical citations, exploit-block audit |
 | [CALIBRATION.md](./docs/CALIBRATION.md) | How the Fleming simulation becomes the environment's ground truth |
+| [EXTENDING.md](./docs/EXTENDING.md) | Add a policy, patient profile or task, and put a policy on the leaderboard |
 | [RL.md](./docs/RL.md) | Train PPO/SAC and other standard RL algorithms through the Gymnasium interface |
 | [LIMITATIONS.md](./docs/LIMITATIONS.md) | What the simulator and the reported results do **not** establish |
 | [RESULTS.md](./docs/RESULTS.md) | Training narrative: baselines, SFT, GRPO runs (see the status note on unverified numbers) |
