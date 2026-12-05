@@ -290,6 +290,7 @@ class ParkinsonsMotorEnvironment(Environment):
         self._prev_side_effect = self._side_effect_state
         self._prev_amp = 0.0
         self._prev_pw = 0.06
+        self._prev_freq = 130.0
         self._recent_amp.clear()
         self._recent_pw.clear()
         self._recent_amp.append(0.0)
