@@ -1,0 +1,6 @@
+name: MotorAssistEnv CodeQL config
+paths-ignore:
+  # Vendored third-party viewer (see THIRD_PARTY_NOTICES.md); report issues upstream.
+  - parkinsons_Motor/static/myosuite_demo/src
+  - parkinsons_Motor/static/myosuite_demo/examples/scenes
+  - "**/tests/**"
