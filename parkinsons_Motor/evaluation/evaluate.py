@@ -7,6 +7,7 @@
 writes ``<out>.json`` (provenance, configuration, per-task summaries with 95%
 confidence intervals, every episode) and ``<out>.csv`` (one row per episode),
 and prints a Markdown table. Privileged policies are marked as oracles.
+``--trajectories run.jsonl`` also keeps every step of every episode.
 """
 
 from __future__ import annotations
@@ -43,8 +44,15 @@ def evaluate(
     seeds: Sequence[int],
     *,
     patient_profile_id: str | None = None,
+    trajectories: Path | None = None,
 ) -> dict[str, Any]:
-    """Run every (policy, task, seed) episode and summarise per policy and task."""
+    """Run every (policy, task, seed) episode and summarise per policy and task.
+
+    With ``trajectories``, every step of every episode is also written there as
+    JSONL, one trajectory per line (see ``DBSTrajectoryDataset.load_jsonl``).
+    """
+    if trajectories is not None:
+        Path(trajectories).unlink(missing_ok=True)
     episodes: list[EpisodeResult] = []
     results: dict[str, dict[str, Any]] = {}
     for name in policies:
@@ -52,10 +60,22 @@ def evaluate(
         results[name] = {"privileged": privileged, "tasks": {}}
         for task_id in tasks:
             runs = [
-                run_episode(make_policy(name), task_id, seed, patient_profile_id=patient_profile_id)
+                run_episode(
+                    make_policy(name),
+                    task_id,
+                    seed,
+                    patient_profile_id=patient_profile_id,
+                    record=trajectories is not None,
+                )
                 for seed in seeds
             ]
             episodes.extend(runs)
+            if trajectories is not None:
+                from parkinsons_Motor.training.trajectory import DBSTrajectoryDataset
+
+                DBSTrajectoryDataset([r.trajectory for r in runs]).save_jsonl(
+                    trajectories, append=True
+                )
             summary = summarize_scores(r.score for r in runs)
             summary["success_rate"] = sum(r.success for r in runs) / len(runs)
             summary["threshold"] = TASK_REGISTRY[task_id].success_threshold
@@ -113,15 +133,24 @@ def main(argv: Sequence[str] | None = None) -> None:
         "--patient-profile", default=None, help="patient profile id (default: the task's)"
     )
     ap.add_argument("--out", type=Path, default=None, help="write <out>.json and <out>.csv")
+    ap.add_argument(
+        "--trajectories", type=Path, default=None, help="write every episode's steps as JSONL"
+    )
     args = ap.parse_args(argv)
 
     report = evaluate(
-        args.policies, args.tasks, parse_seeds(args.seeds), patient_profile_id=args.patient_profile
+        args.policies,
+        args.tasks,
+        parse_seeds(args.seeds),
+        patient_profile_id=args.patient_profile,
+        trajectories=args.trajectories,
     )
     print(to_markdown(report))
     if args.out:
         for path in write_report(report, args.out):
             print(f"wrote {path}")
+    if args.trajectories:
+        print(f"wrote {args.trajectories}")
 
 
 if __name__ == "__main__":

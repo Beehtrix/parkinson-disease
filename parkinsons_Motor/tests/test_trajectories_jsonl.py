@@ -1,0 +1,77 @@
+"""Episode trajectories: recording, JSONL round trip, and consistency with the grade."""
+
+import pytest
+
+from parkinsons_Motor.evaluation.evaluate import evaluate
+from parkinsons_Motor.policies import make_policy, run_episode
+from parkinsons_Motor.tasks.registry import TASK_REGISTRY
+from parkinsons_Motor.training.trajectory import DBSTrajectoryDataset
+
+
+@pytest.fixture(scope="module")
+def recorded():
+    return run_episode(make_policy("heuristic"), "easy", seed=4, record=True)
+
+
+def test_recording_keeps_every_step_and_the_final_grade(recorded):
+    traj = recorded.trajectory
+    assert traj.n_steps == recorded.n_steps == TASK_REGISTRY["easy"].n_steps
+    assert traj.grader_score == pytest.approx(recorded.score)
+    assert traj.success == recorded.success
+    assert traj.total_reward == pytest.approx(recorded.total_reward)
+    assert traj.steps[-1].done and not any(s.done for s in traj.steps[:-1])
+    assert traj.amplitudes()[0] == pytest.approx(traj.steps[0].action["dbs_amplitude"])
+
+
+def test_episode_constant_fields_are_stored_once():
+    """They really are constant over an episode, so storing them once loses nothing."""
+    from parkinsons_Motor.policies.rollout import (
+        EPISODE_CONSTANT_FIELDS,
+        EPISODE_CONSTANT_METADATA,
+    )
+    from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
+
+    env, policy = ParkinsonsMotorEnvironment(), make_policy("heuristic")
+    obs = env.reset(task_id="hard", seed=4)
+    policy.reset("hard", 4)
+    first = obs
+    while not obs.done:
+        obs = env.step(policy.act(obs))
+        for key in EPISODE_CONSTANT_FIELDS:
+            assert getattr(obs, key) == getattr(first, key)
+        for key in EPISODE_CONSTANT_METADATA:
+            assert obs.metadata.get(key) == first.metadata.get(key)
+
+    traj = run_episode(make_policy("heuristic"), "hard", seed=4, record=True).trajectory
+    assert traj.metadata["task_description"] == first.metadata["task_description"]
+    assert all("task_description" not in s.observation["metadata"] for s in traj.steps)
+
+
+def test_not_recording_by_default():
+    assert run_episode(make_policy("no_dbs"), "easy", seed=0).trajectory is None
+
+
+def test_summary_dict_leaves_the_trajectory_out(recorded):
+    assert "trajectory" not in recorded.to_dict()
+
+
+def test_jsonl_round_trip(recorded, tmp_path):
+    path = tmp_path / "t.jsonl"
+    DBSTrajectoryDataset([recorded.trajectory]).save_jsonl(path)
+    DBSTrajectoryDataset([recorded.trajectory]).save_jsonl(path, append=True)
+    loaded = DBSTrajectoryDataset.load_jsonl(path)
+    assert len(loaded) == 2
+    assert loaded[0].to_dict() == loaded[1].to_dict()
+    assert loaded[0].grader_score == pytest.approx(recorded.trajectory.grader_score)
+    assert loaded[0].amplitudes() == pytest.approx(recorded.trajectory.amplitudes())
+
+
+def test_evaluator_writes_one_line_per_episode(tmp_path):
+    path = tmp_path / "eval.jsonl"
+    path.write_text("stale line\n")  # a previous run must not leak into this one
+    report = evaluate(["const_mid", "heuristic"], ["easy"], [0, 1], trajectories=path)
+    loaded = DBSTrajectoryDataset.load_jsonl(path)
+    assert len(loaded) == len(report["episodes"]) == 4
+    scores = {(t.policy, t.seed): t.grader_score for t in loaded}
+    for e in report["episodes"]:
+        assert scores[(e["policy"], e["seed"])] == pytest.approx(e["score"])

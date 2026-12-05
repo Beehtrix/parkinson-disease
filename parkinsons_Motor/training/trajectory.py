@@ -149,7 +149,10 @@ class DBSTrajectory:
     @classmethod
     def load(cls, path: str | Path) -> DBSTrajectory:
         with open(path, encoding="utf-8") as f:
-            d = json.load(f)
+            return cls.from_dict(json.load(f))
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> DBSTrajectory:
         traj = cls(
             episode_id=d["episode_id"],
             task_id=d["task_id"],
@@ -234,6 +237,19 @@ class DBSTrajectoryDataset:
     def load_dir(cls, directory: str | Path) -> DBSTrajectoryDataset:
         d = Path(directory)
         return cls([DBSTrajectory.load(p) for p in sorted(d.glob("*.json"))])
+
+    def save_jsonl(self, path: str | Path, *, append: bool = False) -> None:
+        """Write one trajectory per line (compact, appendable, streamable)."""
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a" if append else "w", encoding="utf-8") as f:
+            for t in self.trajectories:
+                f.write(json.dumps(t.to_dict(), default=str) + "\n")
+
+    @classmethod
+    def load_jsonl(cls, path: str | Path) -> DBSTrajectoryDataset:
+        with open(path, encoding="utf-8") as f:
+            return cls([DBSTrajectory.from_dict(json.loads(line)) for line in f if line.strip()])
 
     def summary(self) -> dict[str, Any]:
         if not self.trajectories:
