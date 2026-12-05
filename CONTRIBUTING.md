@@ -69,7 +69,8 @@ Tests marked `network` talk to the live Hugging Face Space. They're skipped unle
    e.g. `fix(graders): …`. In the body, explain *why*.
 5. **Open a pull request** against `main`, fill in the template and link the issue
    (`Fixes #123`). Code owners are requested for review automatically.
-6. Pull requests are **squash-merged** once checks pass and a maintainer approves.
+6. Pull requests are **squash-merged** once checks pass and a maintainer approves (see
+   [MAINTAINERS.md](./MAINTAINERS.md) for who maintains what and how changes are accepted).
 
 ## Changes that affect results
 
