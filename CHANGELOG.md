@@ -28,6 +28,19 @@ These entries change or qualify published numbers.
   `outputs/training/`.
 - Golden scores pin a fixed policy's results on every task. Tests now cover determinism,
   calibration against the raw Fleming data, grader invariants, and leakage of privileged data.
+- Evaluation played 30 turns by default, and the notebook's evaluation capped hard at 30 of its
+  150 steps. Episodes are graded only at the end, so those evaluations scored 0.0 whatever the
+  policy did, and the published hard score can't have come from them (#213). Episodes now run to
+  the end by default, and a truncated episode is flagged.
+- The released adapter's logs show it was trained on the replay path: early-episode states and a
+  one-step reward, not the grader (`docs/LIMITATIONS.md`). On easy seeds 101 and 202 the base model
+  with the adapter disabled scored higher than the adapter (`docs/EVALUATING_THE_ADAPTER.md`).
+- `docs/LEADERBOARD.md` is generated from committed results only. The zero-shot Qwen2.5 runs were
+  checked by replay: 15 of 18 rollouts reproduce exactly, and the other three differ only by an
+  easy penalty that switches on at exactly their 1.2 mA dose (#229).
+- The reward-hacking audit is now measured: six shortcuts the docs rated as blocked pass easy
+  (for example ignoring the motor command, 0.720), and one passes surgical_followup. None passes
+  medium, hard or the other expert tasks.
 
 ### Added
 - `THIRD_PARTY_NOTICES.md`, plus a GPL-3.0 licence and provenance for the Fleming model data.
@@ -46,6 +59,15 @@ These entries change or qualify published numbers.
 - Package metadata, an `analysis` extra (matplotlib, pandas) and `parkinsons_Motor.__version__`.
 - `/metadata` reports the environment's real name, description and version.
 - A clear error when the calibration data is a Git LFS pointer file.
+- Evaluation (Phase 7):
+  - `parkinsons_Motor.policies`: every baseline behind one `Policy` interface, with oracles
+    marked `privileged`, a registry and an in-process runner
+  - `python -m parkinsons_Motor.evaluation.evaluate`: any policies across tasks and seeds, with
+    95% confidence intervals and provenance, plus JSONL trajectories (`--trajectories`)
+  - `python -m parkinsons_Motor.training.adapter_eval`: the adapter against its base model,
+    paired by seed, batched across concurrent episodes, resumable, multi-GPU
+  - `python -m parkinsons_Motor.evaluation.leaderboard` and `outputs/eval/baselines.*`
+  - exploit-policy and property-based (hypothesis) test suites
 
 ### Changed
 - Documentation moved into `docs/`. The hackathon brief and self-assessment were removed. The
