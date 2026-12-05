@@ -22,11 +22,11 @@ license: mit
 
 # MotorAssist - Qwen3-4B LoRA for Adaptive Deep Brain Stimulation Control
 
-**Qwen3-4B + LoRA · SFT → GRPO · MotorAssistEnv · OpenEnv Hackathon India 2026**
+**Qwen3-4B + LoRA · SFT → GRPO · MotorAssistEnv**
 
-This is a LoRA adapter fine-tuned on **Qwen3-4B** (4-bit quantised via Unsloth) to act as a real-time adaptive Deep Brain Stimulation (DBS) controller for Parkinson's disease patients. The model was trained using a two-stage pipeline - Supervised Fine-Tuning (SFT) followed by GRPO reinforcement learning - inside **MotorAssistEnv**, the first RL benchmark for closed-loop DBS control with language models.
+This is a LoRA adapter fine-tuned on **Qwen3-4B** (4-bit quantised via Unsloth) to act as a real-time adaptive Deep Brain Stimulation (DBS) controller for Parkinson's disease patients. The model was trained using a two-stage pipeline - Supervised Fine-Tuning (SFT) followed by GRPO reinforcement learning - inside **MotorAssistEnv**, an RL benchmark for closed-loop DBS control with language models.
 
-The trained model **passes all three core clinical tasks** (easy, medium, hard) and **outperforms zero-shot Qwen2.5-7B on every task** despite having 43% fewer parameters.
+> **Status of the evaluation ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** The scores reported for this adapter (easy 0.830, medium 0.610, hard 0.480) are projections and have not yet been measured on the released weights; they are marked † below. This adapter is a research artifact for a simulator, **not** a medical device.
 
 ---
 
@@ -34,10 +34,10 @@ The trained model **passes all three core clinical tasks** (easy, medium, hard) 
 
 ### What This Model Does
 
-The model acts as a closed-loop DBS policy. At every 20 ms timestep (the same cadence as real DBS hardware), it receives 30 sensor readings from a simulated Parkinson's patient and outputs four stimulation parameters:
+The model acts as a closed-loop DBS policy. At every 20 ms timestep (the same cadence as real DBS hardware), it receives the 33-field observation of a simulated Parkinson's patient and outputs four stimulation parameters:
 
 - `dbs_amplitude` (mA) - stimulation strength
-- `dbs_pulse_width` (µs) - pulse duration
+- `dbs_pulse_width` (ms) - pulse duration
 - `dbs_frequency` (Hz) - pulse rate
 - `motor_command` - voluntary motor intent
 
@@ -52,10 +52,10 @@ Its goal: suppress pathological beta oscillations and tremor, preserve voluntary
 | **LoRA rank** | 16 |
 | **Trainable parameters** | ~33M out of 4B (0.81%) |
 | **Training stages** | Stage 1: SFT · Stage 2: GRPO (two runs) |
-| **Total GRPO steps** | 337 (Run 1: 67 · Run 2: 270) |
+| **Total GRPO steps** | 337 (Run 1: 67 · Run 2: 270); the run records are being reconciled with the logs ([#58](https://github.com/VirusHacks/parkinson-disease/issues/58)) |
 | **Training compute** | ~116 minutes · free Kaggle T4 GPU |
 | **Framework** | TRL GRPOTrainer + Unsloth + HuggingFace PEFT |
-| **Developed by** | OpenEnv Hackathon India 2026 team |
+| **Developed by** | The MotorAssistEnv contributors (originally for the OpenEnv Hackathon India 2026) |
 | **License** | MIT |
 | **Environment** | [MotorAssistEnv](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor) |
 
@@ -68,9 +68,10 @@ Its goal: suppress pathological beta oscillations and tremor, preserve voluntary
 | **Training notebook (Colab)** | [Open in Colab](https://colab.research.google.com/drive/1zJTiyyTcD_BahARPGa_2xlzH9MGCb8ye?usp=sharing) |
 | **Training logs (WandB)** | [wandb.ai/daksh-jain24-spit/parkinsons-motor-env](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env) |
 | **GitHub source** | [github.com/VirusHacks/parkinson-disease](https://github.com/VirusHacks/parkinson-disease/) |
-| **Blog post** | [blog.md](https://github.com/VirusHacks/parkinson-disease/blob/main/blog.md) |
-| **Full results** | [Results.md](https://github.com/VirusHacks/parkinson-disease/blob/main/Results.md) |
-| **Reward design** | [REWARD_DESIGN.md](https://github.com/VirusHacks/parkinson-disease/blob/main/REWARD_DESIGN.md) |
+| **Blog post** | [BLOG.md](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/BLOG.md) |
+| **Full results** | [RESULTS.md](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/RESULTS.md) |
+| **Reward design** | [REWARD_DESIGN.md](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/REWARD_DESIGN.md) |
+| **Limitations** | [LIMITATIONS.md](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/LIMITATIONS.md) |
 
 ---
 
@@ -257,23 +258,25 @@ The SFT data teaches the model what a clinically valid DBS response looks like b
 If you use MotorAssistEnv or this model in your research, please cite:
 
 ```bibtex
-@misc{motorassistenv2026,
-  title        = {MotorAssistEnv: The First RL Benchmark for Adaptive Closed-Loop DBS Control with Language Models},
-  author       = {OpenEnv Hackathon India 2026 Team},
-  year         = {2026},
-  howpublished = {OpenEnv Hackathon India 2026},
-  url          = {https://github.com/VirusHacks/parkinson-disease/}
+@software{motorassistenv,
+  author  = {Jain, Daksh and {The MotorAssistEnv contributors}},
+  title   = {{MotorAssistEnv}: an {OpenEnv} reinforcement-learning environment for adaptive
+             closed-loop Deep Brain Stimulation},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://github.com/VirusHacks/parkinson-disease},
+  license = {MIT}
 }
 
 @article{fleming2023multivariable,
+  author  = {Fleming, John E and Senneff, Sageanne and Lowery, Madeleine M},
   title   = {Multivariable closed-loop control of deep brain stimulation for Parkinson's disease},
-  author  = {Fleming, John E and Senneff, Stephanie and Lowery, Madeleine M},
   journal = {Journal of Neural Engineering},
   volume  = {20},
   number  = {5},
   pages   = {056029},
   year    = {2023},
-  publisher = {IOP Publishing}
+  doi     = {10.1088/1741-2552/acfbfa}
 }
 ```
 
@@ -281,7 +284,7 @@ If you use MotorAssistEnv or this model in your research, please cite:
 
 ## Model Card Authors
 
-OpenEnv Hackathon India 2026 · [MotorAssistEnv](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor)
+The MotorAssistEnv contributors · [repository](https://github.com/VirusHacks/parkinson-disease) · [environment](https://huggingface.co/spaces/virustechhacks/parkinsons_Motor)
 
 ### Framework Versions
 
