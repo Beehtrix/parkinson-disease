@@ -51,4 +51,4 @@ Per-step logs and configs of the two WandB-tracked GRPO runs (including Run 2, 2
 
 - Model weights: [virustechhacks/dbs-grpo-qwen3-4b](https://huggingface.co/virustechhacks/dbs-grpo-qwen3-4b)
 - Full training curves: [WandB project](https://wandb.ai/daksh-jain24-spit/parkinsons-motor-env)
-- Figures: `plots/`
+- Figures: [`plots/`](../plots/README.md), with the script and data behind each one

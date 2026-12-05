@@ -32,5 +32,6 @@ Start with the [project README](../README.md) for an overview, installation and 
 | [BLOG.md](./BLOG.md) | Non-technical write-up of the project |
 
 Saved results and how each was produced: [`outputs/README.md`](../outputs/README.md).
+Figures and how each was produced: [`plots/README.md`](../plots/README.md).
 Data provenance and licensing of the Fleming model data:
 [`parkinsons_Motor/fleming-model-based-brain/README.md`](../parkinsons_Motor/fleming-model-based-brain/README.md).
