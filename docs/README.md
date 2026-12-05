@@ -20,6 +20,7 @@ Start with the [project README](../README.md) for an overview, installation and 
 | [BENCHMARK_GRADE.md](./BENCHMARK_GRADE.md) | Why the environment is designed as a benchmark: held-out cases, difficulty ladder, baselines |
 | [RESEARCH_AND_REFERENCES.md](./RESEARCH_AND_REFERENCES.md) | Annotated bibliography: source models, clinical literature, related RL-for-DBS work |
 | [references.bib](./references.bib) | BibTeX for the verified references, for use in papers |
+| [GLOSSARY.md](./GLOSSARY.md) | Clinical and machine-learning terms used across the docs |
 | [LIMITATIONS.md](./LIMITATIONS.md) | What the simulator and the reported results do **not** establish: read before citing results |
 
 ## Results and write-ups
