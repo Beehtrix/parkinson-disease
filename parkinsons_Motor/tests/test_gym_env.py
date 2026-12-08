@@ -129,3 +129,65 @@ def test_unseeded_wrapper_is_reproducible_from_its_own_seed():
     first_a, _ = a.reset()
     first_b, _ = b.reset()
     assert np.array_equal(first_a, first_b)
+
+
+def test_ansi_render_mode_passes_the_gymnasium_checker():
+    env = gym.make("MotorAssist/easy-v0", render_mode="ansi", rescale_actions=True)
+    assert env.unwrapped.render_mode == "ansi"
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=".*Box observation space (minimum|maximum).*")
+        check_env(env.unwrapped)
+
+
+def test_ansi_render_describes_the_last_step():
+    env = gym_env.MotorAssistGymEnv("easy", render_mode="ansi")
+    env.reset(seed=0)
+    obs = env._env._last_obs_for_test
+    assert env.render() == (
+        f"step 0/36 | action - | beta {obs.beta_arv:.3f} | tremor {obs.tremor_arv:.3f} | "
+        f"side_effect_load {obs.side_effect_load:.3f} | reward -"
+    )
+
+    _, reward, _, _, _ = env.step(np.array([0.1, 0.8, 0.10, 130.0]))
+    obs = env._env._last_obs_for_test
+    text = env.render()
+    assert isinstance(text, str) and "\n" not in text
+    assert text == (
+        f"step 1/36 | amp 0.80 mA, pw 0.10 ms, freq 130 Hz | beta {obs.beta_arv:.3f} | "
+        f"tremor {obs.tremor_arv:.3f} | side_effect_load {obs.side_effect_load:.3f} | "
+        f"reward {reward:+.3f}"
+    )
+
+
+def test_render_shows_the_stimulation_the_environment_applied():
+    env = gym_env.MotorAssistGymEnv("easy", render_mode="ansi")
+    env.reset(seed=0)
+    # The wrapper clips this to 5 mA / 0.20 ms / 60 Hz; easy's limits then clip it further.
+    obs_vector, *_ = env.step(np.array([0.0, 9.0, 0.5, 20.0]))
+    obs = env._env._last_obs_for_test
+    amp, pw = obs.dbs_amplitude_ma, obs.dbs_pulse_width_ms
+    assert amp < 5.0 and pw < 0.20
+    assert obs_vector[gym_env.OBS_FIELDS.index("dbs_amplitude_ma")] == pytest.approx(amp)
+    assert (
+        f"amp {amp:.2f} mA, pw {pw:.2f} ms, freq 60 Hz (clipped from amp 5.00 mA, pw 0.20 ms)"
+        in env.render()
+    )
+
+
+def test_render_omits_the_request_when_nothing_was_clipped():
+    env = gym_env.MotorAssistGymEnv("easy", render_mode="ansi")
+    env.reset(seed=0)
+    env.step(np.array([0.1, 0.8, 0.10, 130.0]))
+    assert "clipped" not in env.render()
+
+
+def test_rendering_is_off_by_default():
+    env = gym.make("MotorAssist/easy-v0")
+    assert env.unwrapped.render_mode is None
+    env.reset(seed=0)
+    assert env.unwrapped.render() is None
+
+
+def test_unknown_render_mode_is_rejected():
+    with pytest.raises(ValueError, match="render_mode"):
+        gym_env.MotorAssistGymEnv("easy", render_mode="human")
