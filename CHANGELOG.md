@@ -8,6 +8,8 @@ graders or reported results is called out explicitly.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-10
+
 ### Results and reproducibility
 - First full measurement of the released adapter against its base model: 3 tasks × 5 seeds, full
   episode length, on a Kaggle T4. Results are in `outputs/eval/adapter/` and on the leaderboard.
@@ -16,6 +18,15 @@ graders or reported results is called out explicitly.
   ([docs/EVALUATING_THE_ADAPTER.md](docs/EVALUATING_THE_ADAPTER.md)) (#281, @Dash10107).
 
 ### Added
+- PyPI Trusted Publishing (`openenv-parkinsons-motor`) and GHCR container publishing on release,
+  plus `motorassist-server` and `motorassist-eval` console scripts (#355, @Dash10107).
+- Dev Container (`.devcontainer/devcontainer.json`) for 1-click GitHub Codespaces setup,
+  5-minute CPU Gymnasium starter notebook (`notebooks/quickstart_gym_controller.ipynb`),
+  `docs/PROJECT_IDEAS.md`, `/untake` support (#346), stale-claim check-ins, and a leaderboard
+  submission issue form (#355, @Dash10107).
+- `docs/CONTRIBUTOR_START.md` and newcomer onboarding guidance (#352, @Dash10107).
+- Gymnasium `render_mode="ansi"` one-line step telemetry (#327, @Dash10107) and task-group
+  support in `evaluation/evaluate.py --tasks` (#328, @Dash10107).
 - `make doctor` (`scripts/check_setup.py`) checks a local setup without changing it: the Python
   version, required and optional packages, and whether the calibration data is real or Git LFS
   pointer files. Each failed check prints the command that fixes it (#353, @Chiron-R).
@@ -183,6 +194,7 @@ These entries change or qualify published numbers.
 Initial version: environment, ten tasks,
 graders, GRPO training pipeline, evaluation scripts and 3D viewer.
 
-[Unreleased]: https://github.com/VirusHacks/parkinson-disease/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/VirusHacks/parkinson-disease/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/VirusHacks/parkinson-disease/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/VirusHacks/parkinson-disease/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/VirusHacks/parkinson-disease/releases/tag/v0.1.0
