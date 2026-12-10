@@ -1,5 +1,7 @@
 # MotorAssistEnv documentation
 
+![MotorAssistEnv — Closed-Loop Deep Brain Stimulation RL Benchmark for Parkinson's Disease](./images/social-preview.jpg)
+
 Start with the [project README](../README.md) for an overview, installation and a quick start.
 
 ## How the environment works
