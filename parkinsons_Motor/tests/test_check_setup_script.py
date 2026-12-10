@@ -1,6 +1,7 @@
 """scripts/check_setup.py reports missing packages and Git LFS pointer files without changing anything."""
 
 import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -99,3 +100,61 @@ def test_package_lists_match_pyproject() -> None:
 def test_runs_in_this_environment() -> None:
     result = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_json_mode_writes_one_document(check_setup, capsys) -> None:
+    assert check_setup.main(["--json"]) == 0
+    out = capsys.readouterr().out
+    assert "Checking" not in out  # stdout is the document alone
+    payload = json.loads(out)
+    assert set(payload) == {"python", "required", "optional", "calibration", "ok"}
+    assert payload["ok"] is True
+    assert payload["python"]["ok"] is True
+    assert payload["python"]["version"] == ".".join(map(str, sys.version_info[:3]))
+    assert payload["required"]["numpy"]["ok"] is True
+    assert payload["calibration"] == {
+        "ok": True,
+        "files": 2,
+        "pointers": [],
+        "directory": str(check_setup.CALIBRATION_DIR),
+    }
+    assert payload["optional"]["gymnasium"] == {"ok": True, "extra": "rl"}
+
+
+def test_json_mode_reports_a_failure_and_keeps_the_exit_code(
+    check_setup, monkeypatch, capsys
+) -> None:
+    monkeypatch.setattr(
+        check_setup, "import_problem", lambda name: "is not installed" if name == "numpy" else ""
+    )
+    assert check_setup.main(["--json"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False
+    assert payload["required"]["numpy"] == {
+        "ok": False,
+        "problem": "is not installed",
+        "dependency": "numpy",
+        "fix": check_setup.SYNC,
+    }
+
+
+def test_json_mode_names_the_lfs_pointers(check_setup, capsys) -> None:
+    (check_setup.CALIBRATION_DIR / "b.csv").write_text(POINTER)
+    assert check_setup.main(["--json"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calibration"]["ok"] is False
+    assert payload["calibration"]["pointers"] == ["b.csv"]
+    assert payload["calibration"]["fix"] == "git lfs install; git lfs pull"
+
+
+def test_json_mode_prints_no_environment_value(check_setup, monkeypatch, capsys) -> None:
+    monkeypatch.setenv("PARKINSONS_DOCTOR_TEST_MARKER", "super-secret-value")
+    assert check_setup.main(["--json"]) == 0
+    assert "super-secret-value" not in capsys.readouterr().out
+
+
+def test_unknown_argument_is_refused(check_setup, capsys) -> None:
+    assert check_setup.main(["--nope"]) == 2
+    captured = capsys.readouterr()
+    assert "--json" in captured.err
+    assert captured.out == ""

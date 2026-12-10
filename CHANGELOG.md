@@ -8,6 +8,11 @@ graders or reported results is called out explicitly.
 
 ## [Unreleased]
 
+### Added
+- `python scripts/check_setup.py --json` writes the setup checks as one JSON document on
+  stdout (fields `python`, `required`, `optional`, `calibration`, `ok`) with the same exit
+  code, so CI jobs and bug reports can capture them. The default report is unchanged (#360).
+
 ## [0.2.1] - 2026-12-10
 
 ### Results and reproducibility
