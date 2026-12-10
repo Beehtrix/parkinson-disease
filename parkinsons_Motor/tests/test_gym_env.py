@@ -121,6 +121,69 @@ def test_rescaled_actions_map_onto_the_bounds():
     assert out_of_range.dbs_amplitude == 0.0 and out_of_range.dbs_frequency == 185.0
 
 
+# Each of these used to be accepted silently or to fail with a message about NumPy or pydantic and not
+# about the action. The first two are the dangerous ones: broadcasting turned them into four controls.
+MALFORMED_ACTIONS = {
+    "scalar": (0.5, ValueError, "shape"),
+    "one element": ([0.5], ValueError, "shape"),
+    "too short": ([0.1, 0.2], ValueError, "shape"),
+    "too long": ([0.1] * 5, ValueError, "shape"),
+    "empty": ([], ValueError, "shape"),
+    "nested": ([[0.1, 0.2], [0.3, 0.4]], ValueError, "shape"),
+    "column": ([[0.1], [0.1], [0.1], [0.1]], ValueError, "shape"),
+    "nan": ([0.1, float("nan"), 0.1, 0.1], ValueError, "finite"),
+    "inf": ([0.1, 0.1, 0.1, float("inf")], ValueError, "finite"),
+    "negative inf": ([float("-inf"), 0.1, 0.1, 0.1], ValueError, "finite"),
+    "complex": ([1 + 1j] * 4, TypeError, "real numbers"),
+    "text": ("abcd", TypeError, "real numbers"),
+    "none": (None, TypeError, "real numbers"),
+}
+
+
+@pytest.mark.parametrize("name", MALFORMED_ACTIONS)
+@pytest.mark.parametrize("rescaled", [False, True])
+def test_malformed_actions_are_rejected_with_a_message_about_the_action(name, rescaled):
+    action, error, hint = MALFORMED_ACTIONS[name]
+    with pytest.raises(error, match=hint):
+        gym_env.to_action(action, rescaled=rescaled)
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        [0.1, 0.5, 0.1, 100.0],
+        (0.1, 0.5, 0.1, 100.0),
+        np.array([0.1, 0.5, 0.1, 100.0], dtype=np.float32),
+        np.array([0, 1, 0, 100]),
+        [9.0, -3.0, 1.0, 1000.0],
+    ],
+    ids=["list", "tuple", "float32 array", "int array", "finite but out of range"],
+)
+def test_valid_actions_still_convert_and_finite_out_of_range_values_are_clipped(action):
+    converted = gym_env.to_action(action)
+    assert -1.0 <= converted.motor_command <= 1.0
+    assert 0.0 <= converted.dbs_amplitude <= 5.0
+    assert 0.06 <= converted.dbs_pulse_width <= 0.20
+    assert 60.0 <= converted.dbs_frequency <= 185.0
+
+
+@pytest.mark.parametrize("name", ["scalar", "too short", "nested", "nan", "inf"])
+def test_a_rejected_action_does_not_advance_the_episode(name):
+    """step() must fail before it reaches the environment, so the next valid step is unaffected."""
+    bad = MALFORMED_ACTIONS[name][0]
+    good = np.zeros(4, dtype=np.float32)
+    touched, untouched = gym_env.MotorAssistGymEnv("easy"), gym_env.MotorAssistGymEnv("easy")
+    touched.reset(seed=3)
+    untouched.reset(seed=3)
+    with pytest.raises((ValueError, TypeError)):
+        touched.step(bad)
+    assert touched._step == untouched._step == 0
+    for _ in range(3):
+        obs_a, reward_a, *_ = touched.step(good)
+        obs_b, reward_b, *_ = untouched.step(good)
+        assert np.array_equal(obs_a, obs_b) and reward_a == reward_b
+
+
 def test_unseeded_wrapper_is_reproducible_from_its_own_seed():
     a = gym_env.MotorAssistGymEnv("medium")
     b = gym_env.MotorAssistGymEnv("medium")

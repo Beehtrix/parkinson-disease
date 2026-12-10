@@ -76,9 +76,37 @@ def encode_observation(obs: Any, step: int, n_steps: int) -> np.ndarray:
     return np.asarray(values, dtype=np.float32)
 
 
+def _checked_action_vector(vector: Any) -> np.ndarray:
+    """The action as a float64 array of shape (4,), or an error that says what was wrong.
+
+    Without this check NumPy broadcasting turns a scalar or one-element input into four equal
+    controls, an infinity is clipped to the bound as if it were a valid request, and a complex
+    number loses its imaginary part. Wrong shapes fail inside ``np.clip`` with a message that
+    never mentions the action. Checking first also keeps a rejected action from reaching the
+    environment, so it cannot advance the episode.
+    """
+    a = np.asarray(vector)
+    if a.dtype.kind not in "biuf":
+        raise TypeError(f"action must hold real numbers, got dtype {a.dtype} from {vector!r}")
+    if a.shape != (4,):
+        raise ValueError(
+            f"action must have shape (4,) = (motor_command, dbs_amplitude, dbs_pulse_width, "
+            f"dbs_frequency), got shape {a.shape}"
+        )
+    a = a.astype(np.float64)
+    if not np.isfinite(a).all():
+        raise ValueError(f"action components must be finite, got {a.tolist()}")
+    return a
+
+
 def to_action(vector: np.ndarray, *, rescaled: bool = False) -> ParkinsonsMotorAction:
-    """Build an environment action, clipped into its bounds. ``rescaled`` maps [-1, 1]^4 first."""
-    a = np.asarray(vector, dtype=np.float64)
+    """Build an environment action, clipped into its bounds. ``rescaled`` maps [-1, 1]^4 first.
+
+    The vector must have exactly four finite real components; anything else raises, so a
+    malformed action is never silently turned into a different one. Finite values outside the
+    bounds are still clipped.
+    """
+    a = _checked_action_vector(vector)
     if rescaled:
         a = ACTION_LOW + (np.clip(a, -1.0, 1.0) + 1.0) * 0.5 * (ACTION_HIGH - ACTION_LOW)
     a = np.clip(a, ACTION_LOW, ACTION_HIGH)

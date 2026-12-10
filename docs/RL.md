@@ -32,7 +32,8 @@ such as `step 1/36 | amp 0.80 mA, pw 0.10 ms, freq 130 Hz | beta 0.708 | tremor 
 ## Spaces
 
 **Action:** `Box(4)`. The four parameters are motor command [-1, 1], amplitude [0, 5] mA, pulse
-width [0.06, 0.20] ms and frequency [60, 185] Hz. Out-of-range actions are clipped. With
+width [0.06, 0.20] ms and frequency [60, 185] Hz. Finite out-of-range values are clipped; an action that is not four finite real numbers
+(a scalar, the wrong length, nested, `NaN` or infinite) raises before the episode advances. With
 `rescale_actions=True` the space is [-1, 1]^4 and is mapped onto these bounds, which is what most
 algorithms expect. Gymnasium's checker warns about the unscaled space, so use the rescaled one.
 

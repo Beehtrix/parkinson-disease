@@ -13,6 +13,13 @@ graders or reported results is called out explicitly.
   stdout (fields `python`, `required`, `optional`, `calibration`, `ok`) with the same exit
   code, so CI jobs and bug reports can capture them. The default report is unchanged (#360).
 
+### Fixed
+- The Gymnasium wrapper rejects an action that is not four finite real numbers, with an error that
+  names the problem. Before, a scalar or one-element action was silently broadcast to all four
+  controls, an infinite component was clipped to the bound, and `NaN` or a wrong length failed with
+  an unrelated NumPy or pydantic message. Valid actions and finite out-of-range clipping are
+  unchanged, so no scores move (#351).
+
 ## [0.2.1] - 2026-12-10
 
 ### Results and reproducibility
