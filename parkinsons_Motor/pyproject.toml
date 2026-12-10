@@ -110,9 +110,12 @@ venv = ".venv"
 extraPaths = [".."]
 
 [project.scripts]
-# Server entry point - enables running via: uv run --project . server
-# or: python -m parkinsons_Motor.server.app
+# Entry points for installed packages (PyPI / wheel / uv):
+#   motorassist-server  (or legacy: server)  -> OpenEnv HTTP/WebSocket API + 3D viewer
+#   motorassist-eval                         -> evaluate scripted policies on benchmark seeds
 server = "parkinsons_Motor.server.app:main"
+motorassist-server = "parkinsons_Motor.server.app:main"
+motorassist-eval = "parkinsons_Motor.evaluation.evaluate:main"
 
 [tool.setuptools]
 include-package-data = true

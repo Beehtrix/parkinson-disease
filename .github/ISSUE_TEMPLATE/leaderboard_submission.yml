@@ -1,0 +1,64 @@
+name: Leaderboard submission
+description: Share a controller (RL, classical control, scripted, or LLM) for the MotorAssistEnv leaderboard
+title: "[Leaderboard] "
+labels: ["research", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a reproducible controller evaluation to the [MotorAssistEnv leaderboard](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/LEADERBOARD.md).
+        See [EXTENDING.md](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/EXTENDING.md#add-a-policy-and-put-it-on-the-leaderboard) and [RL.md](https://github.com/VirusHacks/parkinson-disease/blob/main/docs/RL.md) for the evaluation protocol.
+        Reminder: MotorAssistEnv is a research simulator, not a medical device.
+
+  - type: input
+    id: policy_name
+    attributes:
+      label: Controller / model name
+      placeholder: e.g. PPO (SB3, MlpPolicy), PID-beta-tremor, Qwen3-4B + GRPO
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Controller type
+      options:
+        - Reinforcement learning (PPO, SAC, TD3, etc.)
+        - Classical control (PID, MPC, LQR, etc.)
+        - Scripted / heuristic policy
+        - LLM / fine-tuned language model
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: scores
+    attributes:
+      label: Reported scores (easy / medium / hard)
+      description: Include mean score, pass rate, and exact seeds evaluated (standard scripted/RL seeds are 0-9).
+      placeholder: |
+        - easy (seeds 0-9): 0.78 (100%)
+        - medium (seeds 0-9): 0.56 (90%)
+        - hard (seeds 0-9): 0.44 (70%)
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction commands and code link
+      description: Share the branch/PR, notebook, or exact commands to reproduce the run.
+      placeholder: |
+        uv run python -m parkinsons_Motor.evaluation.evaluate --policies my_policy --seeds 0-9
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Protocol checks
+      options:
+        - label: My controller does NOT read `obs.metadata` (hidden ground truth) or `obs.event_schedule_summary` (future events)
+          required: true
+        - label: I tested on unmodified environment dynamics and graders
+          required: true

@@ -46,6 +46,10 @@ short_description: RL environment for adaptive closed-loop Deep Brain Stimulatio
 | 🏆 Leaderboard (every committed result) | [LEADERBOARD.md](./docs/LEADERBOARD.md) |
 | 📊 Full results & training narrative | [RESULTS.md](./docs/RESULTS.md) |
 | 🔬 Reward design + exploit-block audit | [REWARD_DESIGN.md](./docs/REWARD_DESIGN.md) |
+| 🚀 5-min CPU starter (Gymnasium) | [notebooks/quickstart_gym_controller.ipynb](./notebooks/quickstart_gym_controller.ipynb) |
+| 🧩 Project & capstone ideas | [PROJECT_IDEAS.md](./docs/PROJECT_IDEAS.md) |
+
+> **🏆 Open Leaderboard Challenge — Beat `hard` (≥ 0.42):** No deployable controller on the [leaderboard](./docs/LEADERBOARD.md) passes `hard` yet (current highest mean: `0.346`, `0%` pass rate). Train an RL agent (PPO/SAC), build a classical controller (PID/MPC), or fine-tune an LLM — then open a PR via [EXTENDING.md](./docs/EXTENDING.md#add-a-policy-and-put-it-on-the-leaderboard) or share your experiment in [Show and tell](https://github.com/VirusHacks/parkinson-disease/discussions/258).
 
 ## Intended use and medical disclaimer
 
@@ -279,8 +283,9 @@ That is what a principled two-stage training pipeline does. A smaller model, tra
 
 ## Installation
 
-Requirements: Python ≥ 3.11, [uv](https://docs.astral.sh/uv/) and [Git LFS](https://git-lfs.com)
-(the calibration data is stored in LFS; without it the environment can't load).
+**Zero local setup (GitHub Codespaces):** click **Code → Codespaces → Create codespace on `main`**. The [dev container](./.devcontainer/devcontainer.json) installs Git LFS, `uv`, Python 3.12, and runs the smoke tests automatically.
+
+**From a source checkout** (Requirements: Python ≥ 3.11, [uv](https://docs.astral.sh/uv/) and [Git LFS](https://git-lfs.com); the calibration data is stored in LFS, and without it the environment can't load):
 
 ```bash
 git lfs install
@@ -291,6 +296,8 @@ cd parkinsons_Motor
 uv sync --extra dev        # environment, server and test dependencies
 uv run pytest              # optional: run the test suite
 ```
+
+Prebuilt Python wheels (with bundled calibration data, no Git LFS required) are attached to every [GitHub Release](https://github.com/VirusHacks/parkinson-disease/releases) and published on release to PyPI (`openenv-parkinsons-motor`); container images are published to GHCR (`ghcr.io/virushacks/parkinson-disease`).
 
 Add `--extra analysis` for the plotting scripts and `--extra rl` for the Gymnasium interface
 ([docs/RL.md](docs/RL.md)). GRPO training needs a GPU stack (torch, TRL,
@@ -374,11 +381,15 @@ Full index: [`docs/README.md`](./docs/README.md).
 | [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md) | Annotated bibliography ([BibTeX](./docs/references.bib)) |
 | [outputs/README.md](./outputs/README.md) | Every saved result, the command that produced it, and its status |
 | [BLOG.md](./docs/BLOG.md) | Non-technical write-up |
-| [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable training notebook |
+| [CONTRIBUTOR_START.md](./docs/CONTRIBUTOR_START.md) | First-time contributor guide: starter routes, `/take` workflow, focused tests |
+| [PROJECT_IDEAS.md](./docs/PROJECT_IDEAS.md) | Larger RL, control, neuroscience and viewer project ideas |
+| [notebooks/quickstart_gym_controller.ipynb](./notebooks/quickstart_gym_controller.ipynb) | 5-minute CPU Gymnasium + PPO starter notebook |
+| [notebooks/colab_train_parkinson_assist.ipynb](./notebooks/colab_train_parkinson_assist.ipynb) | Runnable GRPO training notebook (T4 GPU) |
 
-New contributors: [choose your first task](./docs/CONTRIBUTOR_START.md) or ask in the
-[welcome Discussion](https://github.com/VirusHacks/parkinson-disease/discussions/257).
-Documentation and scripted-policy tests need no GPU or paid API.
+New contributors: [choose your first task](./docs/CONTRIBUTOR_START.md), browse
+[open good first issues](https://github.com/VirusHacks/parkinson-disease/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+label%3A%22good+first+issue%22),
+or introduce yourself in the [welcome Discussion](https://github.com/VirusHacks/parkinson-disease/discussions/257).
+Documentation, tooling and scripted-policy tasks need no GPU or paid API.
 
 Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md) · Roadmap: [ROADMAP.md](./ROADMAP.md) · Changes: [CHANGELOG.md](./CHANGELOG.md) ·
 Security: [SECURITY.md](./SECURITY.md) · Third-party material: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
@@ -419,6 +430,8 @@ from [`CITATION.cff`](./CITATION.cff); all references are in [`docs/references.b
 ## Acknowledgements
 
 MotorAssistEnv's biophysical calibration builds on the Parkinson's motor network model of Fleming et al. (2023); see [RESEARCH_AND_REFERENCES.md](./docs/RESEARCH_AND_REFERENCES.md).
+
+Thanks to everyone who has contributed code, tests, documentation, benchmark runs and scientific critiques — see the [contributors graph](https://github.com/VirusHacks/parkinson-disease/graphs/contributors).
 
 ---
 

@@ -35,3 +35,13 @@ Projected scores and placeholder records are not included; see
   the mean decides whether a 0.14 penalty applies. They are reported as recorded.
 - **`reference` is an oracle.** It reads the hidden ground-truth amplitude, so its row is
   not a baseline a deployable controller could reach.
+
+## Open challenge: beat `hard`
+
+No deployable controller on the board passes `hard` yet (threshold `0.42`, current highest
+mean `0.346`). Trained RL agents (PPO, SAC, recurrent policies), classical controllers
+(PID, MPC), scripted policies and fine-tuned LLMs are all welcome. See
+[EXTENDING.md](./EXTENDING.md#add-a-policy-and-put-it-on-the-leaderboard),
+[RL.md](./RL.md) and the [CPU quickstart notebook](../notebooks/quickstart_gym_controller.ipynb),
+or share an experiment in
+[Show and tell](https://github.com/VirusHacks/parkinson-disease/discussions/258).

@@ -28,14 +28,19 @@ If nothing fits, describe your interests in the
 4. Post a short question or approach if anything is uncertain. A draft PR is welcome before
    the implementation is complete.
 
-Assignments are coordination aids, not deadlines. If you need to step away, comment on the
-issue and ask a maintainer to release it. Maintainers should check in before reassigning
-inactive work; we do not close newcomer questions just because they have gone quiet.
+Assignments are coordination aids, not deadlines. If you need to step away, comment `/untake` on
+the issue to release it immediately. To keep starter issues moving, the bot posts a gentle check-in
+after 7 days with no linked PR or update and releases the claim after 10 days; we never close
+newcomer questions just because they have gone quiet.
 
 ## Set up only what you need
 
-Follow [CONTRIBUTING](../CONTRIBUTING.md#development-setup) for the fork, Python, uv and Git LFS
-setup. For a first look at the simulator, use the [10-minute tutorial](./TUTORIAL.md).
+You can open the repository directly in **GitHub Codespaces** (the
+[dev container](../.devcontainer/devcontainer.json) preinstalls Git LFS, `uv`, Python 3.12 and
+runs the smoke tests), or follow [CONTRIBUTING](../CONTRIBUTING.md#development-setup) for local
+setup. For a first look at the simulator, use the [10-minute tutorial](./TUTORIAL.md) or the
+[5-minute CPU Gymnasium notebook](../notebooks/quickstart_gym_controller.ipynb). Looking for a
+larger capstone or research sprint? See [PROJECT_IDEAS.md](./PROJECT_IDEAS.md).
 
 The following commands run from `parkinsons_Motor/`:
 

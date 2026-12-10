@@ -76,7 +76,7 @@ through each, including how to put a policy on the leaderboard.
 
 1. **Open or find an issue** describing the problem, unless it's a typo-sized fix. To work on an existing
    issue, comment `/take` on it first: it's assigned to you, so nobody else writes the same
-   change.
+   change. If you need to step away, comment `/untake` to release it for someone else.
 2. **Branch from `main`** in your fork. Name it `<type>/<short-description>`, e.g.
    `fix/grader-nan-on-empty-episode`.
 3. **Keep the change focused.** One logical change per pull request makes review fast and

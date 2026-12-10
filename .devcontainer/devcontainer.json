@@ -1,0 +1,30 @@
+{
+  "name": "MotorAssistEnv (parkinson-disease)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "MotorAssistEnv Server (/viewer, /docs)",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH=\"$HOME/.local/bin:$PATH\" && git lfs install && git lfs pull && cd parkinsons_Motor && uv sync --locked --extra dev && uv run pytest tests/test_smoke.py -q",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/parkinsons_Motor/.venv/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["parkinsons_Motor/tests"],
+        "ruff.importStrategy": "fromEnvironment"
+      }
+    }
+  }
+}
