@@ -1,6 +1,6 @@
 # Common development tasks. Run `make help` to list them.
 .DEFAULT_GOAL := help
-.PHONY: help install test coverage lint typecheck format serve benchmark golden hooks docs
+.PHONY: help install doctor test coverage lint typecheck format serve benchmark golden hooks docs
 
 UV := uv
 PKG := parkinsons_Motor
@@ -13,6 +13,11 @@ help:  ## List available targets
 install:  ## Fetch LFS data and install the environment with dev tools
 	git lfs pull
 	cd $(PKG) && $(UV) sync --extra dev
+
+doctor:  ## Check the local setup without changing it (Python, packages, LFS data)
+	@# uv run would create an empty .venv (and may download Python) when there is none.
+	@test -d $(PKG)/.venv || { echo "No $(PKG)/.venv yet: run 'python scripts/check_setup.py', or 'make install'."; exit 1; }
+	$(UV) run --no-sync --no-python-downloads --project $(PKG) python scripts/check_setup.py
 
 test:  ## Run the test suite
 	cd $(PKG) && $(UV) run pytest

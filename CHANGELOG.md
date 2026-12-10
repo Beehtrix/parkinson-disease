@@ -16,6 +16,9 @@ graders or reported results is called out explicitly.
   ([docs/EVALUATING_THE_ADAPTER.md](docs/EVALUATING_THE_ADAPTER.md)) (#281, @Dash10107).
 
 ### Added
+- `make doctor` (`scripts/check_setup.py`) checks a local setup without changing it: the Python
+  version, required and optional packages, and whether the calibration data is real or Git LFS
+  pointer files. Each failed check prints the command that fixes it (#353, @Chiron-R).
 - `docs/TUTORIAL.md`, a 10-minute tutorial: write a first controller, register it, score it on
   seeds 0–9 and compare it with the leaderboard (#309, @Boarreto).
 - Measured environment throughput. `scripts/benchmark_speed.py` reports steps/s and episodes/s on

@@ -41,8 +41,12 @@ cd ..
 Check that everything works:
 
 ```bash
+make doctor                              # read-only: Python, packages, LFS data, with fixes
 cd parkinsons_Motor && uv run pytest     # runs every public task end to end
 ```
+
+Without `make`, run `python scripts/check_setup.py` from the repository root. It works with any
+Python, even before `uv sync`.
 
 Common tasks are also available through `make` (run `make help`: `make install`, `make test`,
 `make lint`, `make serve`, …).
