@@ -19,6 +19,13 @@ graders or reported results is called out explicitly.
   controls, an infinite component was clipped to the bound, and `NaN` or a wrong length failed with
   an unrelated NumPy or pydantic message. Valid actions and finite out-of-range clipping are
   unchanged, so no scores move (#351).
+- `training/rollout_collection.py` takes its default `--max-steps-<task>` caps from the task registry
+  (easy 36, medium 60, hard 150) instead of typed-in numbers. The old hard default was 30 steps, so
+  a default hard collection stopped a fifth of the way through its 150-step episode and never
+  reached the terminal grader. Trajectories collected earlier with the defaults, and any metric
+  computed from them, cover only the first 30 steps of hard episodes. Environment dynamics, graders
+  and published results are not changed, and passing `--max-steps-hard` still truncates as before
+  (#350).
 
 ## [0.2.1] - 2026-12-10
 

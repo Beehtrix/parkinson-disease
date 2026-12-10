@@ -34,6 +34,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from ..tasks.registry import TASK_REGISTRY
 from .evaluation import EvaluationSuite
 from .trajectory import DBSTrajectory, DBSTrajectoryDataset
 
@@ -195,6 +196,24 @@ def collect_trajectories(
 # ─── CLI ─────────────────────────────────────────────────────────────────
 
 
+# Tasks with a per-task step cap on the command line.
+CAPPED_TASKS = ("easy", "medium", "hard")
+
+
+def _step_caps(args: argparse.Namespace) -> dict[str, int]:
+    """Per-task step caps: an explicit ``--max-steps-<task>`` wins, else the task's episode length.
+
+    The defaults used to be typed in by hand (easy 36, medium 60, hard 30) while the hard task runs
+    150 steps, so a default hard collection stopped a fifth of the way in and never reached the
+    terminal grader. Reading the registry keeps the defaults true if a task's length changes.
+    """
+    caps = {}
+    for task in CAPPED_TASKS:
+        explicit = getattr(args, f"max_steps_{task}")
+        caps[task] = explicit if explicit is not None else TASK_REGISTRY[task].n_steps
+    return caps
+
+
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Collect DBS trajectories with a fixed policy.")
     p.add_argument("--env-url", required=True, help="Base URL of the HF Space env.")
@@ -218,9 +237,14 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="Optional explicit seeds (cycled through).",
     )
-    p.add_argument("--max-steps-easy", type=int, default=36)
-    p.add_argument("--max-steps-medium", type=int, default=60)
-    p.add_argument("--max-steps-hard", type=int, default=30)
+    for task in CAPPED_TASKS:
+        p.add_argument(
+            f"--max-steps-{task}",
+            type=int,
+            default=None,
+            help=f"Stop a {task} episode after this many steps. Default: the task's own episode "
+            f"length ({TASK_REGISTRY[task].n_steps}), so the episode ends at its terminal grader.",
+        )
     p.add_argument("--output-dir", type=Path, default=Path("artifacts/baseline_traj"))
     return p.parse_args()
 
@@ -228,11 +252,7 @@ def _parse_args() -> argparse.Namespace:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
     args = _parse_args()
-    max_steps = {
-        "easy": args.max_steps_easy,
-        "medium": args.max_steps_medium,
-        "hard": args.max_steps_hard,
-    }
+    max_steps = _step_caps(args)
 
     print(f"Collecting {args.episodes} episodes | policy={args.policy} | tasks={args.tasks}")
     print(f"  env URL : {args.env_url}")
