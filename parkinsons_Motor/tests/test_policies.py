@@ -40,6 +40,7 @@ def test_unknown_policy_is_rejected():
 
 def test_stateful_policies_are_fresh_per_call():
     assert make_policy("heuristic") is not make_policy("heuristic")
+    assert make_policy("pid") is not make_policy("pid")
 
 
 def test_heuristic_moves_at_most_0_3_ma_per_step():
@@ -54,3 +55,22 @@ def test_heuristic_moves_at_most_0_3_ma_per_step():
         amps.append(action.dbs_amplitude)
         obs = env.step(action)
     assert max(abs(b - a) for a, b in itertools.pairwise(amps)) <= 0.3 + 1e-9
+
+
+def test_pid_moves_at_most_0_15_ma_per_step_and_resets_cleanly():
+    from parkinsons_Motor.server.parkinsons_Motor_environment import ParkinsonsMotorEnvironment
+
+    env, policy = ParkinsonsMotorEnvironment(), make_policy("pid")
+    obs = env.reset(task_id="hard", seed=0)
+    policy.reset("hard", 0)
+    amps = []
+    while not obs.done:
+        action = policy.act(obs)
+        amps.append(action.dbs_amplitude)
+        obs = env.step(action)
+    assert max(abs(b - a) for a, b in itertools.pairwise(amps)) <= 0.15 + 1e-9
+
+    # Running again after reset() reproduces the exact same score.
+    first = run_episode(policy, "medium", seed=1)
+    second = run_episode(policy, "medium", seed=1)
+    assert first.score == second.score

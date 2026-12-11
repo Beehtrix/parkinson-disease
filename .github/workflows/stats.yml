@@ -1,0 +1,27 @@
+name: Package & Community Stats
+
+# Fetches live PyPI, Hugging Face Hub, and GitHub stats and renders a Markdown dashboard in
+# the Actions job summary (read-only; never commits to the repository).
+on:
+  schedule:
+    # Every Monday at 09:00 UTC
+    - cron: "0 9 * * 1"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  report:
+    name: Fetch PyPI, Hugging Face & GitHub stats
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate stats summary
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/fetch_stats.py --summary-file "$GITHUB_STEP_SUMMARY"
