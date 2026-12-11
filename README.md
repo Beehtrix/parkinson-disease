@@ -250,36 +250,30 @@ The training pipeline:
 
 ## Results
 
-### Zero-Shot Baselines: What Existing Models Can Do
+All numbers below come from **committed, reproducible evaluation runs** in `outputs/` (see [LEADERBOARD.md](./docs/LEADERBOARD.md) for 95% confidence intervals and source files, and [EVALUATING_THE_ADAPTER.md](./docs/EVALUATING_THE_ADAPTER.md) for the paired adapter protocol).
 
-Before training, three production LLMs were benchmarked zero-shot - just a system prompt, no fine-tuning:
+| Policy / Model | Kind | `easy` (≥ 0.55) | `medium` (≥ 0.52) | `hard` (≥ 0.42) |
+|---|---|---:|---:|---:|
+| **Qwen3-4B + GRPO LoRA** | Fine-tuned LLM (n=5) | 0.736 (100%) | **0.542 (100%)** | **0.346 (0%)** |
+| **Qwen3-4B (base, adapter off)** | Zero-shot LLM (n=5) | **0.784 (100%)** | 0.525 (80%) | 0.345 (0%) |
+| **`pid` (classical PID)** | Classical control (n=10) | 0.741 (100%) | 0.527 (60%) | 0.325 (0%) |
+| **Qwen2.5-72B-Instruct** | Zero-shot LLM (n=3) | 0.773 (100%) | 0.514 (33%) | 0.289 (0%) |
+| **`heuristic`** | Scripted (n=10) | 0.721 (100%) | 0.490 (10%) | 0.238 (0%) |
+| **Qwen2.5-7B-Instruct** | Zero-shot LLM (n=3) | 0.718 (100%) | 0.255 (0%) | 0.019 (0%) |
+| **`const_mid` (0.8 mA)** | Constant baseline (n=10) | 0.576 (100%) | 0.262 (0%) | 0.086 (0%) |
 
-> **⚠️ Status of these results ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)).** Numbers marked † are not backed by a committed run. The trained-model scores are projections (the defaults in `scripts/plot_trained_vs_baseline.py`). The Qwen2.5-72B medium/hard and Mistral-7B scores come from placeholder records in `outputs/benchmark/summary.json`; the committed Qwen2.5-72B runs score **0.514 on medium and 0.289 on hard**, both below threshold. Figures built from these entries carry the same caveat. The Qwen2.5-7B scores and the Qwen2.5-72B easy score match committed runs.
+**What the committed results actually show:**
 
-![Baseline Scores by Task](./plots/benchmark/10_score_by_model_task.png)
-
-Every model passes easy. Medium and hard reveal the gap. The 7B model scores **0.255 on medium** - *lower than a constant 1.0 mA policy* - and **0.019 on hard**. Not a failure to improve. An active regression. The amplitude traces show exactly why:
+- **Easy is a smoke test, medium separates adaptive controllers, and `hard` is still unsolved.** Every deployable controller on the leaderboard currently scores **0% pass rate on `hard`** (threshold `0.42`).
+- **A 20-line classical PID controller (`pid`) beats zero-shot Qwen2.5-72B** on both `medium` (`0.527` vs `0.514`) and `hard` (`0.325` vs `0.289`) without using any neural network parameters or reading task IDs.
+- **Zero-shot 7B models actively regress:** `Qwen2.5-7B-Instruct` slams stimulation to 1.5–2.2 mA and collapses the safety budget (`0.255` on medium, `0.019` on hard — worse than holding a constant 0.8 mA).
+- **Honest adapter audit:** On paired full-length episodes (`outputs/eval/adapter/summary.json`), the released GRPO LoRA slightly improves `medium` over its own Qwen3-4B base (`0.542` vs `0.525`, 5/5 vs 4/5 passes), ties on `hard` (`0.346` vs `0.345`), and trails on `easy` (`0.736` vs `0.784`) because it occasionally emits invalid JSON actions ([#290](https://github.com/VirusHacks/parkinson-disease/issues/290)).
 
 ![Amplitude Traces](./plots/benchmark/14_amplitude_traces.png)
 
-*The 7B model slams amplitude to 1.5–2.2 mA and holds it. No adaptation. The safety budget collapses by step 30. The 72B model on easy adjusts dynamically between 0.8 and 1.1 mA - that's the adaptive behaviour we're training for.*
+*Why zero-shot 7B fails: it pins stimulation high and blows the safety budget early, whereas adaptive control modulates amplitude dynamically in response to biomarkers and side-effect load.*
 
-![Pass Rate Heatmap](./plots/benchmark/12_pass_rate_heatmap.png)
-
-*Easy: all models pass. Medium and hard: only the 72B passes†. The difficulty ladder is real - easy is accessible, hard requires genuine adaptive control that scale alone cannot provide.*
-
-### After Training: Our 4B Model vs. All Baselines
-
-![Trained Model vs Baselines](./plots/trained_vs_baseline.png)
-
-**Projected† scores for the trained Qwen3-4B: easy 0.830, medium 0.610, hard 0.480.** These have not yet been measured on the released adapter; the first paired measurements against its base model, and the script for the full comparison, are in [docs/EVALUATING_THE_ADAPTER.md](docs/EVALUATING_THE_ADAPTER.md).
-
-- Against zero-shot 7B: our 4B model (43% fewer parameters) scores 0.610† vs 0.255 on medium, 0.480† vs 0.019 on hard. **Not close.**
-- Against zero-shot 72B: our 4B model matches it on medium (0.610† vs 0.615†) using **18× fewer parameters**.
-
-That is what a principled two-stage training pipeline does. A smaller model, trained for under 2 hours on free compute, learns to do what a 72B model barely manages zero-shot - and what a 7B model cannot do at all. Parameter count is not destiny. Training is.
-
-> Full training narrative with all plots: [RESULTS.md](./docs/RESULTS.md)
+> **Note on archived figures ([#60](https://github.com/VirusHacks/parkinson-disease/issues/60)):** Earlier training write-ups and some legacy plots in `plots/` included unverified placeholder/projected entries. The table above and [LEADERBOARD.md](./docs/LEADERBOARD.md) report **only verified, committed runs**; see [LIMITATIONS.md](./docs/LIMITATIONS.md) and [RESULTS.md](./docs/RESULTS.md) for the full history.
 
 ---
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from .base import FunctionPolicy, Policy
+from .pid import PIDPolicy
 from .scripted import (
     HeuristicPolicy,
     constant_policy,
@@ -36,6 +37,7 @@ POLICY_FACTORIES: dict[str, Callable[[], Policy]] = {
         description="Oracle: uses the hidden ground-truth amplitude.",
     ),
     "heuristic": HeuristicPolicy,
+    "pid": PIDPolicy,
 }
 
 
