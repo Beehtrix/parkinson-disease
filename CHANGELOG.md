@@ -17,6 +17,9 @@ graders or reported results is called out explicitly.
   reports (#390).
 
 ### Fixed
+- The Markdown link test decodes percent-encoded local links, so a link to
+  `first%20guide.md` finds `first guide.md` instead of being reported missing. The fragment is cut off before
+  decoding, so `%23` in a filename is not read as an anchor (#468).
 - `python scripts/check_setup.py --help` (and `-h`, in any position, also next to `--json`)
   prints the usage without running the setup checks. Before, the checks ran first, and help
   was only recognised as the first argument (#374).
