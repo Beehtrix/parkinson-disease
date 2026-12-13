@@ -195,10 +195,11 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         print(f"{USAGE}: unknown argument {unknown[0]}", file=sys.stderr)
         return 2
-    result = collect()
-    if args and args[0] in ("-h", "--help"):
+    # Asking for usage runs no check: collect() imports packages and reads calibration files.
+    if "-h" in args or "--help" in args:
         print(f"{USAGE}\n\nCheck the local setup without changing it. --json writes one document.")
         return 0
+    result = collect()
     if "--json" in args:
         print(json.dumps(result, indent=2))
     else:

@@ -158,3 +158,30 @@ def test_unknown_argument_is_refused(check_setup, capsys) -> None:
     captured = capsys.readouterr()
     assert "--json" in captured.err
     assert captured.out == ""
+
+
+@pytest.mark.parametrize(
+    "argv", [["-h"], ["--help"], ["--json", "--help"], ["--help", "--json"], ["--json", "-h"]]
+)
+def test_help_prints_usage_without_running_any_check(
+    check_setup, monkeypatch, capsys, argv: list[str]
+) -> None:
+    def no_checks() -> dict:
+        raise AssertionError("help must not run the setup checks")
+
+    monkeypatch.setattr(check_setup, "collect", no_checks)
+    assert check_setup.main(argv) == 0
+    captured = capsys.readouterr()
+    assert captured.out.startswith(check_setup.USAGE)
+    assert "--json writes one document" in captured.out
+    # Usage only: no JSON document and no check lines, even next to --json.
+    assert "{" not in captured.out and "ok" not in captured.out.lower().split()
+    assert captured.err == ""
+
+
+def test_an_unknown_argument_still_fails_next_to_help(check_setup, monkeypatch, capsys) -> None:
+    monkeypatch.setattr(check_setup, "collect", lambda: pytest.fail("no checks expected"))
+    assert check_setup.main(["--help", "--verbose"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "unknown argument --verbose" in captured.err

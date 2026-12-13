@@ -17,6 +17,9 @@ graders or reported results is called out explicitly.
   reports (#390).
 
 ### Fixed
+- `python scripts/check_setup.py --help` (and `-h`, in any position, also next to `--json`)
+  prints the usage without running the setup checks. Before, the checks ran first, and help
+  was only recognised as the first argument (#374).
 - `motorassist-eval --out run --trajectories run.json` (or `run.csv`) stops with a usage error
   before any episode runs, instead of overwriting the trajectories with the report. Relative
   and absolute spellings of the same path are compared after normalization (#431).
