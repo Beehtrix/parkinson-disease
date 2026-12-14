@@ -14,6 +14,7 @@ from parkinsons_Motor.evaluation.evaluate import (
     to_markdown,
     write_report,
 )
+from parkinsons_Motor.patient_profiles import PROFILE_REGISTRY
 from parkinsons_Motor.tasks.registry import TASK_REGISTRY
 
 
@@ -46,6 +47,26 @@ def test_cli_evaluates_each_seed_once(monkeypatch):
     monkeypatch.setattr(evaluate_module, "to_markdown", lambda report: "")
     main(["--seeds", "5", "1-2", "5", "2-3"])
     assert calls == [[5, 1, 2, 3]]
+
+
+def test_cli_lists_profiles_without_running_evaluation(monkeypatch, tmp_path, capsys):
+    from parkinsons_Motor.evaluation import evaluate as evaluate_module
+
+    def unexpected_evaluation(*args, **kwargs):
+        pytest.fail("Listing profiles started an evaluation")
+
+    monkeypatch.setattr(evaluate_module, "evaluate", unexpected_evaluation)
+    args = [
+        "--list-profiles",
+        "--out",
+        str(tmp_path / "report"),
+        "--trajectories",
+        str(tmp_path / "trajectories.jsonl"),
+    ]
+    assert main(args) is None
+
+    assert capsys.readouterr().out.splitlines() == list(PROFILE_REGISTRY)
+    assert not list(tmp_path.iterdir())
 
 
 @pytest.fixture(scope="module")

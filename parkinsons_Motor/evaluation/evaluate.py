@@ -23,6 +23,7 @@ from typing import Any
 
 from parkinsons_Motor import __version__
 from parkinsons_Motor.evaluation.eval_suite import provenance, summarize_scores
+from parkinsons_Motor.patient_profiles import PROFILE_REGISTRY
 from parkinsons_Motor.policies import EpisodeResult, list_policies, make_policy, run_episode
 from parkinsons_Motor.tasks.registry import TASK_REGISTRY
 
@@ -183,11 +184,18 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument(
         "--patient-profile", default=None, help="patient profile id (default: the task's)"
     )
+    ap.add_argument(
+        "--list-profiles", action="store_true", help="list patient profile IDs and exit"
+    )
     ap.add_argument("--out", type=Path, default=None, help="write <out>.json and <out>.csv")
     ap.add_argument(
         "--trajectories", type=Path, default=None, help="write every episode's steps as JSONL"
     )
     args = ap.parse_args(argv)
+    if args.list_profiles:
+        print("\n".join(PROFILE_REGISTRY))
+        return
+
     # The trajectories are written first, so a report on the same file would replace them.
     # Checked before any episode runs or any file is touched.
     if args.out and args.trajectories:
