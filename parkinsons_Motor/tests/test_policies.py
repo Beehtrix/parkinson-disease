@@ -96,3 +96,74 @@ def test_pid_moves_at_most_0_15_ma_per_step_and_resets_cleanly():
     first = run_episode(policy, "medium", seed=1)
     second = run_episode(policy, "medium", seed=1)
     assert first.score == second.score
+
+
+class _RecordingPolicy:
+    """A stateful-controller stand-in that records every call it receives (#486)."""
+
+    name = "recording"
+    privileged = False
+
+    def __init__(self, calls):
+        self.calls = calls
+
+    def reset(self, task_id, seed):
+        self.calls.append(("reset", task_id, seed))
+
+    def act(self, obs):
+        self.calls.append(("act",))
+        return {"action": "hold"}
+
+
+class _Step:
+    def __init__(self, done, reward):
+        self.done = done
+        self.reward = reward
+        self.metadata = {"patient_profile_id": "p-1"}
+        self.grader_score = 1.0 if done else 0.0
+        self.episode_success = bool(done)
+
+
+class _Episode:
+    """A two-step stub environment: no calibration files, no model inference."""
+
+    def __init__(self, steps=2):
+        self.steps = steps
+        self.seen = 0
+
+    def reset(self, *, task_id, seed, patient_profile_id=None):
+        self.seen = 0
+        return _Step(False, 0.0)
+
+    def step(self, action):
+        self.seen += 1
+        return _Step(self.seen >= self.steps, 1.0)
+
+
+def test_run_episode_resets_the_policy_once_before_the_first_action():
+    calls = []
+    result = run_episode(
+        _RecordingPolicy(calls), "easy", seed=3, patient_profile_id="p-1", env=_Episode()
+    )
+
+    assert result.n_steps == 2
+    assert calls == [("reset", "easy", 3), ("act",), ("act",)]
+
+
+def test_a_second_run_resets_the_policy_again_before_its_first_action():
+    calls = []
+    policy = _RecordingPolicy(calls)
+
+    run_episode(policy, "easy", seed=0, env=_Episode())
+    calls.append(("---",))
+    run_episode(policy, "hard", seed=1, env=_Episode())
+
+    assert calls == [
+        ("reset", "easy", 0),
+        ("act",),
+        ("act",),
+        ("---",),
+        ("reset", "hard", 1),
+        ("act",),
+        ("act",),
+    ]
